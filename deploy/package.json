@@ -6,6 +6,7 @@
   "scripts": {
     "check:bottom-widget": "node bottom-widget-check.js",
     "check:bottom-widget:local": "node bottom-widget-check.js --local",
+    "check:applied-token": "node check-applied-token-bootstrap.js",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],

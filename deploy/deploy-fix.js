@@ -1,5 +1,6 @@
 const { chromium } = require('playwright');
 const fs = require('fs');
+const { ensureAppliedTokenBootstrap } = require('./applied-token-bootstrap');
 
 // admin1(adminnew.rental-shop.net) 로그인 정보.
 // 원래는 이 폴더의 .env(BILLYJO_ADMIN_USER/PASS)를 썼는데, 2026-07-28 원본 클론
@@ -25,7 +26,7 @@ if (!ADMIN_USER || !ADMIN_PASS) {
     if (!content.includes('GTM-W32HD9CG') && !content.includes('googletagmanager.com/gtm.js')) {
       prefix += gtm;
     }
-    return prefix + content;
+    return ensureAppliedTokenBootstrap(prefix + content);
   }
 
   const requestedInjectHash = (process.env.BILLYJO_INJECT_HASH || '').trim();
@@ -101,6 +102,7 @@ if (!ADMIN_USER || !ADMIN_PASS) {
       hasFallback: ta.value.includes('Fallback'),
       has49d: ta.value.includes('49d134'),
       hasGtm: ta.value.includes('GTM-W32HD9CG') || ta.value.includes('googletagmanager.com/gtm.js'),
+      hasAppliedTokenBootstrapFirst: ta.value.startsWith('<script data-bj-applied-token-bootstrap>'),
       hasFacebookDomainVerificationInLogscript: ta.value.includes('facebook-domain-verification') || ta.value.includes('b92rqd32dcxyj4vka8dyrxnw7s7glc'),
       injectHashes: Array.from(ta.value.matchAll(/billyjo-inject@([0-9a-f]{7,40})\/inject\.js/gi)).map(function (m) { return m[1]; }),
       webmasterName: document.querySelector('input[name="google_webmaster_name"]')?.value,
@@ -108,6 +110,9 @@ if (!ADMIN_USER || !ADMIN_PASS) {
     };
   });
   console.log('Verified:', JSON.stringify(verify, null, 2));
+  if (!verify.hasAppliedTokenBootstrapFirst) {
+    throw new Error('Applied token bootstrap is not the first logscript item');
+  }
 
   await browser.close();
 })();

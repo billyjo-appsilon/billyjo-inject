@@ -1,4 +1,5 @@
 const { chromium } = require('playwright');
+const { ensureAppliedTokenBootstrap } = require('./applied-token-bootstrap');
 
 const ADMIN_USER = process.env.BILLYJO_ADMIN_USER || process.env.ADMIN1_USERNAME;
 const ADMIN_PASS = process.env.BILLYJO_ADMIN_PASS || process.env.ADMIN1_PASSWORD;
@@ -31,7 +32,7 @@ if (!/^[0-9a-f]{7,40}$/i.test(releaseHash)) {
     const naverLoadersBefore = (before.match(/data-bj-naver-loader/g) || []).length;
     if (!pinsBefore.length) throw new Error('inject.js pin not found in current admin logscript');
 
-    const after = before.replace(
+    const after = ensureAppliedTokenBootstrap(before).replace(
       /billyjo-inject@[0-9a-f]{7,40}\/inject\.js/gi,
       `billyjo-inject@${releaseHash}/inject.js`
     );
@@ -56,10 +57,11 @@ if (!/^[0-9a-f]{7,40}$/i.test(releaseHash)) {
         hasGtm: value.includes('GTM-W32HD9CG'),
         naverLoaders: (value.match(/data-bj-naver-loader/g) || []).length,
         hasExpectedHash: value.includes(`billyjo-inject@${hash}/inject.js`),
+        hasAppliedTokenBootstrapFirst: value.startsWith('<script data-bj-applied-token-bootstrap>'),
         length: value.length
       };
     }, { expected: after, hash: releaseHash });
-    if (!verified.exact || !verified.hasExpectedHash || !verified.hasGtm || verified.naverLoaders !== naverLoadersBefore) {
+    if (!verified.exact || !verified.hasExpectedHash || !verified.hasGtm || !verified.hasAppliedTokenBootstrapFirst || verified.naverLoaders !== naverLoadersBefore) {
       throw new Error(`Inject pin verification failed: ${JSON.stringify(verified)}`);
     }
     console.log(JSON.stringify({ pinsBefore, naverLoadersBefore, verified }, null, 2));

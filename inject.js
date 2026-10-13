@@ -14,6 +14,43 @@
  */
 
 /* =========================================================================
+ * [최우선] 신청 완료 고객 전용 상품선택 오버레이
+ * - SMS URL fragment는 서버·Referer에 전달되지 않는다.
+ * - analytics/attribution 모듈보다 먼저 fragment를 제거해 bearer token이
+ *   page_location, sessionStorage, CRM landing URL에 들어가지 않게 한다.
+ * - 폼/UI는 Admin2 public asset이 소유하며 Secret 1:1 Package와 독립이다.
+ * ========================================================================= */
+(function billyjoAppliedProductPicker() {
+  var token = "";
+  try {
+    if (typeof window.__bjTakeAppliedToken === "function") token = window.__bjTakeAppliedToken() || "";
+    var rawHash = (location.hash || "").replace(/^#/, "");
+    var hashParams = new URLSearchParams(rawHash);
+    token = token || hashParams.get("bj_applied") || "";
+    if (!token) return;
+    var nextHash = rawHash
+      .replace(/(^|&)bj_applied=[^&]*(&|$)/, function (_, left, right) { return left && right ? "&" : ""; })
+      .replace(/^&|&$/g, "");
+    history.replaceState(history.state, document.title, location.pathname + location.search + (nextHash ? "#" + nextHash : ""));
+  } catch (_) { return; }
+  if (window.__bjAppliedPickerBooted) return;
+  window.__bjAppliedPickerBooted = true;
+  var script = document.createElement("script");
+  script.src = "https://admin2.billyjo.co.kr/applied-widget.js";
+  script.async = true;
+  script.onload = function () {
+    var open = function () { if (window.bjApplied) window.bjApplied.open({ token: token }); };
+    if (document.body) open();
+    else document.addEventListener("DOMContentLoaded", open, { once: true });
+  };
+  script.onerror = function () {
+    window.__bjAppliedPickerBooted = false;
+    try { console.warn("BillyJo applied product picker failed to load"); } catch (_) {}
+  };
+  (document.head || document.documentElement).appendChild(script);
+})();
+
+/* =========================================================================
  * [가드] 기기 다크모드 강제 반전 방지 (2026-08-04)
  *   빌리조 본사이트는 브랜드 블루/화이트 기준의 스킨이다. 모바일 OS/브라우저가
  *   다크모드라고 해서 입력창·배경·텍스트를 자동 반전하면 가격/CTA 가독성이 깨진다.
