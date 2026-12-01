@@ -13,5 +13,6 @@ test('home promotion stays visible across month boundaries', () => {
   assert.match(source, /data-bj-month-countdown aria-label="이번 달 특가 마감까지 남은 시간"/);
   assert.match(source, /마지막으로 검증된 월 프로모션 스냅샷을 이어서 노출/);
   assert.match(source, /if \(render\(month\) \|\| \+\+tries >= 40\) clearInterval\(renderTimer\)/);
-  assert.doesNotMatch(promoModule, /renderCardFallback|mode: 'card-fallback'|제휴카드가/);
+  assert.doesNotMatch(promoModule, /renderCardFallback|mode: 'card-fallback'/);
+  assert.match(promoModule, /AFFILIATE_PRICES\[String\(p\.productId\)\]/);
 });
