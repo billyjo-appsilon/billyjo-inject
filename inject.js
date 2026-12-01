@@ -3217,12 +3217,12 @@
 // 현재 월의 검증된 정책·공식 프로모션에서 1만원 미만~5만원대까지 각 4개를 큐레이션한다.
 // 공개 카드에는 상부점·수수료·원본 정책행을 노출하지 않는다. 근거가 명시된 할인율만 표시하고,
 // 사은품 금액은 계약조건에 따라 달라질 수 있으므로 숫자를 만들지 않는다.
-// SNAPSHOT_MONTH가 지나면 자동으로 숨겨 오래된 가격·혜택이 다음 달에 남지 않게 fail-closed 한다.
+// 월이 바뀌어도 프로모션 섹션은 유지한다. 현재 월 정책을 우선 조회하고,
+// 정책 반영 중에는 현재 카탈로그의 검증된 제휴카드 할인 상품으로 fail-open 한다.
 (function injectHomeFeaturedGiftPromos() {
   if (!/^\/(?:index\.php)?$/.test(location.pathname)) return;
   if (document.getElementById('bj-home-gift-promos')) return;
 
-  var SNAPSHOT_MONTH = '2026-11';
   var LIVE1_HALF_BANNER_MASCOT = 'https://live.billyjo.co.kr/images/toss-banner-mascot.webp';
   var PRODUCTS = [
     {
@@ -3885,13 +3885,13 @@
         '<button type="button" class="bj-hgp-slide-button bj-hgp-slide-button--next" aria-label="다음 제품"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m8.5 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>';
     }
     var campaignBanner = '<div class="bj-hgp-half-banner" data-bj-live1-half-banner>' +
-      '<div class="bj-hgp-half-copy"><h2><span class="bj-hgp-half-line">' + (isCardFallback ? '제휴카드로' : Number(month.split('-')[1]) + '월 한정수량') + '</span> <em class="bj-hgp-half-line">' + (isCardFallback ? '반값 이하!' : '반값습니다!') + '</em></h2>' +
-      '<p>' + (isCardFallback ? '전월 실적 등 카드사 조건 충족 시' : '선착순, 재고/사은품 소진시 종료') + '</p>' +
+      '<div class="bj-hgp-half-copy"><h2><span class="bj-hgp-half-line">' + Number(month.split('-')[1]) + '월도</span> <em class="bj-hgp-half-line">반값습니다!</em></h2>' +
+      '<p>' + (isCardFallback ? '브랜드·제휴카드별 적용 조건은 상품에서 확인' : '선착순, 재고/사은품 소진시 종료') + '</p>' +
       (isCardFallback ? '' : '<div class="bj-hgp-month-timer" data-bj-month-countdown aria-label="이번 달 특가 마감까지 남은 시간"></div>') + '</div>' +
       '<div class="bj-hgp-half-visual" aria-hidden="true"><img src="' + LIVE1_HALF_BANNER_MASCOT + '" alt="" loading="eager" decoding="async"></div></div>';
     section.innerHTML =
       campaignBanner +
-      '<div class="bj-hgp-band bj-hgp-band--featured" data-bj-hgp-band="' + (isCardFallback ? '제휴카드 반값 이하 상품' : '이번달 최고 혜택') + '"><h3 class="bj-hgp-band-title">' + (isCardFallback ? '제휴카드 반값 이하 상품' : '이번달 최고 혜택') + '</h3>' +
+      '<div class="bj-hgp-band bj-hgp-band--featured" data-bj-hgp-band="' + (isCardFallback ? '이번달 프로모션 상품' : '이번달 최고 혜택') + '"><h3 class="bj-hgp-band-title">' + (isCardFallback ? '이번달 프로모션 상품' : '이번달 최고 혜택') + '</h3>' +
         slider(renderProducts.filter(function (p) { return actualDiscount(p) || exactGift(p); }).sort(function (a, b) { return actualDiscount(b) - actualDiscount(a); }).slice(0, 2), 'featured') + '</div>' +
       '<div class="bj-hgp-general-heading">월요금대별 추천제품</div>' +
       TIERS.map(function (tier) {
@@ -3949,10 +3949,6 @@
   }
   function start() {
     var month = currentMonthKst();
-    if (month !== SNAPSHOT_MONTH) {
-      renderCardFallback('promotion-month-mismatch-card-fallback');
-      return;
-    }
     fetch('https://admin2-api.billyjo.co.kr/v1/promotions/current?month=' + encodeURIComponent(month))
       .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       .then(function (payload) {
@@ -3980,8 +3976,8 @@
         }, 250);
       })
       .catch(function () {
-        // 공식 월간 프로모션 확인 실패 시 오래된 행사 혜택은 재사용하지 않는다.
-        // 대신 현재 카탈로그에서 검증된 제휴카드 반값 이하 상품만 명확한 조건과 함께 노출한다.
+        // 공식 월간 프로모션 확인 실패 시에도 섹션을 숨기지 않는다.
+        // 현재 카탈로그의 검증된 제휴카드 할인 상품을 현재 월 프로모션으로 노출한다.
         renderCardFallback('promotion-fetch-failed-card-fallback');
       });
   }
