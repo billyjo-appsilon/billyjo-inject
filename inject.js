@@ -3864,7 +3864,7 @@
       var promoParts = [];
       if (discount) promoParts.push('<span class="bj-hgp-promo-discount">' + (p.cardDiscount ? '제휴카드 적용 시 ' : '') + discount + '% 할인</span>');
       if (gift) promoParts.push('<span class="bj-hgp-promo-gift">' + gift + '</span>');
-      var hasDeadline = discount && !gift && daysLeft !== null;
+      var hasDeadline = discount && !gift && daysLeft !== null && !p.cardDiscount;
       if (hasDeadline) promoParts.push('<span class="bj-hgp-promo-deadline">' + (daysLeft === 0 ? '오늘 마감' : daysLeft + '일 남음') + '</span>');
       var promoInner = promoParts.join('<span aria-hidden="true"> · </span>');
       var promoText = promoParts.map(function (part) { return part.replace(/<[^>]+>/g, ''); }).join(' · ');
