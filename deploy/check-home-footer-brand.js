@@ -11,7 +11,6 @@ for (const required of [
   "block.setAttribute('data-bj-footer-layout', 'live1-v1')",
   "asset('images/logo/billyjo-ko-transparent-trim.webp')",
   "asset('images/meta-business-partner.webp')",
-  "asset('images/toss-logo.webp')",
   '평일 09:00–18:00',
   '앱실론코퍼레이션(주)',
   '서울 강남구 역삼로136, 6층(역삼동, 신명빌딩)',
@@ -84,9 +83,9 @@ async function inspect(browser, width) {
     if (intercepts < 1) throw new Error(`inject not intercepted at ${width}px`);
     if (result.layout !== 'live1-v1' || result.blockCount !== 1 || !result.firstChild || result.nativeVisible !== 0) throw new Error(`footer placement regressed at ${width}px: ${JSON.stringify(result)}`);
     if (result.background !== 'rgb(21, 23, 31)' || result.footerPaddingTop !== 36 || result.footerPaddingBottom !== (width >= 940 ? 40 : 96)) throw new Error(`footer shell differs from live1 at ${width}px: ${JSON.stringify(result)}`);
-    if (result.images.map((image) => image.alt).join('|') !== '빌리조|Meta Business Partner|toss' || result.images.some((image) => !image.loaded)) throw new Error(`footer images regressed at ${width}px: ${JSON.stringify(result.images)}`);
+    if (result.images.map((image) => image.alt).join('|') !== '빌리조|Meta Business Partner' || result.images.some((image) => !image.loaded)) throw new Error(`footer images regressed at ${width}px: ${JSON.stringify(result.images)}`);
     if (!result.brandStyle || result.brandStyle.background !== 'rgba(0, 0, 0, 0)' || result.brandStyle.filter === 'none' || result.brandStyle.boxShadow !== 'none') throw new Error(`BillyJo footer logo must be white on transparent background at ${width}px: ${JSON.stringify(result.brandStyle)}`);
-    if (result.cards.length !== 2 || result.cards.some((card) => card.width <= 0 || card.height <= 0)) throw new Error(`footer partner cards regressed at ${width}px: ${JSON.stringify(result.cards)}`);
+    if (result.cards.length !== 1 || result.cards.some((card) => card.width <= 0 || card.height <= 0)) throw new Error(`footer partner cards regressed at ${width}px: ${JSON.stringify(result.cards)}`);
     if (result.phone !== '070-4918-7683' || !result.row.includes('평일 09:00–18:00') || !result.row.includes('https://www.billyjo.co.kr')) throw new Error(`footer contact differs from live1 at ${width}px: ${JSON.stringify(result)}`);
     for (const copy of ['앱실론코퍼레이션(주)', '온재현', '2021-서울강남-04074', '810-81-01685']) if (!result.business.includes(copy)) throw new Error(`missing live1 business copy at ${width}px: ${copy}`);
     for (const copy of ['제휴카드 최대 할인 적용 기준', '현금 사은품은 제품·시기별 예상 범위', '© 2026 Billyjo.']) if (!result.legal.includes(copy)) throw new Error(`missing live1 legal copy at ${width}px: ${copy}`);

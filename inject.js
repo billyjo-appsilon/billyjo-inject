@@ -1298,9 +1298,8 @@
       block.setAttribute('aria-label', '빌리조 회사 및 고객센터 정보');
       block.innerHTML =
         '<img class="bj-native-brand" src="' + asset('images/logo/billyjo-ko-transparent-trim.webp') + '" width="183" height="92" alt="빌리조" loading="lazy" decoding="async">' +
-        '<div class="bj-native-partner-row" role="list" aria-label="공식 파트너 및 결제 로고">' +
+        '<div class="bj-native-partner-row" role="list" aria-label="Meta 공식 파트너 로고">' +
           '<div class="bj-native-partner-card bj-native-partner-card--meta" role="listitem"><img src="' + asset('images/meta-business-partner.webp') + '" width="960" height="390" alt="Meta Business Partner" loading="lazy" decoding="async"></div>' +
-          '<div class="bj-native-partner-card bj-native-partner-card--toss" role="listitem"><img src="' + asset('images/toss-logo.webp') + '" width="820" height="280" alt="toss" loading="lazy" decoding="async"></div>' +
         '</div>' +
         '<a class="bj-native-phone" href="tel:070-4918-7683">' +
           '<svg viewBox="0 0 24 24" fill="none" width="17" height="17" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.2a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>' +
@@ -3226,7 +3225,7 @@
   if (!/^\/(?:index\.php)?$/.test(location.pathname)) return;
   if (document.getElementById('bj-home-gift-promos')) return;
 
-  var LIVE1_HALF_BANNER_MASCOT = 'https://live.billyjo.co.kr/images/toss-banner-mascot.webp';
+  var HOME_HALF_BANNER_VISUAL = 'images/live1/icons/benefit-02-rental-half-cutout.png';
   var PRODUCTS = [
     {
       tier: '1만원 언더', productId: '24129', brand: '웰스',
@@ -3496,7 +3495,7 @@
       '.bj-hgp-half-copy p{margin:12px 0 0;color:rgba(255,255,255,.86);font-size:16px;font-weight:700}' +
       '.bj-hgp-half-visual{position:relative;min-width:0;overflow:hidden}' +
       '.bj-hgp-half-visual:before{content:"";position:absolute;z-index:1;inset:0;background:linear-gradient(90deg,#0e55ff 0%,rgba(14,85,255,.24) 34%,transparent 68%)}' +
-      '.bj-hgp-half-visual img{width:100%;height:100%;object-fit:cover;object-position:75% 68%}' +
+      '.bj-hgp-half-visual img{width:100%;height:100%;object-fit:contain;object-position:center bottom}' +
       '.bj-hgp-month-timer{display:flex;align-items:center;gap:7px;width:max-content;margin:14px 0 0}' +
       '.bj-hgp-flip-group{position:relative;display:inline-block;flex:none;width:52px;height:34px;perspective:240px;color:#111;font-size:19px;font-weight:900;font-variant-numeric:tabular-nums;line-height:34px}' +
       '.bj-hgp-flip-half,.bj-hgp-flip-leaf{position:absolute;left:0;width:100%;height:50%;overflow:hidden;border-radius:7px;background:#fff;box-shadow:0 3px 9px rgba(0,0,0,.22);color:#111;text-align:center;font:inherit;letter-spacing:inherit;backface-visibility:hidden;-webkit-backface-visibility:hidden}' +
@@ -3907,7 +3906,7 @@
       '<div class="bj-hgp-half-copy"><h2><span class="bj-hgp-half-line">' + Number(month.split('-')[1]) + '월도</span> <em class="bj-hgp-half-line">반값습니다!</em></h2>' +
       '<p>선착순, 재고/사은품 소진시 종료</p>' +
       '<div class="bj-hgp-month-timer" data-bj-month-countdown aria-label="이번 달 특가 마감까지 남은 시간"></div></div>' +
-      '<div class="bj-hgp-half-visual" aria-hidden="true"><img src="' + LIVE1_HALF_BANNER_MASCOT + '" alt="" loading="eager" decoding="async"></div></div>';
+      '<div class="bj-hgp-half-visual" aria-hidden="true"><img src="' + homeAssetUrl(HOME_HALF_BANNER_VISUAL) + '" alt="" loading="eager" decoding="async"></div></div>';
     section.innerHTML =
       campaignBanner +
       '<div class="bj-hgp-band bj-hgp-band--featured" data-bj-hgp-band="이번달 최고 혜택"><h3 class="bj-hgp-band-title">이번달 최고 혜택</h3>' +
@@ -7692,7 +7691,7 @@ if (BJ_MODULE_A_BOTTOM_BAR && location.pathname.indexOf('prod_view') !== -1) {
       bjTrustCss.id = 'bj-trust-partners-css';
       bjTrustCss.textContent =
         '.hero[data-bj-trust="1"]{order:2!important}' +
-        '.bj-trust-partners{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;justify-content:center;gap:10px;margin:16px auto 0;width:min(100%,330px);padding:0 10px;box-sizing:border-box}' +
+        '.bj-trust-partners{display:grid;grid-template-columns:minmax(0,1fr);align-items:center;justify-content:center;gap:10px;margin:16px auto 0;width:min(100%,180px);padding:0 10px;box-sizing:border-box}' +
         '.bj-trust-partner{width:100%;min-width:0;height:54px;padding:10px 14px;border-radius:12px;background:#fff;border:1px solid rgba(8,56,248,.12);box-shadow:0 10px 24px rgba(8,28,92,.1);display:flex;align-items:center;justify-content:center;box-sizing:border-box}' +
         '.bj-trust-partner img{display:block;width:100%;height:100%;object-fit:contain}' +
         '.bj-trust-kicker{font-size:18px;line-height:1.25;font-weight:900;color:#fff;letter-spacing:0;margin:0 auto 5px;text-align:center}' +
@@ -7717,16 +7716,15 @@ if (BJ_MODULE_A_BOTTOM_BAR && location.pathname.indexOf('prod_view') !== -1) {
       }
       if (bjTh) bjTh.innerHTML = '믿고 맡길 수 있는 <span class="yellow">빌리조</span>';
       var bjTp = bjTrust.querySelector('p');
-      if (bjTp) bjTp.innerHTML = '빌리조는 Meta, Toss 공식파트너사가 직접 운영하는<br>AI 렌탈 비교, 직계약 서비스입니다.';
+      if (bjTp) bjTp.innerHTML = '빌리조는 Meta 공식 파트너사가 직접 운영하는<br>AI 렌탈 비교, 직계약 서비스입니다.';
       var bjEb = bjTrust.querySelector('.badge-hero');
       if (bjEb) bjEb.style.display = 'none';
       if (!bjTrust.querySelector('.bj-trust-partners')) {
         var bjTrustPartners = document.createElement('div');
         bjTrustPartners.className = 'bj-trust-partners';
-        bjTrustPartners.setAttribute('aria-label', '빌리조 공식 파트너 로고');
+        bjTrustPartners.setAttribute('aria-label', 'Meta 공식 파트너 로고');
         bjTrustPartners.innerHTML =
-          '<div class="bj-trust-partner"><img src="' + bjInjectAsset('images/meta-business-partner.webp') + '" alt="Meta Business Partner" loading="lazy" decoding="async"></div>' +
-          '<div class="bj-trust-partner"><img src="' + bjInjectAsset('images/toss-logo.webp') + '" alt="toss" loading="lazy" decoding="async"></div>';
+          '<div class="bj-trust-partner"><img src="' + bjInjectAsset('images/meta-business-partner.webp') + '" alt="Meta Business Partner" loading="lazy" decoding="async"></div>';
         if (bjTp && bjTp.parentNode) bjTp.parentNode.insertBefore(bjTrustPartners, bjTp.nextSibling);
         else bjTrust.appendChild(bjTrustPartners);
       }

@@ -3,7 +3,7 @@ const path = require('path');
 const { chromium } = require('playwright');
 
 const injectSource = fs.readFileSync(path.join(__dirname, '..', 'inject.js'), 'utf8');
-const live1MascotUrl = 'https://live.billyjo.co.kr/images/toss-banner-mascot.webp';
+const homeBannerVisualPath = '/images/live1/icons/benefit-02-rental-half-cutout.png';
 const logoFiles = [
   'wells-transparent-counters-20261127.png',
   'lg-electronics-horizontal-20261119.png',
@@ -362,7 +362,7 @@ const productAssetDir = path.join(__dirname, '..', 'images', 'products', 'cutout
     }
     if (result.campaignBanner.title !== '11월 한정수량 반값습니다!' ||
         result.campaignBanner.subcopy !== '선착순, 재고/사은품 소진시 종료' ||
-        result.campaignBanner.src !== live1MascotUrl) {
+        !result.campaignBanner.src.endsWith(homeBannerVisualPath)) {
       throw new Error(`${testCase.name}: live1 campaign banner contract mismatch (${JSON.stringify(result.campaignBanner)})`);
     }
     if (result.campaignBanner.units.map((item) => item.unit).join(',') !== 'day,hour,minute,second' ||

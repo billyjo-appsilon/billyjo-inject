@@ -4,7 +4,7 @@ const { chromium } = require('playwright');
 
 const repoRoot = path.join(__dirname, '..');
 const injectSource = fs.readFileSync(path.join(repoRoot, 'inject.js'), 'utf8');
-const live1MascotUrl = 'https://live.billyjo.co.kr/images/toss-banner-mascot.webp';
+const homeBannerVisualPath = '/images/live1/icons/benefit-02-rental-half-cutout.png';
 
 for (const required of [
   "HOME_CONFIG_URL = 'https://admin2-api.billyjo.co.kr/v1/landing/home'",
@@ -146,7 +146,7 @@ async function inspect(browser, width, visibility) {
       }
     }
     if (result.newBenefitCards !== 6) throw new Error(`new 01-06 cards regressed at ${width}px`);
-    if (!result.campaignBanner.loaded || result.campaignBanner.src !== live1MascotUrl ||
+    if (!result.campaignBanner.loaded || !result.campaignBanner.src.endsWith(homeBannerVisualPath) ||
         result.campaignBanner.title !== '11월도 반값습니다!' || result.campaignBanner.countdownUnits !== 4) {
       throw new Error(`live1 campaign banner regressed at ${width}px: ${JSON.stringify(result.campaignBanner)}`);
     }
