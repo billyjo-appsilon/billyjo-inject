@@ -3011,6 +3011,7 @@
       { key: 'aircon', name: '에어컨', reviews: '후기 1,426개', href: '/html/dh_prod/prod_list/1-87', img: 'images/category-icons/air-conditioner.webp' },
       { key: 'wash', name: '세탁기·건조기', reviews: '후기 1,189개', href: '/html/dh_prod/prod_list/3-25', img: 'images/category-icons/washer-dryer.webp' },
       { key: 'bidet', name: '비데', reviews: '후기 982개', href: '/html/dh_prod/prod_list/1-9', img: 'images/category-icons/bidet.webp' },
+      { key: 'robot', name: '로봇청소기', reviews: '후기 858개', href: '/html/dh_prod/prod_list/1-374', img: 'images/category-icons/robot-vacuum.jpg', desktopOnly: true },
       { key: 'internet', name: '인터넷+TV', reviews: '후기 231개', href: '/html/dh_prod/prod_list/6-1198', img: 'images/category-icons/internet-tv.webp' },
       { name: '휴대폰', reviews: '결합 혜택 상담', href: 'https://premiumm.ptalk.co.kr/73728', img: 'images/category-icons/mobile-phone.webp' }
     ];
@@ -3081,6 +3082,7 @@
         '#bj-home-cat-links *{box-sizing:border-box}',
         '#bj-home-cat-links .bj-hcat-inner{max-width:1280px;margin:0 auto;padding:18px 32px 0}',
         '#bj-home-cat-links .bj-hcat-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px}',
+        '@media(min-width:768px){#bj-home-cat-links .bj-hcat-extra-chip[data-bjct-key="robot"]{display:none}}',
         '#bj-home-cat-links .bj-hcat-card{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;min-height:188px;padding:13px 10px 14px;border:1px solid ' + CARD_BORDER + '!important;border-radius:8px;background:var(--bj-home-cat-bg)!important;background-color:var(--bj-home-cat-bg)!important;background-clip:padding-box;color:#17253a;text-decoration:none;box-shadow:0 10px 24px rgba(35,80,130,.10);overflow:hidden;transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease}',
         '#bj-home-cat-links .bj-hcat-card:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(35,80,130,.16);border-color:#c9dcf3}',
         '#bj-home-cat-links .bj-hcat-media{display:flex;align-items:center;justify-content:center;width:100%;height:120px;margin:0 0 8px;background:var(--bj-home-cat-bg)!important;background-color:var(--bj-home-cat-bg)!important;border-radius:8px;overflow:hidden}',
@@ -3119,7 +3121,7 @@
         '@media(max-width:767px){#bj-home-cat-links{padding-bottom:14px}#bj-home-cat-links .bj-hcat-inner{padding:12px 12px 0}#bj-home-cat-links .bj-hcat-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}#bj-home-cat-links .bj-hcat-card{min-height:132px;padding:8px 5px 9px;border-radius:8px;box-shadow:0 7px 16px rgba(35,80,130,.10)}#bj-home-cat-links .bj-hcat-card:nth-child(1),#bj-home-cat-links .bj-hcat-card:nth-child(2){grid-column:span 3}#bj-home-cat-links .bj-hcat-card:nth-child(3),#bj-home-cat-links .bj-hcat-card:nth-child(4),#bj-home-cat-links .bj-hcat-card:nth-child(5){grid-column:span 2;min-height:126px}#bj-home-cat-links .bj-hcat-card:nth-child(6),#bj-home-cat-links .bj-hcat-card:nth-child(7){grid-column:span 3}#bj-home-cat-links .bj-hcat-card:hover{transform:none}#bj-home-cat-links .bj-hcat-media{height:74px;margin-bottom:5px;border-radius:8px}#bj-home-cat-links .bj-hcat-img{width:96px;height:74px;border-radius:8px}#bj-home-cat-links .bj-hcat-name{font-size:13px;margin-bottom:3px}#bj-home-cat-links .bj-hcat-reviews{font-size:10.5px;margin-bottom:4px}#bj-home-cat-links .bj-hcat-more-wrap{margin-top:8px}#bj-home-cat-links .bj-hcat-more-btn{width:100%;height:34px;font-size:12.5px;border-radius:8px;box-shadow:none}#bj-home-cat-links .bj-hcat-extra{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px;max-width:none}#bj-home-cat-links .bj-hcat-extra-chip{min-height:54px;gap:8px;padding:7px 30px 7px 8px;border-radius:8px;box-shadow:none}#bj-home-cat-links .bj-hcat-extra-media{width:40px;height:40px}#bj-home-cat-links .bj-hcat-extra-img{width:40px;height:40px}#bj-home-cat-links .bj-hcat-extra-name{font-size:13px;margin-bottom:4px}#bj-home-cat-links .bj-hcat-extra-meta{font-size:10.5px}#bj-home-cat-links .bj-hcat-extra-arrow{right:12px;font-size:16px}body.bj-home-cats-ready .new-mc:not(.show-767){display:none!important}}',
         '@media(max-width:360px){#bj-home-benefit-cards{padding-left:13px;padding-right:13px}#bj-home-benefit-cards .bj-hbenefit-card{grid-template-columns:auto minmax(0,1fr) 64px;min-height:94px;padding:9px 10px}#bj-home-benefit-cards .bj-hbenefit-icon{width:64px;height:64px}#bj-home-benefit-cards .bj-hbenefit-kicker{font-size:12px}#bj-home-benefit-cards .bj-hbenefit-value{font-size:18px}}',
         '@media(max-width:359px){#bj-home-cat-links .bj-hcat-inner{padding-left:8px;padding-right:8px}#bj-home-cat-links .bj-hcat-grid{gap:6px}#bj-home-cat-links .bj-hcat-card{min-height:128px;padding-left:3px;padding-right:3px}#bj-home-cat-links .bj-hcat-name{font-size:12px}#bj-home-cat-links .bj-hcat-reviews{font-size:10px}}',
-        '@media(max-width:767px){#bj-home-cat-links .bj-hcat-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#bj-home-cat-links .bj-hcat-card,#bj-home-cat-links .bj-hcat-card:nth-child(1),#bj-home-cat-links .bj-hcat-card:nth-child(2),#bj-home-cat-links .bj-hcat-card:nth-child(3),#bj-home-cat-links .bj-hcat-card:nth-child(4),#bj-home-cat-links .bj-hcat-card:nth-child(5),#bj-home-cat-links .bj-hcat-card:nth-child(6){grid-column:auto;display:flex;flex-direction:row;align-items:center;justify-content:flex-start;width:100%;height:88px;min-height:88px;padding:7px;border-radius:8px}#bj-home-cat-links .bj-hcat-card:nth-child(7){grid-column:1/-1;display:flex;flex-direction:row;align-items:center;justify-content:flex-start;width:100%;height:82px;min-height:82px;padding:7px}#bj-home-cat-links .bj-hcat-media{flex:0 0 56px;width:56px;height:64px;margin:0 6px 0 0;border-radius:7px}#bj-home-cat-links .bj-hcat-img{width:56px;height:64px;border-radius:7px}#bj-home-cat-links .bj-hcat-text{flex:1;min-width:0;width:auto;text-align:left}#bj-home-cat-links .bj-hcat-name{font-size:13px;line-height:1.15;margin-bottom:3px;overflow:hidden;text-overflow:ellipsis}#bj-home-cat-links .bj-hcat-reviews{font-size:10px;line-height:1.15;margin-bottom:0;overflow:hidden;text-overflow:ellipsis}#bj-home-cat-links .bj-hcat-more-wrap{margin-top:8px}}'
+        '@media(max-width:767px){#bj-home-cat-links .bj-hcat-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#bj-home-cat-links .bj-hcat-card,#bj-home-cat-links .bj-hcat-card:nth-child(1),#bj-home-cat-links .bj-hcat-card:nth-child(2),#bj-home-cat-links .bj-hcat-card:nth-child(3),#bj-home-cat-links .bj-hcat-card:nth-child(4),#bj-home-cat-links .bj-hcat-card:nth-child(5),#bj-home-cat-links .bj-hcat-card:nth-child(6),#bj-home-cat-links .bj-hcat-card:nth-child(7){grid-column:auto;display:flex;flex-direction:row;align-items:center;justify-content:flex-start;width:100%;height:88px;min-height:88px;padding:7px;border-radius:8px}#bj-home-cat-links .bj-hcat-card[data-bj-desktop-only="1"]{display:none}#bj-home-cat-links .bj-hcat-media{flex:0 0 56px;width:56px;height:64px;margin:0 6px 0 0;border-radius:7px}#bj-home-cat-links .bj-hcat-img{width:56px;height:64px;border-radius:7px}#bj-home-cat-links .bj-hcat-text{flex:1;min-width:0;width:auto;text-align:left}#bj-home-cat-links .bj-hcat-name{font-size:13px;line-height:1.15;margin-bottom:3px;overflow:hidden;text-overflow:ellipsis}#bj-home-cat-links .bj-hcat-reviews{font-size:10px;line-height:1.15;margin-bottom:0;overflow:hidden;text-overflow:ellipsis}#bj-home-cat-links .bj-hcat-more-wrap{margin-top:8px}}'
       ].join('\n');
       (document.head || document.documentElement).appendChild(style);
     }
@@ -3139,7 +3141,7 @@
       section.setAttribute('data-bj-aircon-live-at', '2027-05-01T00:00:00+09:00');
       section.setAttribute('data-bj-aircon-visible', renderedItems.some(function (item) { return item.key === 'aircon'; }) ? '1' : '0');
       section.innerHTML = '<div class="bj-hcat-inner"><div class="bj-hcat-grid">' + renderedItems.map(function (it) {
-        return '<a class="bj-hcat-card" href="' + esc(it.href) + '" data-bjct-key="' + esc(it.key || '') + '" aria-label="' + esc(it.name + ' ' + it.reviews) + '">'
+        return '<a class="bj-hcat-card" href="' + esc(it.href) + '" data-bjct-key="' + esc(it.key || '') + '"' + (it.desktopOnly ? ' data-bj-desktop-only="1"' : '') + ' aria-label="' + esc(it.name + ' ' + it.reviews) + '">'
           + '<span class="bj-hcat-media"><img class="bj-hcat-img" src="' + esc(asset(it.img)) + '" alt="' + esc(it.name) + '" loading="eager"></span>'
           + '<span class="bj-hcat-text"><strong class="bj-hcat-name">' + esc(it.name) + '</strong><span class="bj-hcat-reviews">' + esc(it.reviews) + '</span></span>'
           + '</a>';
@@ -3217,8 +3219,9 @@
 // 현재 월의 검증된 정책·공식 프로모션에서 1만원 미만~5만원대까지 각 4개를 큐레이션한다.
 // 공개 카드에는 상부점·수수료·원본 정책행을 노출하지 않는다. 근거가 명시된 할인율만 표시하고,
 // 사은품 금액은 계약조건에 따라 달라질 수 있으므로 숫자를 만들지 않는다.
-// 월이 바뀌어도 프로모션 섹션은 유지한다. 현재 월 정책을 우선 조회하고,
-// 정책 반영 중에는 현재 카탈로그의 검증된 제휴카드 할인 상품으로 fail-open 한다.
+// 월이 바뀌어도 프로모션 섹션은 유지한다. 현재 월 정책을 우선 조회하되,
+// 신규 정책 반영 전에는 마지막으로 검증된 월 프로모션 스냅샷을 이어서 노출한다.
+// 제휴카드가는 대부분 상품에 적용되는 별도 혜택이므로 월 프로모션 대체값으로 사용하지 않는다.
 (function injectHomeFeaturedGiftPromos() {
   if (!/^\/(?:index\.php)?$/.test(location.pathname)) return;
   if (document.getElementById('bj-home-gift-promos')) return;
@@ -3495,11 +3498,16 @@
       '.bj-hgp-half-visual:before{content:"";position:absolute;z-index:1;inset:0;background:linear-gradient(90deg,#0e55ff 0%,rgba(14,85,255,.24) 34%,transparent 68%)}' +
       '.bj-hgp-half-visual img{width:100%;height:100%;object-fit:cover;object-position:75% 68%}' +
       '.bj-hgp-month-timer{display:flex;align-items:center;gap:7px;width:max-content;margin:14px 0 0}' +
-      '.bj-hgp-flip-group{display:flex;gap:3px;perspective:240px}' +
-      '.bj-hgp-flip-digit{display:inline-flex;align-items:center;justify-content:center;width:26px;height:34px;border-radius:7px;background:#fff;color:#111;font-size:19px;font-weight:900;font-variant-numeric:tabular-nums;box-shadow:0 3px 9px rgba(0,0,0,.22);backface-visibility:hidden;transform-origin:center 60%}' +
-      '.bj-hgp-flip-digit.is-flip{animation:bj-hgp-flip .42s cubic-bezier(.3,.7,.3,1)}' +
-      '@keyframes bj-hgp-flip{0%{transform:rotateX(-88deg)}55%{transform:rotateX(14deg)}100%{transform:rotateX(0)}}' +
+      '.bj-hgp-flip-group{position:relative;display:inline-block;flex:none;width:52px;height:34px;perspective:240px;color:#111;font-size:19px;font-weight:900;font-variant-numeric:tabular-nums;line-height:34px}' +
+      '.bj-hgp-flip-half,.bj-hgp-flip-leaf{position:absolute;left:0;width:100%;height:50%;overflow:hidden;border-radius:7px;background:#fff;box-shadow:0 3px 9px rgba(0,0,0,.22);color:#111;text-align:center;font:inherit;letter-spacing:inherit;backface-visibility:hidden;-webkit-backface-visibility:hidden}' +
+      '.bj-hgp-flip-half:before,.bj-hgp-flip-leaf:before{content:attr(data-value);position:absolute;left:0;width:100%;height:200%;line-height:34px}' +
+      '.bj-hgp-flip-half--top,.bj-hgp-flip-leaf--top{top:0;border-bottom-right-radius:2px;border-bottom-left-radius:2px}.bj-hgp-flip-half--top:before,.bj-hgp-flip-leaf--top:before{top:0}' +
+      '.bj-hgp-flip-half--bottom,.bj-hgp-flip-leaf--bottom{bottom:0;border-top:1px solid rgba(0,0,0,.12);border-top-right-radius:2px;border-top-left-radius:2px}.bj-hgp-flip-half--bottom:before,.bj-hgp-flip-leaf--bottom:before{bottom:0}' +
+      '.bj-hgp-flip-leaf{display:none;z-index:3}.bj-hgp-flip-group.is-flipping .bj-hgp-flip-leaf{display:block}.bj-hgp-flip-leaf--top{transform-origin:50% 100%}.bj-hgp-flip-leaf--bottom{transform:rotateX(90deg);transform-origin:50% 0}' +
+      '.bj-hgp-flip-group.is-flipping .bj-hgp-flip-leaf--top{animation:bj-hgp-flip-top .58s cubic-bezier(.37,.01,.94,.35) both}.bj-hgp-flip-group.is-flipping .bj-hgp-flip-leaf--bottom{animation:bj-hgp-flip-bottom .58s cubic-bezier(.15,.45,.28,1) both}' +
+      '@keyframes bj-hgp-flip-top{0%{transform:rotateX(0)}49%,100%{transform:rotateX(-90deg)}}@keyframes bj-hgp-flip-bottom{0%,50%{transform:rotateX(90deg)}100%{transform:rotateX(0)}}' +
       '.bj-hgp-flip-unit{color:#fff;font-size:12px;font-weight:800}' +
+      '@media(prefers-reduced-motion:reduce){.bj-hgp-flip-group.is-flipping .bj-hgp-flip-leaf{display:none;animation:none}}' +
       '.bj-hgp-band{margin-top:24px}' +
       '.bj-hgp-band:first-of-type{margin-top:0}' +
       '.bj-hgp-band-title{display:flex;align-items:center;margin:0 0 11px;padding-top:18px;border-top:1px solid #dbe4ff;font-size:15px;font-weight:900;color:#1e293b}' +
@@ -3577,6 +3585,7 @@
       '.bj-hgp-promo:hover .bj-hgp-promo-track{animation-play-state:paused}' +
       '@keyframes bj-hgp-promo-roll{0%,14%{transform:translate3d(0,0,0)}86%,100%{transform:translate3d(calc(-1 * var(--bj-hgp-promo-distance)),0,0)}}' +
       '@media(prefers-reduced-motion:reduce){.bj-hgp-promo.is-rolling .bj-hgp-promo-track{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;animation:none}.bj-hgp-promo.is-rolling .bj-hgp-promo-copy:first-child{width:100%;overflow:hidden;text-overflow:ellipsis}.bj-hgp-promo.is-rolling .bj-hgp-promo-copy[aria-hidden="true"]{display:none}}' +
+      '@media(max-width:780px){.bj-hgp-flip-group{width:38px;height:26px;border-radius:5px;font-size:14px;line-height:26px}.bj-hgp-flip-half,.bj-hgp-flip-leaf{border-radius:5px}.bj-hgp-flip-half:before,.bj-hgp-flip-leaf:before{line-height:26px}}' +
       '@media(max-width:780px){#bj-home-gift-promos{margin:8px -2px 0;padding:6px 6px 0}.bj-hgp-half-banner{grid-template-columns:minmax(0,63%) minmax(0,37%);min-height:146px;border-radius:18px;margin-bottom:12px}.bj-hgp-half-copy{padding:14px 4px 14px 16px}.bj-hgp-half-copy h2{font-size:25px}.bj-hgp-half-copy p{margin-top:6px;font-size:11.5px;line-height:1.45;letter-spacing:-.03em;white-space:nowrap}.bj-hgp-month-timer{margin-top:5px;gap:4px}.bj-hgp-flip-digit{width:18px;height:24px;border-radius:5px;font-size:13px}.bj-hgp-flip-unit{font-size:9.5px}.bj-hgp-band{margin-top:20px}.bj-hgp-band-title{margin-bottom:9px;padding-top:15px;font-size:13px}.bj-hgp-band--featured .bj-hgp-band-title{padding-top:0;font-size:16px}.bj-hgp-grid{grid-auto-columns:calc((100% - 8px)/2);gap:8px;padding-bottom:7px}.bj-hgp-slide-button{top:50%;width:36px;height:36px;border:1px solid rgba(8,56,248,.22);border-radius:50%;background:rgba(255,255,255,.76);box-shadow:0 0 0 2px rgba(8,56,248,.06),0 5px 14px rgba(8,56,248,.14);transform:translateY(-50%)}.bj-hgp-slide-button svg{width:20px;height:20px}.bj-hgp-slide-button--prev{left:-7px;right:auto}.bj-hgp-slide-button--next{right:-7px}.bj-hgp-card{display:flex;padding:8px;border-radius:14px}.bj-hgp-main{display:flex;gap:0;flex-direction:column}.bj-hgp-image{min-height:0;aspect-ratio:16/10;border-radius:10px}.bj-hgp-image>img:not(.bj-hgp-brand-logo){transform:scale(1.12)}.bj-hgp-info{min-width:0;padding:6px 1px 0}.bj-hgp-brandrow{gap:3px;margin-bottom:4px}.bj-hgp-brandmark{max-width:54px;height:17px}.bj-hgp-brand-logo{width:auto;height:14.4px;max-width:54px}.bj-hgp-brand-fallback{font-size:9px}.bj-hgp-name{font-size:11.5px;line-height:1.38}.bj-hgp-model-toggle{right:6px;bottom:6px;width:23px;height:23px;font-size:14px}.bj-hgp-model{right:34px;bottom:7px;max-width:calc(100% - 42px);padding:4px 6px;font-size:8px}.bj-hgp-pricebox{margin-top:5px;padding:5px 7px;border-radius:8px}.bj-hgp-regular{font-size:7px;line-height:1.2}.bj-hgp-price{font-size:8px;line-height:1.2}.bj-hgp-price-label{font-size:calc(7px + 2pt)}.bj-hgp-price b{font-size:16px}.bj-hgp-meta{gap:3px;margin-top:5px}.bj-hgp-reviews{gap:2px;font-size:9.5px;letter-spacing:-.04em}.bj-hgp-reviews strong{font-size:10px}.bj-hgp-gift{min-height:28px;padding:5px 6px;border-radius:8px;font-size:10px}.bj-hgp-actions{gap:5px;margin-top:6px;padding-top:6px}.bj-hgp-detail,.bj-hgp-cart{height:30px;border-radius:8px;font-size:11px}}' +
       '@media(max-width:780px){.bj-hgp-general-heading{margin-top:20px;font-size:12px}.bj-hgp-card{padding:0;overflow:hidden}.bj-hgp-image{height:120px;aspect-ratio:auto;border-radius:13px 13px 0 0}.bj-hgp-image>img:not(.bj-hgp-brand-logo){transform:scale(1.12)}.bj-hgp-brandmark{top:5px;left:6px;max-width:114px}.bj-hgp-brand-logo{height:var(--bj-hgp-logo-height,14px);max-width:114px}.bj-hgp-model-toggle{top:3px;right:7px;bottom:auto;width:18px;height:18px}.bj-hgp-model{top:25px;right:7px;bottom:auto;max-width:calc(100% - 14px)}.bj-hgp-info{padding:6px 9px 0}.bj-hgp-actions{margin:6px 8px 8px;padding-top:6px}.bj-hgp-detail,.bj-hgp-cart{height:28px}.bj-hgp-image-shell:not(.has-promo) .bj-hgp-image{border-radius:13px 13px 0 0}}' +
       '@media(max-width:350px){.bj-hgp-brandmark{max-width:114px}.bj-hgp-brand-logo{max-width:114px;height:var(--bj-hgp-logo-height,14px)}}';
@@ -3590,30 +3599,41 @@
       var group = document.createElement('span');
       group.className = 'bj-hgp-flip-group';
       group.setAttribute('data-bj-month-countdown-unit', unit);
-      var digits = [];
-      for (var i = 0; i < 2; i++) {
-        var digit = document.createElement('span');
-        digit.className = 'bj-hgp-flip-digit';
-        digit.textContent = '0';
-        group.appendChild(digit);
-        digits.push(digit);
-      }
+      group.dataset.value = '00';
+      group.setAttribute('aria-hidden', 'true');
+      group.innerHTML = '<b class="bj-hgp-flip-half bj-hgp-flip-half--top" data-flip-layer="top" data-value="00"></b>' +
+        '<b class="bj-hgp-flip-half bj-hgp-flip-half--bottom" data-flip-layer="bottom" data-value="00"></b>' +
+        '<b class="bj-hgp-flip-leaf bj-hgp-flip-leaf--top" data-flip-layer="leaf-top" data-value="00"></b>' +
+        '<b class="bj-hgp-flip-leaf bj-hgp-flip-leaf--bottom" data-flip-layer="leaf-bottom" data-value="00"></b>';
       var label = document.createElement('span');
       label.className = 'bj-hgp-flip-unit';
       label.textContent = { day: '일', hour: '시간', minute: '분', second: '초' }[unit];
       timer.appendChild(group);
       timer.appendChild(label);
-      groups.push(digits);
+      groups.push(group);
     });
     function setValue(index, value) {
       var text = (value < 10 ? '0' : '') + value;
-      groups[index].forEach(function (digit, i) {
-        if (digit.textContent === text.charAt(i)) return;
-        digit.textContent = text.charAt(i);
-        digit.classList.remove('is-flip');
-        void digit.offsetWidth;
-        digit.classList.add('is-flip');
-      });
+      var group = groups[index];
+      var previous = group.dataset.value;
+      if (previous === text) return;
+      window.clearTimeout(group._flipTimer);
+      group.classList.remove('is-flipping');
+      group.querySelector('[data-flip-layer="top"]').dataset.value = text;
+      group.querySelector('[data-flip-layer="bottom"]').dataset.value = previous;
+      group.querySelector('[data-flip-layer="leaf-top"]').dataset.value = previous;
+      group.querySelector('[data-flip-layer="leaf-bottom"]').dataset.value = text;
+      group.dataset.value = text;
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        group.querySelector('[data-flip-layer="bottom"]').dataset.value = text;
+        return;
+      }
+      void group.offsetWidth;
+      group.classList.add('is-flipping');
+      group._flipTimer = window.setTimeout(function () {
+        group.classList.remove('is-flipping');
+        group.querySelector('[data-flip-layer="bottom"]').dataset.value = text;
+      }, 620);
     }
     function update() {
       var now = new Date();
@@ -3836,7 +3856,6 @@
   function render(month, options) {
     options = options || {};
     var renderProducts = options.products || PRODUCTS;
-    var isCardFallback = options.mode === 'card-fallback';
     var heading = findHeading();
     if (!heading || document.getElementById('bj-home-gift-promos')) return false;
     var v5 = document.getElementById('bj-v5-injected');
@@ -3849,8 +3868,8 @@
     function card(p, instance) {
       var modelId = 'bj-hgp-model-' + p.productId + '-' + instance;
       var price = '<div class="bj-hgp-pricebox">' + (p.regularPrice
-        ? '<div class="bj-hgp-regular"><span>' + (p.cardDiscount ? '월 렌탈료' : '정가') + '</span> <s>월 ' + won(p.regularPrice) + '원</s></div>' +
-          '<div class="bj-hgp-price"><span class="bj-hgp-price-label">' + (p.cardDiscount ? '제휴카드가' : '할인가') + '</span> <span class="bj-hgp-price-value">월 <b>' + won(p.price) + '</b>원~</span></div>'
+        ? '<div class="bj-hgp-regular"><span>정가</span> <s>월 ' + won(p.regularPrice) + '원</s></div>' +
+          '<div class="bj-hgp-price"><span class="bj-hgp-price-label">할인가</span> <span class="bj-hgp-price-value">월 <b>' + won(p.price) + '</b>원~</span></div>'
         : '<div class="bj-hgp-price"><span class="bj-hgp-price-label">월요금</span> <span class="bj-hgp-price-value">월 <b>' + won(p.price) + '</b>원~</span></div>') + '</div>';
       var reviewText = '후기 확인중';
       var reviews = '<a class="bj-hgp-review-pill" data-bj-review-model="' + p.model + '" href="/html/dh_prod/prod_view/' + p.productId + '" aria-label="' + reviewText + '" aria-live="polite">' + reviewText + '</a>';
@@ -3862,9 +3881,9 @@
       var gift = exactGift(p);
       var daysLeft = snapshotDaysLeft(month);
       var promoParts = [];
-      if (discount) promoParts.push('<span class="bj-hgp-promo-discount">' + (p.cardDiscount ? '제휴카드 적용 시 ' : '') + discount + '% 할인</span>');
+      if (discount) promoParts.push('<span class="bj-hgp-promo-discount">' + discount + '% 할인</span>');
       if (gift) promoParts.push('<span class="bj-hgp-promo-gift">' + gift + '</span>');
-      var hasDeadline = discount && !gift && daysLeft !== null && !p.cardDiscount;
+      var hasDeadline = discount && !gift && daysLeft !== null;
       if (hasDeadline) promoParts.push('<span class="bj-hgp-promo-deadline">' + (daysLeft === 0 ? '오늘 마감' : daysLeft + '일 남음') + '</span>');
       var promoInner = promoParts.join('<span aria-hidden="true"> · </span>');
       var promoText = promoParts.map(function (part) { return part.replace(/<[^>]+>/g, ''); }).join(' · ');
@@ -3886,12 +3905,12 @@
     }
     var campaignBanner = '<div class="bj-hgp-half-banner" data-bj-live1-half-banner>' +
       '<div class="bj-hgp-half-copy"><h2><span class="bj-hgp-half-line">' + Number(month.split('-')[1]) + '월도</span> <em class="bj-hgp-half-line">반값습니다!</em></h2>' +
-      '<p>' + (isCardFallback ? '브랜드·제휴카드별 적용 조건은 상품에서 확인' : '선착순, 재고/사은품 소진시 종료') + '</p>' +
-      (isCardFallback ? '' : '<div class="bj-hgp-month-timer" data-bj-month-countdown aria-label="이번 달 특가 마감까지 남은 시간"></div>') + '</div>' +
+      '<p>선착순, 재고/사은품 소진시 종료</p>' +
+      '<div class="bj-hgp-month-timer" data-bj-month-countdown aria-label="이번 달 특가 마감까지 남은 시간"></div></div>' +
       '<div class="bj-hgp-half-visual" aria-hidden="true"><img src="' + LIVE1_HALF_BANNER_MASCOT + '" alt="" loading="eager" decoding="async"></div></div>';
     section.innerHTML =
       campaignBanner +
-      '<div class="bj-hgp-band bj-hgp-band--featured" data-bj-hgp-band="' + (isCardFallback ? '이번달 프로모션 상품' : '이번달 최고 혜택') + '"><h3 class="bj-hgp-band-title">' + (isCardFallback ? '이번달 프로모션 상품' : '이번달 최고 혜택') + '</h3>' +
+      '<div class="bj-hgp-band bj-hgp-band--featured" data-bj-hgp-band="이번달 최고 혜택"><h3 class="bj-hgp-band-title">이번달 최고 혜택</h3>' +
         slider(renderProducts.filter(function (p) { return actualDiscount(p) || exactGift(p); }).sort(function (a, b) { return actualDiscount(b) - actualDiscount(a); }).slice(0, 2), 'featured') + '</div>' +
       '<div class="bj-hgp-general-heading">월요금대별 추천제품</div>' +
       TIERS.map(function (tier) {
@@ -3900,9 +3919,7 @@
         return '<div class="bj-hgp-band" data-bj-hgp-band="' + tier + '"><h3 class="bj-hgp-band-title">' + TIER_LABELS[tier] + '</h3>' +
           slider(items, tier.replace(/[^0-9]/g, '') || 'under') + '</div>';
       }).join('') +
-      '<p class="bj-hgp-note">' + (isCardFallback
-        ? '표시 금액은 제휴카드 전월 실적 등 카드사 조건을 충족한 경우의 예시입니다. 실제 월 렌탈료와 적용 조건은 상품 상세 및 상담 시 확인됩니다.'
-        : '월요금·할인·사은품은 약정과 관리방식에 따라 달라질 수 있으며, 후기 평점·개수는 실제 수집 데이터 기준입니다. 최종 혜택은 상담 시 확인됩니다.') + '</p>';
+      '<p class="bj-hgp-note">월요금·할인·사은품은 약정과 관리방식에 따라 달라질 수 있으며, 후기 평점·개수는 실제 수집 데이터 기준입니다. 최종 혜택은 상담 시 확인됩니다.</p>';
     section.querySelectorAll('.bj-hgp-brand-logo').forEach(function (image) {
       image.addEventListener('error', function () {
         image.hidden = true;
@@ -3917,69 +3934,34 @@
     v5.appendChild(section);
     bindHomeProductNameRoll(section);
     bindHomePromoRoll(section);
-    if (!isCardFallback) startHomeMonthCountdown(section);
+    startHomeMonthCountdown(section);
     if (typeof window.__bjHomeReleaseV5 === 'function') {
       window.__bjHomeReleaseV5('promotion-ready');
     }
     return true;
   }
-  function settleWithoutPromotion(reason) {
-    window.__bjHomePromotionSettled = reason || 'promotion-unavailable';
-    if (typeof window.__bjHomeReleaseV5 === 'function') {
-      window.__bjHomeReleaseV5(window.__bjHomePromotionSettled);
-    }
-  }
-  function renderCardFallback(reason) {
-    var tries = 0;
-    var attempt = function () {
-      var products = window.__bjHomeCardDiscountProducts || [];
-      if (products.length && render(currentMonthKst(), { mode: 'card-fallback', products: products })) {
-        window.__bjHomePromotionSettled = reason || 'card-fallback-ready';
-        return true;
-      }
-      return false;
-    };
-    if (attempt()) return;
-    var timer = setInterval(function () {
-      if (attempt() || ++tries >= 40) {
-        clearInterval(timer);
-        if (tries >= 40) settleWithoutPromotion(reason || 'card-fallback-unavailable');
-      }
-    }, 250);
-  }
   function start() {
     var month = currentMonthKst();
+    // 월 경계에서 섹션이 사라지지 않도록 마지막 검증 스냅샷을 즉시 렌더한다.
+    // API는 후속 월 정책 검증용이며, 빈 응답이 기존 월 프로모션을 제휴카드 상품으로 바꾸지 않는다.
+    var tries = 0;
+    var renderTimer = setInterval(function () {
+      if (render(month) || ++tries >= 40) clearInterval(renderTimer);
+    }, 250);
     fetch('https://admin2-api.billyjo.co.kr/v1/promotions/current?month=' + encodeURIComponent(month))
       .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       .then(function (payload) {
         var data = payload && payload.data;
-        if (!data || data.year_month !== month) {
-          renderCardFallback('promotion-data-mismatch-card-fallback');
-          return;
-        }
+        if (!data || data.year_month !== month) return;
         var promotions = data.promotions || [];
         var promo = promotions.find(function (x) { return x && x.company === '청호나이스'; });
         var benefits = promo && promo.benefits || [];
         var officialProducts = PRODUCTS.filter(function (p) { return p.benefitLine; });
-        if (!promo || benefits.indexOf(OFFICIAL_GIFT) === -1) {
-          renderCardFallback('promotion-policy-missing-card-fallback');
-          return;
-        }
-        if (!officialProducts.every(function (p) { return benefits.indexOf(p.benefitLine) !== -1; })) {
-          renderCardFallback('promotion-products-missing-card-fallback');
-          return;
-        }
-        if (render(month)) return;
-        var tries = 0;
-        var timer = setInterval(function () {
-          if (render(month) || ++tries >= 40) clearInterval(timer);
-        }, 250);
+        if (!promo || benefits.indexOf(OFFICIAL_GIFT) === -1) return;
+        if (!officialProducts.every(function (p) { return benefits.indexOf(p.benefitLine) !== -1; })) return;
+        render(month);
       })
-      .catch(function () {
-        // 공식 월간 프로모션 확인 실패 시에도 섹션을 숨기지 않는다.
-        // 현재 카탈로그의 검증된 제휴카드 할인 상품을 현재 월 프로모션으로 노출한다.
-        renderCardFallback('promotion-fetch-failed-card-fallback');
-      });
+      .catch(function () {});
   }
   // The API request does not depend on parsed body markup. Starting it while the
   // document parser is still running overlaps it with the v5 shell request.
@@ -9615,8 +9597,10 @@ if (BJ_MODULE_A_BOTTOM_BAR && location.pathname.indexOf('prod_view') !== -1) {
     var st = document.createElement('style');
     st.id = 'bj-ai-quote-quick-style';
     st.textContent =
-      '.new-qb .quick .link{display:flex!important;flex-direction:column!important;align-items:center!important;gap:8px!important}' +
-      '.new-qb .quick .goTop{position:relative!important;width:46px!important;height:46px!important;margin:0!important;padding:0!important;right:auto!important;bottom:auto!important;float:none!important;clear:none!important;text-align:center!important}' +
+      '.new-qb .quick{display:flex!important;flex-direction:column!important;align-items:center!important}' +
+      '.new-qb .quick .link{display:flex!important;flex-direction:column!important;align-items:center!important;width:56px!important;margin-left:0!important;margin-right:0!important;gap:8px!important}' +
+      '.new-qb .quick .quick_list{align-self:center!important;margin-left:auto!important;margin-right:auto!important}' +
+      '.new-qb .quick .goTop{position:relative!important;width:46px!important;height:46px!important;margin-left:auto!important;margin-right:auto!important;padding:0!important;right:auto!important;bottom:auto!important;float:none!important;clear:none!important;text-align:center!important;align-self:center!important}' +
       '.new-qb .quick .link>p{position:relative!important;width:46px!important;height:46px!important;margin:0!important;padding:0!important;float:none!important;clear:none!important}' +
       '.new-qb .quick .link>p>a,.new-qb .quick .link .bj-ai-quote-quick a,.new-qb .quick .goTop>a{width:46px!important;height:46px!important;box-sizing:border-box!important;background:#fff!important;border:2px solid #0838f8!important;border-radius:999px!important;color:#0838f8!important;display:flex!important;align-items:center!important;justify-content:center!important;box-shadow:none!important;padding:0!important}' +
       '.new-qb .quick .link>p>a>img,.new-qb .quick .link .bj-ai-quote-quick img.bj-ai-quote-icon{width:29px!important;height:29px!important;position:absolute!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important;display:block!important;object-fit:contain!important;margin:0!important;pointer-events:none!important}' +
