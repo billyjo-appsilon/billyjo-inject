@@ -3,7 +3,7 @@ const path = require('path');
 const { chromium } = require('playwright');
 
 const injectSource = fs.readFileSync(path.join(__dirname, '..', 'inject.js'), 'utf8');
-const safeBannerPath = '/images/live1/icons/benefit-02-rental-half-cutout.png';
+const safeBannerPath = '/images/billyjo-half-banner-mascot.webp';
 
 async function inspect(browser, width) {
   const page = await browser.newPage({ viewport: { width, height: 900 } });

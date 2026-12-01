@@ -2,7 +2,7 @@ const fs = require('fs');
 const path = require('path');
 
 const source = fs.readFileSync(path.join(__dirname, '..', 'inject.js'), 'utf8');
-const homeBannerVisual = path.join(__dirname, '..', 'images', 'live1', 'icons', 'benefit-02-rental-half-cutout.png');
+const homeBannerVisual = path.join(__dirname, '..', 'images', 'billyjo-half-banner-mascot.webp');
 const forbidden = [
   /Meta\s*,\s*Toss/i,
   /Toss 공식|토스 공식/i,
@@ -18,7 +18,7 @@ for (const pattern of forbidden) {
 if (!source.includes('빌리조는 Meta 공식 파트너사가 직접 운영하는')) {
   throw new Error('verified Meta-only operator copy is missing');
 }
-if (!source.includes("var HOME_HALF_BANNER_VISUAL = 'images/live1/icons/benefit-02-rental-half-cutout.png'")) {
+if (!source.includes("var HOME_HALF_BANNER_VISUAL = 'images/billyjo-half-banner-mascot.webp'")) {
   throw new Error('brand-safe home campaign visual is missing');
 }
 if (!fs.existsSync(homeBannerVisual) || fs.statSync(homeBannerVisual).size === 0) {
