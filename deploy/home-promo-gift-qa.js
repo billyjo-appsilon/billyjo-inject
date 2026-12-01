@@ -3,7 +3,7 @@ const path = require('path');
 const { chromium } = require('playwright');
 
 const injectSource = fs.readFileSync(path.join(__dirname, '..', 'inject.js'), 'utf8');
-const homeBannerVisualPath = '/images/live1/icons/benefit-02-rental-half-cutout.png';
+const homeBannerVisualPath = '/images/billyjo-half-banner-mascot.webp';
 const logoFiles = [
   'wells-transparent-counters-20261127.png',
   'lg-electronics-horizontal-20261119.png',
@@ -360,8 +360,8 @@ const productAssetDir = path.join(__dirname, '..', 'images', 'products', 'cutout
     if (!result.campaignBanner.exists || !result.campaignBanner.visible || !result.campaignBanner.loaded) {
       throw new Error(`${testCase.name}: live1 campaign banner is missing or unloaded`);
     }
-    if (result.campaignBanner.title !== '11월 한정수량 반값습니다!' ||
-        result.campaignBanner.subcopy !== '선착순, 재고/사은품 소진시 종료' ||
+    if (result.campaignBanner.title !== '12월도 반값습니다!' ||
+        result.campaignBanner.subcopy !== '이번달 특가 한정물량, 추가사은품 확인하세요' ||
         !result.campaignBanner.src.endsWith(homeBannerVisualPath)) {
       throw new Error(`${testCase.name}: live1 campaign banner contract mismatch (${JSON.stringify(result.campaignBanner)})`);
     }

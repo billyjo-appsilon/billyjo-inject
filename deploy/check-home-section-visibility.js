@@ -4,7 +4,7 @@ const { chromium } = require('playwright');
 
 const repoRoot = path.join(__dirname, '..');
 const injectSource = fs.readFileSync(path.join(repoRoot, 'inject.js'), 'utf8');
-const homeBannerVisualPath = '/images/live1/icons/benefit-02-rental-half-cutout.png';
+const homeBannerVisualPath = '/images/billyjo-half-banner-mascot.webp';
 
 for (const required of [
   "HOME_CONFIG_URL = 'https://admin2-api.billyjo.co.kr/v1/landing/home'",

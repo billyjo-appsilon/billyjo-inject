@@ -24,7 +24,7 @@ test('home promotion cards render current qualified offers and truthful review s
         const relative = decoded.slice(decoded.indexOf('/images/') + 1);
         const local = path.join(root, relative);
         if (!fs.existsSync(local)) return route.continue();
-        await route.fulfill({ status: 200, contentType: 'image/png', body: fs.readFileSync(local) });
+        await route.fulfill({ status: 200, contentType: local.endsWith('.webp') ? 'image/webp' : 'image/png', body: fs.readFileSync(local) });
       });
       await page.goto('https://billyjo.co.kr/', { waitUntil: 'domcontentloaded', timeout: 60000 });
       await page.waitForSelector('#bj-home-gift-promos .bj-hgp-card', { timeout: 60000 });
@@ -53,6 +53,7 @@ test('home promotion cards render current qualified offers and truthful review s
         const bannerCopy = section.querySelector('.bj-hgp-half-copy');
         const bannerTitle = bannerCopy.querySelector('h2');
         const bannerTimer = section.querySelector('.bj-hgp-month-timer');
+        const bannerVisual = section.querySelector('.bj-hgp-half-visual img');
         const firstRegular = section.querySelector('.bj-hgp-regular');
         const affiliates = Array.from(section.querySelectorAll('.bj-hgp-affiliate'));
         return {
@@ -75,10 +76,9 @@ test('home promotion cards render current qualified offers and truthful review s
           bannerCopyAlign: getComputedStyle(bannerCopy).alignItems,
           bannerCopyTextAlign: getComputedStyle(bannerCopy).textAlign,
           bannerTitleSize: parseFloat(getComputedStyle(bannerTitle).fontSize),
-          timerCenterOffset: Math.abs(
-            (bannerTimer.getBoundingClientRect().left + bannerTimer.getBoundingClientRect().width / 2) -
-            (bannerCopy.getBoundingClientRect().left + bannerCopy.getBoundingClientRect().width / 2)
-          ),
+          timerLeftOffset: Math.abs(bannerTimer.getBoundingClientRect().left - bannerTitle.getBoundingClientRect().left),
+          bannerVisualSrc: bannerVisual.currentSrc || bannerVisual.src,
+          bannerVisualBroken: !bannerVisual.complete || !bannerVisual.naturalWidth,
           regularSize: firstRegular ? parseFloat(getComputedStyle(firstRegular).fontSize) : null,
           affiliateCount: affiliates.length,
           visibleAffiliateCount: affiliates.filter((node) => getComputedStyle(node).display !== 'none').length,
@@ -101,7 +101,9 @@ test('home promotion cards render current qualified offers and truthful review s
       assert.ok(result.promoTextStyles.length > 0, `${width}px promotion discount/gift text exists`);
       assert.ok(result.promoTextStyles.every((style) => style.fontWeight === '400'), `${width}px promotion discount/gift text is bold ${JSON.stringify(result.promoTextStyles)}`);
       assert.match(result.text, /12월도 반값습니다!/);
-      assert.match(result.text, /선착순, 재고\/사은품 소진시 종료/);
+      assert.match(result.text, /이번달 특가 한정물량, 추가사은품 확인하세요/);
+      assert.match(result.bannerVisualSrc, /images\/billyjo-half-banner-mascot\.webp$/);
+      assert.equal(result.bannerVisualBroken, false, `${width}px BillyJo character image`);
       assert.match(result.text, /이번달 최고 혜택/);
       assert.match(result.text, /정가 월 26,900원 할인가 월 13,450원/);
       assert.equal(result.affiliateCount, result.count, `${width}px every exact product ID has an affiliate price snapshot`);
@@ -110,10 +112,10 @@ test('home promotion cards render current qualified offers and truthful review s
       assert.ok(result.affiliateValues.every((text) => /^월 [0-9,]+원~$/.test(text)), `${width}px affiliate values`);
       assert.ok(result.affiliateNotes.every((text) => text === '전월 실적 등 카드사 조건 충족 시'), `${width}px affiliate disclosure`);
       if (width > 780) {
-        assert.equal(result.bannerCopyAlign, 'center', `${width}px banner copy alignment`);
-        assert.equal(result.bannerCopyTextAlign, 'center', `${width}px banner text alignment`);
+        assert.equal(result.bannerCopyAlign, 'flex-start', `${width}px banner copy alignment`);
+        assert.equal(result.bannerCopyTextAlign, 'left', `${width}px banner text alignment`);
         assert.ok(result.bannerTitleSize >= 48, `${width}px banner title size ${result.bannerTitleSize}`);
-        assert.ok(result.timerCenterOffset <= 0.5, `${width}px countdown center offset ${result.timerCenterOffset}`);
+        assert.ok(result.timerLeftOffset <= 0.5, `${width}px countdown left offset ${result.timerLeftOffset}`);
         assert.ok(result.regularSize >= 12.5, `${width}px regular price +2pt ${result.regularSize}`);
         assert.equal(result.visibleAffiliateCount, result.count, `${width}px desktop affiliate prices visible`);
       } else {
