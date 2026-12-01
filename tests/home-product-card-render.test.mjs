@@ -79,10 +79,11 @@ test('home promotion cards render current qualified offers and truthful review s
       assert.ok(result.promoStyles.every((style) => style.borderWidths.every((value) => value === '0px')), `${width}px promotion strip border remains ${JSON.stringify(result.promoStyles)}`);
       assert.ok(result.promoTextStyles.length > 0, `${width}px promotion discount/gift text exists`);
       assert.ok(result.promoTextStyles.every((style) => style.fontWeight === '400'), `${width}px promotion discount/gift text is bold ${JSON.stringify(result.promoTextStyles)}`);
-      assert.match(result.text, /제휴카드로 반값 이하!/);
-      assert.match(result.text, /전월 실적 등 카드사 조건 충족 시/);
+      assert.match(result.text, /12월도 반값습니다!/);
+      assert.match(result.text, /브랜드·제휴카드별 적용 조건은 상품에서 확인/);
+      assert.match(result.text, /이번달 프로모션 상품/);
       assert.match(result.text, /표시 금액은 제휴카드 전월 실적 등 카드사 조건을 충족한 경우의 예시/);
-      assert.doesNotMatch(result.text, /12월 한정수량|반값습니다!|13,450원|10,450원|20,950원|\d+일 남음|오늘 마감/);
+      assert.doesNotMatch(result.text, /12월 한정수량|13,450원|10,450원|20,950원|\d+일 남음|오늘 마감/);
       assert.match(result.settled, /card-fallback/);
       assert.deepEqual(errors, [], `${width}px page errors`);
       await page.close();
