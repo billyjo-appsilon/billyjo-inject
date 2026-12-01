@@ -64,7 +64,9 @@ test('home promotion cards render current qualified offers and truthful review s
           promoTextStyles,
           productIds: Array.from(new Set(cards.map((card) => card.dataset.bjHgpProduct))),
           text: section.innerText.replace(/\s+/g, ' '),
-          settled: window.__bjHomePromotionSettled,
+          countdownUnits: section.querySelectorAll('[data-bj-month-countdown-unit]').length,
+          countdownLayers: section.querySelectorAll('[data-bj-month-countdown-unit] [data-flip-layer]').length,
+          legacyCountdownDigits: section.querySelectorAll('.bj-hgp-flip-digit').length,
         };
       });
       assert.ok(result.count >= 20, `${width}px card instances`);
@@ -80,11 +82,13 @@ test('home promotion cards render current qualified offers and truthful review s
       assert.ok(result.promoTextStyles.length > 0, `${width}px promotion discount/gift text exists`);
       assert.ok(result.promoTextStyles.every((style) => style.fontWeight === '400'), `${width}px promotion discount/gift text is bold ${JSON.stringify(result.promoTextStyles)}`);
       assert.match(result.text, /12월도 반값습니다!/);
-      assert.match(result.text, /브랜드·제휴카드별 적용 조건은 상품에서 확인/);
-      assert.match(result.text, /이번달 프로모션 상품/);
-      assert.match(result.text, /표시 금액은 제휴카드 전월 실적 등 카드사 조건을 충족한 경우의 예시/);
-      assert.doesNotMatch(result.text, /12월 한정수량|13,450원|10,450원|20,950원|\d+일 남음|오늘 마감/);
-      assert.match(result.settled, /card-fallback/);
+      assert.match(result.text, /선착순, 재고\/사은품 소진시 종료/);
+      assert.match(result.text, /이번달 최고 혜택/);
+      assert.match(result.text, /정가 월 26,900원 할인가 월 13,450원/);
+      assert.doesNotMatch(result.text, /제휴카드가|제휴카드 적용 시|제휴카드 전월 실적/);
+      assert.equal(result.countdownUnits, 4, `${width}px monthly countdown units`);
+      assert.equal(result.countdownLayers, 16, `${width}px split-flap countdown layers`);
+      assert.equal(result.legacyCountdownDigits, 0, `${width}px legacy digit animation remains`);
       assert.deepEqual(errors, [], `${width}px page errors`);
       await page.close();
     }
