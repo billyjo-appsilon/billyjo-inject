@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const source = fs.readFileSync(path.join(root, 'inject.js'), 'utf8');
-const block = source.match(/var PRODUCTS = \[([\s\S]*?)\n  \];\n  var TIERS/);
+const block = source.match(/var PRODUCTS = \[([\s\S]*?)\n  \];/);
 
 test('all home card products use normalized versioned PNG cutouts', () => {
   assert.ok(block, 'home PRODUCTS block exists');

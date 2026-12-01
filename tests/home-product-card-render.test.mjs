@@ -50,6 +50,11 @@ test('home promotion cards render current qualified offers and truthful review s
           className: node.className,
           fontWeight: getComputedStyle(node).fontWeight,
         }));
+        const bannerCopy = section.querySelector('.bj-hgp-half-copy');
+        const bannerTitle = bannerCopy.querySelector('h2');
+        const bannerTimer = section.querySelector('.bj-hgp-month-timer');
+        const firstRegular = section.querySelector('.bj-hgp-regular');
+        const affiliates = Array.from(section.querySelectorAll('.bj-hgp-affiliate'));
         return {
           count: cards.length,
           uniqueModels: new Set(reviews.map((node) => node.dataset.bjReviewModel)).size,
@@ -67,6 +72,20 @@ test('home promotion cards render current qualified offers and truthful review s
           countdownUnits: section.querySelectorAll('[data-bj-month-countdown-unit]').length,
           countdownLayers: section.querySelectorAll('[data-bj-month-countdown-unit] [data-flip-layer]').length,
           legacyCountdownDigits: section.querySelectorAll('.bj-hgp-flip-digit').length,
+          bannerCopyAlign: getComputedStyle(bannerCopy).alignItems,
+          bannerCopyTextAlign: getComputedStyle(bannerCopy).textAlign,
+          bannerTitleSize: parseFloat(getComputedStyle(bannerTitle).fontSize),
+          timerCenterOffset: Math.abs(
+            (bannerTimer.getBoundingClientRect().left + bannerTimer.getBoundingClientRect().width / 2) -
+            (bannerCopy.getBoundingClientRect().left + bannerCopy.getBoundingClientRect().width / 2)
+          ),
+          regularSize: firstRegular ? parseFloat(getComputedStyle(firstRegular).fontSize) : null,
+          affiliateCount: affiliates.length,
+          visibleAffiliateCount: affiliates.filter((node) => getComputedStyle(node).display !== 'none').length,
+          affiliateIds: Array.from(new Set(affiliates.map((node) => node.closest('.bj-hgp-card')?.dataset.bjHgpProduct))),
+          affiliateLabels: affiliates.map((node) => node.querySelector('.bj-hgp-affiliate-label')?.textContent.trim()),
+          affiliateValues: affiliates.map((node) => node.querySelector('.bj-hgp-affiliate-value')?.textContent.replace(/\s+/g, ' ').trim()),
+          affiliateNotes: affiliates.map((node) => node.parentElement.querySelector('.bj-hgp-affiliate-note')?.textContent.trim()),
         };
       });
       assert.ok(result.count >= 20, `${width}px card instances`);
@@ -85,7 +104,21 @@ test('home promotion cards render current qualified offers and truthful review s
       assert.match(result.text, /선착순, 재고\/사은품 소진시 종료/);
       assert.match(result.text, /이번달 최고 혜택/);
       assert.match(result.text, /정가 월 26,900원 할인가 월 13,450원/);
-      assert.doesNotMatch(result.text, /제휴카드가|제휴카드 적용 시|제휴카드 전월 실적/);
+      assert.equal(result.affiliateCount, result.count, `${width}px every exact product ID has an affiliate price snapshot`);
+      assert.equal(result.affiliateIds.length, result.productIds.length, `${width}px affiliate price IDs reconcile one-to-one`);
+      assert.ok(result.affiliateLabels.every((text) => text === '제휴카드가'), `${width}px affiliate labels`);
+      assert.ok(result.affiliateValues.every((text) => /^월 [0-9,]+원~$/.test(text)), `${width}px affiliate values`);
+      assert.ok(result.affiliateNotes.every((text) => text === '전월 실적 등 카드사 조건 충족 시'), `${width}px affiliate disclosure`);
+      if (width > 780) {
+        assert.equal(result.bannerCopyAlign, 'center', `${width}px banner copy alignment`);
+        assert.equal(result.bannerCopyTextAlign, 'center', `${width}px banner text alignment`);
+        assert.ok(result.bannerTitleSize >= 48, `${width}px banner title size ${result.bannerTitleSize}`);
+        assert.ok(result.timerCenterOffset <= 0.5, `${width}px countdown center offset ${result.timerCenterOffset}`);
+        assert.ok(result.regularSize >= 12.5, `${width}px regular price +2pt ${result.regularSize}`);
+        assert.equal(result.visibleAffiliateCount, result.count, `${width}px desktop affiliate prices visible`);
+      } else {
+        assert.equal(result.visibleAffiliateCount, 0, `${width}px mobile affiliate prices remain hidden`);
+      }
       assert.equal(result.countdownUnits, 4, `${width}px monthly countdown units`);
       assert.equal(result.countdownLayers, 16, `${width}px split-flap countdown layers`);
       assert.equal(result.legacyCountdownDigits, 0, `${width}px legacy digit animation remains`);

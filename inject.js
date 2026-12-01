@@ -3379,6 +3379,17 @@
       image: 'images/products/cutout-20261121/VR90F01SAG-normalized-v2.png'
     }
   ];
+  // 2026-12-01 Admin2 /v1/packages/product/{productId} snapshot.
+  // Affiliate-card prices are keyed by the exact BillyJo product ID so a
+  // nearby model or management variant can never supply another card's price.
+  var AFFILIATE_PRICES = {
+    '24129': 4000, '11327': 4000, '3657': 3600, '35287': 3400,
+    '34614': 10800, '32596': 8400, '10914': 7200, '23052': 8000,
+    '32586': 16000, '32100': 11600, '28918': 8200, '27223': 9200,
+    '32918': 15600, '33000': 14900, '22764': 19700, '10428': 13600,
+    '35730': 23900, '32592': 16400, '27476': 27500, '27503': 16400,
+    '29036': 21900, '33632': 24000, '31903': 20200, '32406': 37600
+  };
   var TIERS = ['1만원 언더', '1만원대', '2만원대', '3만원대', '4만원대', '5만원대'];
   var TIER_LABELS = {
     '1만원 언더': '1만 원 미만',
@@ -3552,6 +3563,8 @@
       '.bj-hgp-price-label{flex:0 0 auto;color:#475569;font-size:calc(10px + 2pt);font-weight:900}' +
       '.bj-hgp-price-value{margin-left:auto;text-align:right;white-space:nowrap}' +
       '.bj-hgp-price b{font-size:21px;letter-spacing:-.04em}' +
+      '.bj-hgp-affiliate{display:none}' +
+      '.bj-hgp-affiliate-note{display:none}' +
       '.bj-hgp-meta{display:flex;width:100%;max-width:none;align-items:center;gap:6px;margin-top:8px;flex-wrap:wrap}' +
       '.bj-hgp-reviews{display:flex;margin-left:auto;align-items:center;gap:3px;flex:0 0 auto;color:#475569;font-size:10px;font-weight:800;white-space:nowrap}' +
       '.bj-hgp-reviews strong{color:#f59e0b;font-size:12px}' +
@@ -3584,6 +3597,7 @@
       '.bj-hgp-promo:hover .bj-hgp-promo-track{animation-play-state:paused}' +
       '@keyframes bj-hgp-promo-roll{0%,14%{transform:translate3d(0,0,0)}86%,100%{transform:translate3d(calc(-1 * var(--bj-hgp-promo-distance)),0,0)}}' +
       '@media(prefers-reduced-motion:reduce){.bj-hgp-promo.is-rolling .bj-hgp-promo-track{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;animation:none}.bj-hgp-promo.is-rolling .bj-hgp-promo-copy:first-child{width:100%;overflow:hidden;text-overflow:ellipsis}.bj-hgp-promo.is-rolling .bj-hgp-promo-copy[aria-hidden="true"]{display:none}}' +
+      '@media(min-width:781px){.bj-hgp-half-copy{align-items:center;padding:32px 24px;text-align:center}.bj-hgp-half-copy h2{font-size:clamp(48px,5.2vw,62px);line-height:1.02}.bj-hgp-half-copy p{margin-top:15px;font-size:18px;line-height:1.4;word-break:keep-all}.bj-hgp-month-timer{justify-content:center;margin:18px auto 0;gap:9px}.bj-hgp-flip-group{width:60px;height:42px;font-size:23px;line-height:42px}.bj-hgp-flip-half:before,.bj-hgp-flip-leaf:before{line-height:42px}.bj-hgp-flip-unit{font-size:13px}.bj-hgp-regular{font-size:calc(10px + 2pt)}.bj-hgp-affiliate{display:flex;width:100%;margin-top:7px;padding-top:7px;align-items:baseline;justify-content:space-between;gap:8px;border-top:1px solid rgba(8,56,248,.14);color:#0838f8;font-size:13px;font-weight:900}.bj-hgp-affiliate-label{color:#345078;font-size:12px}.bj-hgp-affiliate-value{margin-left:auto;white-space:nowrap}.bj-hgp-affiliate-value b{font-size:20px;letter-spacing:-.04em}.bj-hgp-affiliate-note{display:block;margin:4px 0 0;color:#64748b;font-size:10px;font-weight:700;line-height:1.35;text-align:right;word-break:keep-all}}' +
       '@media(max-width:780px){.bj-hgp-flip-group{width:38px;height:26px;border-radius:5px;font-size:14px;line-height:26px}.bj-hgp-flip-half,.bj-hgp-flip-leaf{border-radius:5px}.bj-hgp-flip-half:before,.bj-hgp-flip-leaf:before{line-height:26px}}' +
       '@media(max-width:780px){#bj-home-gift-promos{margin:8px -2px 0;padding:6px 6px 0}.bj-hgp-half-banner{grid-template-columns:minmax(0,63%) minmax(0,37%);min-height:146px;border-radius:18px;margin-bottom:12px}.bj-hgp-half-copy{padding:14px 4px 14px 16px}.bj-hgp-half-copy h2{font-size:25px}.bj-hgp-half-copy p{margin-top:6px;font-size:11.5px;line-height:1.45;letter-spacing:-.03em;white-space:nowrap}.bj-hgp-month-timer{margin-top:5px;gap:4px}.bj-hgp-flip-digit{width:18px;height:24px;border-radius:5px;font-size:13px}.bj-hgp-flip-unit{font-size:9.5px}.bj-hgp-band{margin-top:20px}.bj-hgp-band-title{margin-bottom:9px;padding-top:15px;font-size:13px}.bj-hgp-band--featured .bj-hgp-band-title{padding-top:0;font-size:16px}.bj-hgp-grid{grid-auto-columns:calc((100% - 8px)/2);gap:8px;padding-bottom:7px}.bj-hgp-slide-button{top:50%;width:36px;height:36px;border:1px solid rgba(8,56,248,.22);border-radius:50%;background:rgba(255,255,255,.76);box-shadow:0 0 0 2px rgba(8,56,248,.06),0 5px 14px rgba(8,56,248,.14);transform:translateY(-50%)}.bj-hgp-slide-button svg{width:20px;height:20px}.bj-hgp-slide-button--prev{left:-7px;right:auto}.bj-hgp-slide-button--next{right:-7px}.bj-hgp-card{display:flex;padding:8px;border-radius:14px}.bj-hgp-main{display:flex;gap:0;flex-direction:column}.bj-hgp-image{min-height:0;aspect-ratio:16/10;border-radius:10px}.bj-hgp-image>img:not(.bj-hgp-brand-logo){transform:scale(1.12)}.bj-hgp-info{min-width:0;padding:6px 1px 0}.bj-hgp-brandrow{gap:3px;margin-bottom:4px}.bj-hgp-brandmark{max-width:54px;height:17px}.bj-hgp-brand-logo{width:auto;height:14.4px;max-width:54px}.bj-hgp-brand-fallback{font-size:9px}.bj-hgp-name{font-size:11.5px;line-height:1.38}.bj-hgp-model-toggle{right:6px;bottom:6px;width:23px;height:23px;font-size:14px}.bj-hgp-model{right:34px;bottom:7px;max-width:calc(100% - 42px);padding:4px 6px;font-size:8px}.bj-hgp-pricebox{margin-top:5px;padding:5px 7px;border-radius:8px}.bj-hgp-regular{font-size:7px;line-height:1.2}.bj-hgp-price{font-size:8px;line-height:1.2}.bj-hgp-price-label{font-size:calc(7px + 2pt)}.bj-hgp-price b{font-size:16px}.bj-hgp-meta{gap:3px;margin-top:5px}.bj-hgp-reviews{gap:2px;font-size:9.5px;letter-spacing:-.04em}.bj-hgp-reviews strong{font-size:10px}.bj-hgp-gift{min-height:28px;padding:5px 6px;border-radius:8px;font-size:10px}.bj-hgp-actions{gap:5px;margin-top:6px;padding-top:6px}.bj-hgp-detail,.bj-hgp-cart{height:30px;border-radius:8px;font-size:11px}}' +
       '@media(max-width:780px){.bj-hgp-general-heading{margin-top:20px;font-size:12px}.bj-hgp-card{padding:0;overflow:hidden}.bj-hgp-image{height:120px;aspect-ratio:auto;border-radius:13px 13px 0 0}.bj-hgp-image>img:not(.bj-hgp-brand-logo){transform:scale(1.12)}.bj-hgp-brandmark{top:5px;left:6px;max-width:114px}.bj-hgp-brand-logo{height:var(--bj-hgp-logo-height,14px);max-width:114px}.bj-hgp-model-toggle{top:3px;right:7px;bottom:auto;width:18px;height:18px}.bj-hgp-model{top:25px;right:7px;bottom:auto;max-width:calc(100% - 14px)}.bj-hgp-info{padding:6px 9px 0}.bj-hgp-actions{margin:6px 8px 8px;padding-top:6px}.bj-hgp-detail,.bj-hgp-cart{height:28px}.bj-hgp-image-shell:not(.has-promo) .bj-hgp-image{border-radius:13px 13px 0 0}}' +
@@ -3866,10 +3880,15 @@
     section.setAttribute('aria-label', '이번달 가격대별 특가 및 추가 사은품 추천제품');
     function card(p, instance) {
       var modelId = 'bj-hgp-model-' + p.productId + '-' + instance;
+      var affiliatePrice = AFFILIATE_PRICES[String(p.productId)];
+      var affiliate = affiliatePrice !== undefined
+        ? '<div class="bj-hgp-affiliate"><span class="bj-hgp-affiliate-label">제휴카드가</span> <span class="bj-hgp-affiliate-value">월 <b>' + won(affiliatePrice) + '</b>원~</span></div>' +
+          '<p class="bj-hgp-affiliate-note">전월 실적 등 카드사 조건 충족 시</p>'
+        : '';
       var price = '<div class="bj-hgp-pricebox">' + (p.regularPrice
         ? '<div class="bj-hgp-regular"><span>정가</span> <s>월 ' + won(p.regularPrice) + '원</s></div>' +
           '<div class="bj-hgp-price"><span class="bj-hgp-price-label">할인가</span> <span class="bj-hgp-price-value">월 <b>' + won(p.price) + '</b>원~</span></div>'
-        : '<div class="bj-hgp-price"><span class="bj-hgp-price-label">월요금</span> <span class="bj-hgp-price-value">월 <b>' + won(p.price) + '</b>원~</span></div>') + '</div>';
+        : '<div class="bj-hgp-price"><span class="bj-hgp-price-label">월요금</span> <span class="bj-hgp-price-value">월 <b>' + won(p.price) + '</b>원~</span></div>') + affiliate + '</div>';
       var reviewText = '후기 확인중';
       var reviews = '<a class="bj-hgp-review-pill" data-bj-review-model="' + p.model + '" href="/html/dh_prod/prod_view/' + p.productId + '" aria-label="' + reviewText + '" aria-live="polite">' + reviewText + '</a>';
       var logo = BRAND_LOGOS[p.brand];
