@@ -3833,7 +3833,10 @@
         pills.forEach(function (pill) { setLabel(pill, null); });
       });
   }
-  function render(month) {
+  function render(month, options) {
+    options = options || {};
+    var renderProducts = options.products || PRODUCTS;
+    var isCardFallback = options.mode === 'card-fallback';
     var heading = findHeading();
     if (!heading || document.getElementById('bj-home-gift-promos')) return false;
     var v5 = document.getElementById('bj-v5-injected');
@@ -3846,8 +3849,8 @@
     function card(p, instance) {
       var modelId = 'bj-hgp-model-' + p.productId + '-' + instance;
       var price = '<div class="bj-hgp-pricebox">' + (p.regularPrice
-        ? '<div class="bj-hgp-regular"><span>정가</span> <s>월 ' + won(p.regularPrice) + '원</s></div>' +
-          '<div class="bj-hgp-price"><span class="bj-hgp-price-label">할인가</span> <span class="bj-hgp-price-value">월 <b>' + won(p.price) + '</b>원~</span></div>'
+        ? '<div class="bj-hgp-regular"><span>' + (p.cardDiscount ? '월 렌탈료' : '정가') + '</span> <s>월 ' + won(p.regularPrice) + '원</s></div>' +
+          '<div class="bj-hgp-price"><span class="bj-hgp-price-label">' + (p.cardDiscount ? '제휴카드가' : '할인가') + '</span> <span class="bj-hgp-price-value">월 <b>' + won(p.price) + '</b>원~</span></div>'
         : '<div class="bj-hgp-price"><span class="bj-hgp-price-label">월요금</span> <span class="bj-hgp-price-value">월 <b>' + won(p.price) + '</b>원~</span></div>') + '</div>';
       var reviewText = '후기 확인중';
       var reviews = '<a class="bj-hgp-review-pill" data-bj-review-model="' + p.model + '" href="/html/dh_prod/prod_view/' + p.productId + '" aria-label="' + reviewText + '" aria-live="polite">' + reviewText + '</a>';
@@ -3859,7 +3862,7 @@
       var gift = exactGift(p);
       var daysLeft = snapshotDaysLeft(month);
       var promoParts = [];
-      if (discount) promoParts.push('<span class="bj-hgp-promo-discount">' + discount + '% 할인</span>');
+      if (discount) promoParts.push('<span class="bj-hgp-promo-discount">' + (p.cardDiscount ? '제휴카드 적용 시 ' : '') + discount + '% 할인</span>');
       if (gift) promoParts.push('<span class="bj-hgp-promo-gift">' + gift + '</span>');
       var hasDeadline = discount && !gift && daysLeft !== null;
       if (hasDeadline) promoParts.push('<span class="bj-hgp-promo-deadline">' + (daysLeft === 0 ? '오늘 마감' : daysLeft + '일 남음') + '</span>');
@@ -3882,21 +3885,24 @@
         '<button type="button" class="bj-hgp-slide-button bj-hgp-slide-button--next" aria-label="다음 제품"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m8.5 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>';
     }
     var campaignBanner = '<div class="bj-hgp-half-banner" data-bj-live1-half-banner>' +
-      '<div class="bj-hgp-half-copy"><h2><span class="bj-hgp-half-line">' + Number(month.split('-')[1]) + '월 한정수량</span> <em class="bj-hgp-half-line">반값습니다!</em></h2>' +
-      '<p>선착순, 재고/사은품 소진시 종료</p>' +
-      '<div class="bj-hgp-month-timer" data-bj-month-countdown aria-label="이번 달 특가 마감까지 남은 시간"></div></div>' +
+      '<div class="bj-hgp-half-copy"><h2><span class="bj-hgp-half-line">' + (isCardFallback ? '제휴카드로' : Number(month.split('-')[1]) + '월 한정수량') + '</span> <em class="bj-hgp-half-line">' + (isCardFallback ? '반값 이하!' : '반값습니다!') + '</em></h2>' +
+      '<p>' + (isCardFallback ? '전월 실적 등 카드사 조건 충족 시' : '선착순, 재고/사은품 소진시 종료') + '</p>' +
+      (isCardFallback ? '' : '<div class="bj-hgp-month-timer" data-bj-month-countdown aria-label="이번 달 특가 마감까지 남은 시간"></div>') + '</div>' +
       '<div class="bj-hgp-half-visual" aria-hidden="true"><img src="' + LIVE1_HALF_BANNER_MASCOT + '" alt="" loading="eager" decoding="async"></div></div>';
     section.innerHTML =
       campaignBanner +
-      '<div class="bj-hgp-band bj-hgp-band--featured" data-bj-hgp-band="이번달 최고 혜택"><h3 class="bj-hgp-band-title">이번달 최고 혜택</h3>' +
-        slider(PRODUCTS.filter(function (p) { return actualDiscount(p) || exactGift(p); }).sort(function (a, b) { return actualDiscount(b) - actualDiscount(a); }).slice(0, 2), 'featured') + '</div>' +
+      '<div class="bj-hgp-band bj-hgp-band--featured" data-bj-hgp-band="' + (isCardFallback ? '제휴카드 반값 이하 상품' : '이번달 최고 혜택') + '"><h3 class="bj-hgp-band-title">' + (isCardFallback ? '제휴카드 반값 이하 상품' : '이번달 최고 혜택') + '</h3>' +
+        slider(renderProducts.filter(function (p) { return actualDiscount(p) || exactGift(p); }).sort(function (a, b) { return actualDiscount(b) - actualDiscount(a); }).slice(0, 2), 'featured') + '</div>' +
       '<div class="bj-hgp-general-heading">월요금대별 추천제품</div>' +
       TIERS.map(function (tier) {
-        var items = PRODUCTS.filter(function (p) { return p.tier === tier; });
+        var items = renderProducts.filter(function (p) { return p.tier === tier; });
+        if (!items.length) return '';
         return '<div class="bj-hgp-band" data-bj-hgp-band="' + tier + '"><h3 class="bj-hgp-band-title">' + TIER_LABELS[tier] + '</h3>' +
           slider(items, tier.replace(/[^0-9]/g, '') || 'under') + '</div>';
       }).join('') +
-      '<p class="bj-hgp-note">월요금·할인·사은품은 약정과 관리방식에 따라 달라질 수 있으며, 후기 평점·개수는 실제 수집 데이터 기준입니다. 최종 혜택은 상담 시 확인됩니다.</p>';
+      '<p class="bj-hgp-note">' + (isCardFallback
+        ? '표시 금액은 제휴카드 전월 실적 등 카드사 조건을 충족한 경우의 예시입니다. 실제 월 렌탈료와 적용 조건은 상품 상세 및 상담 시 확인됩니다.'
+        : '월요금·할인·사은품은 약정과 관리방식에 따라 달라질 수 있으며, 후기 평점·개수는 실제 수집 데이터 기준입니다. 최종 혜택은 상담 시 확인됩니다.') + '</p>';
     section.querySelectorAll('.bj-hgp-brand-logo').forEach(function (image) {
       image.addEventListener('error', function () {
         image.hidden = true;
@@ -3911,7 +3917,7 @@
     v5.appendChild(section);
     bindHomeProductNameRoll(section);
     bindHomePromoRoll(section);
-    startHomeMonthCountdown(section);
+    if (!isCardFallback) startHomeMonthCountdown(section);
     if (typeof window.__bjHomeReleaseV5 === 'function') {
       window.__bjHomeReleaseV5('promotion-ready');
     }
@@ -3923,10 +3929,28 @@
       window.__bjHomeReleaseV5(window.__bjHomePromotionSettled);
     }
   }
+  function renderCardFallback(reason) {
+    var tries = 0;
+    var attempt = function () {
+      var products = window.__bjHomeCardDiscountProducts || [];
+      if (products.length && render(currentMonthKst(), { mode: 'card-fallback', products: products })) {
+        window.__bjHomePromotionSettled = reason || 'card-fallback-ready';
+        return true;
+      }
+      return false;
+    };
+    if (attempt()) return;
+    var timer = setInterval(function () {
+      if (attempt() || ++tries >= 40) {
+        clearInterval(timer);
+        if (tries >= 40) settleWithoutPromotion(reason || 'card-fallback-unavailable');
+      }
+    }, 250);
+  }
   function start() {
     var month = currentMonthKst();
     if (month !== SNAPSHOT_MONTH) {
-      settleWithoutPromotion('promotion-month-mismatch');
+      renderCardFallback('promotion-month-mismatch-card-fallback');
       return;
     }
     fetch('https://admin2-api.billyjo.co.kr/v1/promotions/current?month=' + encodeURIComponent(month))
@@ -3934,7 +3958,7 @@
       .then(function (payload) {
         var data = payload && payload.data;
         if (!data || data.year_month !== month) {
-          settleWithoutPromotion('promotion-data-mismatch');
+          renderCardFallback('promotion-data-mismatch-card-fallback');
           return;
         }
         var promotions = data.promotions || [];
@@ -3942,11 +3966,11 @@
         var benefits = promo && promo.benefits || [];
         var officialProducts = PRODUCTS.filter(function (p) { return p.benefitLine; });
         if (!promo || benefits.indexOf(OFFICIAL_GIFT) === -1) {
-          settleWithoutPromotion('promotion-policy-missing');
+          renderCardFallback('promotion-policy-missing-card-fallback');
           return;
         }
         if (!officialProducts.every(function (p) { return benefits.indexOf(p.benefitLine) !== -1; })) {
-          settleWithoutPromotion('promotion-products-missing');
+          renderCardFallback('promotion-products-missing-card-fallback');
           return;
         }
         if (render(month)) return;
@@ -3956,9 +3980,9 @@
         }, 250);
       })
       .catch(function () {
-        // 공식 프로모션 확인 실패 시 오래된 행사 카드는 노출하지 않되,
-        // 이미 준비된 v5 콘텐츠는 기다리지 않고 즉시 공개한다.
-        settleWithoutPromotion('promotion-fetch-failed');
+        // 공식 월간 프로모션 확인 실패 시 오래된 행사 혜택은 재사용하지 않는다.
+        // 대신 현재 카탈로그에서 검증된 제휴카드 반값 이하 상품만 명확한 조건과 함께 노출한다.
+        renderCardFallback('promotion-fetch-failed-card-fallback');
       });
   }
   // The API request does not depend on parsed body markup. Starting it while the
@@ -4743,6 +4767,42 @@
     ]
   }
 };
+  // The monthly promotion API may legitimately have no approved campaign yet.
+  // Keep the home value section stable by deriving a clearly qualified fallback
+  // from the same active catalog snapshot used by the native product grid.
+  // These are card-applied examples, never substitutes for an unapproved monthly offer.
+  (function exposeCurrentCardDiscountProducts() {
+    function tierFor(price) {
+      if (price < 10000) return '1만원 언더';
+      if (price < 20000) return '1만원대';
+      if (price < 30000) return '2만원대';
+      if (price < 40000) return '3만원대';
+      if (price < 50000) return '4만원대';
+      return '5만원대';
+    }
+    var candidates = [];
+    Object.keys(RAW).forEach(function (category) {
+      (RAW[category].items || []).forEach(function (item) {
+        if (!item || Number(item.orig) <= 0 || Number(item.final) <= 0 || Number(item.disc) < 50) return;
+        if (String(item.pid) === '3061') return; // current upstream thumbnail returns 404
+        candidates.push({
+          tier: tierFor(Number(item.final)),
+          productId: String(item.pid),
+          brand: String(item.name || '').split(/\s+/)[0].replace(/^삼성전자$/, '삼성'),
+          model: String(item.brand || ''),
+          name: String(item.name || ''),
+          regularPrice: Number(item.orig),
+          price: Number(item.final),
+          discount: Number(item.disc),
+          cardDiscount: true,
+          reviewCount: Number(item.rvn || 0),
+          image: String(item.img || '')
+        });
+      });
+    });
+    candidates.sort(function (a, b) { return b.discount - a.discount; });
+    window.__bjHomeCardDiscountProducts = candidates.slice(0, 24);
+  })();
   var CAT_META = [
     { key: 'all', name: '전체', url: '' },
     { key: 'water', name: '정수기', url: '/html/dh_prod/prod_list/1-8' },

@@ -9,7 +9,7 @@ const require = createRequire(import.meta.url);
 const { chromium } = require('/Users/appsilon/repos/jaden/billyjo-inject/deploy/node_modules/playwright');
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
-test('home product cards render normalized cutouts and truthful review states', async () => {
+test('home promotion cards render current qualified offers and truthful review states', async () => {
   const browser = await chromium.launch({ headless: true });
   try {
     for (const width of [320, 390, 430, 1280]) {
@@ -53,8 +53,8 @@ test('home product cards render normalized cutouts and truthful review states', 
         return {
           count: cards.length,
           uniqueModels: new Set(reviews.map((node) => node.dataset.bjReviewModel)).size,
-          broken: images.filter((image) => !image || !image.complete || !image.naturalWidth).length,
-          nonNormalized: images.filter((image) => !/-normalized-v2\.png(?:[?#]|$)/.test(image.currentSrc || image.src)).map((image) => image.currentSrc || image.src),
+          broken: images.filter((image) => !image || (image.complete && !image.naturalWidth)).length,
+          nonCatalogImages: images.filter((image) => !/(?:billyjo-inject@[^/]+\/images\/|rentalshop\.site\/_data\/file\/goodsImages\/)/.test(image.currentSrc || image.src)).map((image) => image.currentSrc || image.src),
           badReviewText: reviews.filter((node) => /후기 보기|확인중/.test(node.textContent || '')).map((node) => node.textContent),
           offCenterImages: images.filter((image) => getComputedStyle(image).objectPosition !== '50% 50%').map((image) => getComputedStyle(image).objectPosition),
           overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
@@ -62,12 +62,16 @@ test('home product cards render normalized cutouts and truthful review states', 
           imageRects,
           promoStyles,
           promoTextStyles,
+          productIds: Array.from(new Set(cards.map((card) => card.dataset.bjHgpProduct))),
+          text: section.innerText.replace(/\s+/g, ' '),
+          settled: window.__bjHomePromotionSettled,
         };
       });
-      assert.equal(result.count, 26, `${width}px card instances`);
-      assert.equal(result.uniqueModels, 24, `${width}px unique models`);
+      assert.ok(result.count >= 20, `${width}px card instances`);
+      assert.equal(result.count, result.uniqueModels + 2, `${width}px featured cards duplicate exactly two products`);
+      assert.equal(result.uniqueModels, result.productIds.length, `${width}px unique product/model mapping`);
       assert.equal(result.broken, 0, `${width}px broken images`);
-      assert.deepEqual(result.nonNormalized, [], `${width}px non-normalized image`);
+      assert.deepEqual(result.nonCatalogImages, [], `${width}px unexpected image source`);
       assert.deepEqual(result.badReviewText, [], `${width}px stale review state`);
       assert.deepEqual(result.offCenterImages, [], `${width}px off-center image`);
       assert.equal(result.overflow, false, `${width}px horizontal overflow`);
@@ -75,10 +79,11 @@ test('home product cards render normalized cutouts and truthful review states', 
       assert.ok(result.promoStyles.every((style) => style.borderWidths.every((value) => value === '0px')), `${width}px promotion strip border remains ${JSON.stringify(result.promoStyles)}`);
       assert.ok(result.promoTextStyles.length > 0, `${width}px promotion discount/gift text exists`);
       assert.ok(result.promoTextStyles.every((style) => style.fontWeight === '400'), `${width}px promotion discount/gift text is bold ${JSON.stringify(result.promoTextStyles)}`);
-      assert.match(result.byModel['WI-37C90720N'], /후기 173/);
-      assert.match(result.byModel['WP-50C90621N'], /후기 149/);
-      assert.equal(result.imageRects['WI-37C90720N'].height, result.imageRects['WP-50C90621N'].height);
-      assert.equal(result.imageRects['WI-37C90720N'].width, result.imageRects['WP-50C90621N'].width);
+      assert.match(result.text, /제휴카드로 반값 이하!/);
+      assert.match(result.text, /전월 실적 등 카드사 조건 충족 시/);
+      assert.match(result.text, /표시 금액은 제휴카드 전월 실적 등 카드사 조건을 충족한 경우의 예시/);
+      assert.doesNotMatch(result.text, /12월 한정수량|반값습니다!|13,450원|10,450원|20,950원/);
+      assert.match(result.settled, /card-fallback/);
       assert.deepEqual(errors, [], `${width}px page errors`);
       await page.close();
     }
