@@ -119,6 +119,7 @@ test('home promotion cards render current qualified offers and truthful review s
         assert.ok(result.regularSize >= 12.5, `${width}px regular price +2pt ${result.regularSize}`);
         assert.equal(result.visibleAffiliateCount, result.count, `${width}px desktop affiliate prices visible`);
       } else {
+        assert.equal(result.regularSize, 9, `${width}px mobile regular price size ${result.regularSize}`);
         assert.equal(result.visibleAffiliateCount, 0, `${width}px mobile affiliate prices remain hidden`);
       }
       assert.equal(result.countdownUnits, 4, `${width}px monthly countdown units`);
