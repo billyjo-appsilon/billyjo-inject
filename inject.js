@@ -3469,6 +3469,17 @@
       return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch];
     });
   }
+  var PROMOTION_CUTOUTS = {
+    '34614': 'images/products/cutout-20261121/WP50C90621N12-normalized-v2.png',
+    '32586': 'images/products/cutout-20261121/WI37C90720N4-normalized-v2.png',
+    '35334': 'images/products/promo-20261202/35334-SCD0404A-tower-cutout-v1.png',
+    '35333': 'images/products/promo-20261202/35333-SCD0404A-cutout-v1.png',
+    '28080': 'images/products/promo-20261202/28080-HD9100HTC-cutout-v1.png',
+    '33907': 'images/products/promo-20261202/33907-CHP7211NV2-cutout-v1.png',
+    '33908': 'images/products/promo-20261202/33908-CP7211NV2-cutout-v1.png',
+    '32098': 'images/products/promo-20261202/32098-CHP7220N-cutout-v1.png',
+    '32096': 'images/products/promo-20261202/32096-CP7220N-cutout-v1.png'
+  };
   function adminPromotionProducts(data) {
     var seen = {};
     var tierCounts = {};
@@ -3492,7 +3503,7 @@
         name: safeText(item.name),
         regularPrice: regularPrice,
         price: price,
-        image: image
+        image: PROMOTION_CUTOUTS[productId] || image
       };
     }).filter(Boolean);
   }
