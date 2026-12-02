@@ -11,6 +11,8 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const adminProducts = [
   ['34614', '청호나이스', '뉴 러블리트리 정수기', 'WP-50C90621N 12개월', 26900, 13450, '1만원대'],
   ['32586', '청호나이스', 'The M 얼음정수기', 'WI-37C90720N 4개월', 39900, 20950, '2만원대'],
+  ['35334', '스마트카라', '스마트카라 음식물처리기 그라나이트 타워', 'SC-D0404-A(타워)', 38500, 9300, '1만원 언더'],
+  ['35333', '스마트카라', '스마트카라 음식물처리기 그라나이트', 'SC-D0404-A', 29200, 6200, '1만원 언더'],
   ['28080', '휴렉', '휴렉 음식물처리기 히트', 'HD-9100HTC', 23300, 16000, '1만원대'],
   ['33907', '코웨이', '코웨이 아이콘2 냉온정 자가관리', 'CHP-7211N V2 셀프 반값할인', 27900, 10000, '1만원대'],
   ['33908', '코웨이', '코웨이 아이콘2 냉정 자가관리', 'CP-7211N V2 셀프 반값할인', 25900, 10000, '1만원대'],
@@ -111,10 +113,10 @@ test('home promotion cards render current qualified offers and truthful review s
           affiliateNotes: affiliates.map((node) => node.parentElement.querySelector('.bj-hgp-affiliate-note')?.textContent.trim()),
         };
       });
-      assert.equal(result.count, 7, `${width}px five Admin2-selected products plus two featured duplicates`);
+      assert.equal(result.count, 9, `${width}px seven Admin2-selected products plus two featured duplicates`);
       assert.equal(result.count, result.uniqueModels + 2, `${width}px featured cards duplicate exactly two products`);
       assert.equal(result.uniqueModels, result.productIds.length, `${width}px unique product/model mapping`);
-      assert.deepEqual(result.productIds.slice().sort(), ['28080', '32586', '33907', '33908', '34614'], `${width}px Admin2 subset by price tier`);
+      assert.deepEqual(result.productIds.slice().sort(), ['28080', '32586', '33907', '33908', '34614', '35333', '35334'], `${width}px Admin2 subset by price tier`);
       assert.equal(result.productIds.includes('32596'), false, `${width}px B700 is not in current Admin2 promotion set`);
       assert.deepEqual(result.nonDiscountCardIds, [], `${width}px non-discount product leaked into monthly promotion`);
       assert.equal(result.broken, 0, `${width}px broken images`);
