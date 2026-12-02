@@ -3221,8 +3221,10 @@
 // Admin2 프로모션 메뉴의 현재 제품 집합만 정본으로 사용한다. 공개 API가 비었거나
 // 실패하면 무관한 고정 상품을 대체 노출하지 않는다. 제휴카드가는 별도 혜택이다.
 (function injectHomeFeaturedGiftPromos() {
-  if (!/^\/(?:index\.php)?$/.test(location.pathname)) return;
-  if (document.getElementById('bj-home-gift-promos')) return;
+  var isHomePage = /^\/(?:index\.php)?$/.test(location.pathname);
+  var isPromotionPage = /^\/html\/dh_board\/lists\/display\/?$/.test(location.pathname);
+  if (!isHomePage && !isPromotionPage) return;
+  if (document.getElementById(isHomePage ? 'bj-home-gift-promos' : 'bj-promotion-best-benefits')) return;
 
   var HOME_HALF_BANNER_VISUAL = 'images/billyjo-half-banner-mascot.webp';
   var PRODUCTS = [
@@ -3482,7 +3484,6 @@
   };
   function adminPromotionProducts(data) {
     var seen = {};
-    var tierCounts = {};
     return (data && Array.isArray(data.products) ? data.products : []).map(function (item) {
       var productId = String(item && item.product_id || '');
       var tier = String(item && item.price_tier || '');
@@ -3492,9 +3493,7 @@
       if (!/^\d+$/.test(productId) || seen[productId] || TIERS.indexOf(tier) === -1) return null;
       if (!regularPrice || !price || price >= regularPrice) return null;
       if (!/^https:\/\/(?:media\.billyjo\.co\.kr|rentalshop\.site)\//.test(image)) return null;
-      if ((tierCounts[tier] || 0) >= 4) return null;
       seen[productId] = true;
-      tierCounts[tier] = (tierCounts[tier] || 0) + 1;
       return {
         tier: tier,
         productId: productId,
@@ -3512,6 +3511,19 @@
     var sale = Number(p && p.price);
     if (!regular || !sale || sale >= regular) return 0;
     return Math.round((regular - sale) / regular * 100);
+  }
+  function featuredBenefitProducts(products) {
+    var ordered = products.slice().sort(function (a, b) { return actualDiscount(b) - actualDiscount(a); });
+    var featured = ordered.slice(0, 2);
+    ordered.forEach(function (product) {
+      var searchable = [product.name, product.model].join(' ').replace(/<[^>]+>/g, '');
+      var isQualifiedWaterPurifier = searchable.indexOf('정수기') !== -1 &&
+        (actualDiscount(product) >= 50 || Number(product.price) <= 15000);
+      if (!isQualifiedWaterPurifier) return;
+      if (featured.some(function (item) { return item.productId === product.productId; })) return;
+      featured.push(product);
+    });
+    return featured;
   }
   function exactGift(p) {
     var gift = String(p && p.gift || '').trim();
@@ -3537,8 +3549,9 @@
     var style = document.createElement('style');
     style.id = 'bj-home-gift-promos-css';
     style.textContent =
-      '#bj-home-gift-promos{margin:14px 0 0;padding:12px 8px 0;font-family:Pretendard,sans-serif}' +
-      '#bj-home-gift-promos *{box-sizing:border-box}' +
+      '#bj-home-gift-promos,#bj-promotion-best-benefits{margin:14px 0 0;padding:12px 8px 0;font-family:Pretendard,sans-serif}' +
+      '#bj-home-gift-promos *,#bj-promotion-best-benefits *{box-sizing:border-box}' +
+      '#bj-promotion-best-benefits{margin:0 0 36px;padding:0}' +
       '.bj-hgp-half-banner{position:relative;display:grid;grid-template-columns:minmax(0,56%) minmax(210px,44%);align-items:stretch;min-height:248px;margin:0 0 20px;overflow:hidden;border-radius:24px;background:linear-gradient(135deg,#0838f8 0%,#0e55ff 62%,#30a7ff 100%);box-shadow:0 18px 42px rgba(8,56,248,.22)}' +
       '.bj-hgp-half-copy{position:relative;z-index:2;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:28px 12px 26px 48px;color:#fff;text-align:left}' +
       '.bj-hgp-half-copy h2{margin:0;color:#fff;font-size:clamp(30px,4.8vw,48px);font-weight:900;line-height:1.12;letter-spacing:-.045em}' +
@@ -3601,10 +3614,10 @@
       '.bj-hgp-regular,.bj-hgp-price{display:flex;width:100%;align-items:baseline;justify-content:space-between;gap:6px}' +
       '.bj-hgp-regular{font-size:10px;font-weight:700;color:#7c8aa2}' +
       '.bj-hgp-regular s{text-align:right;text-decoration-thickness:1.5px}' +
-      '.bj-hgp-price{margin-top:2px;color:#0838f8;font-size:12px;font-weight:800}' +
-      '.bj-hgp-price-label{flex:0 0 auto;color:#475569;font-size:calc(10px + 2pt);font-weight:900}' +
-      '.bj-hgp-price-value{margin-left:auto;text-align:right;white-space:nowrap}' +
-      '.bj-hgp-price b{font-size:21px;letter-spacing:-.04em}' +
+      '.bj-hgp-price{margin-top:2px;color:#0838f8;font-size:12px;font-weight:400}' +
+      '.bj-hgp-price-label{flex:0 0 auto;color:#475569;font-size:calc(10px + 2pt);font-weight:400}' +
+      '.bj-hgp-price-value{margin-left:auto;font-weight:400;text-align:right;white-space:nowrap}' +
+      '.bj-hgp-price b{font-size:21px;font-weight:800;letter-spacing:-.04em}' +
       '.bj-hgp-affiliate{display:none}' +
       '.bj-hgp-affiliate-note{display:none}' +
       '.bj-hgp-meta{display:flex;width:100%;max-width:none;align-items:center;gap:6px;margin-top:8px;flex-wrap:wrap}' +
@@ -3639,7 +3652,7 @@
       '.bj-hgp-promo:hover .bj-hgp-promo-track{animation-play-state:paused}' +
       '@keyframes bj-hgp-promo-roll{0%,14%{transform:translate3d(0,0,0)}86%,100%{transform:translate3d(calc(-1 * var(--bj-hgp-promo-distance)),0,0)}}' +
       '@media(prefers-reduced-motion:reduce){.bj-hgp-promo.is-rolling .bj-hgp-promo-track{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;animation:none}.bj-hgp-promo.is-rolling .bj-hgp-promo-copy:first-child{width:100%;overflow:hidden;text-overflow:ellipsis}.bj-hgp-promo.is-rolling .bj-hgp-promo-copy[aria-hidden="true"]{display:none}}' +
-      '@media(min-width:781px){.bj-hgp-half-copy h2{font-size:clamp(48px,4.7vw,58px);line-height:1.02}.bj-hgp-half-copy p{font-size:18px}.bj-hgp-month-timer{justify-content:flex-start;margin:18px 0 0;gap:9px}.bj-hgp-flip-group{width:60px;height:42px;font-size:23px;line-height:42px}.bj-hgp-flip-half:before,.bj-hgp-flip-leaf:before{line-height:42px}.bj-hgp-flip-unit{font-size:13px}.bj-hgp-regular{font-size:calc(10px + 2pt)}.bj-hgp-affiliate{display:flex;width:100%;margin-top:7px;padding-top:7px;align-items:baseline;justify-content:space-between;gap:8px;border-top:1px solid rgba(8,56,248,.14);color:#0838f8;font-size:13px;font-weight:900}.bj-hgp-affiliate-label{color:#345078;font-size:12px}.bj-hgp-affiliate-value{margin-left:auto;white-space:nowrap}.bj-hgp-affiliate-value b{font-size:20px;letter-spacing:-.04em}.bj-hgp-affiliate-note{display:block;margin:4px 0 0;color:#64748b;font-size:10px;font-weight:700;line-height:1.35;text-align:right;word-break:keep-all}}' +
+      '@media(min-width:781px){.bj-hgp-half-copy h2{font-size:clamp(48px,4.7vw,58px);line-height:1.02}.bj-hgp-half-copy p{font-size:18px}.bj-hgp-month-timer{justify-content:flex-start;margin:18px 0 0;gap:9px}.bj-hgp-flip-group{width:60px;height:42px;font-size:23px;line-height:42px}.bj-hgp-flip-half:before,.bj-hgp-flip-leaf:before{line-height:42px}.bj-hgp-flip-unit{font-size:13px}.bj-hgp-regular{font-size:calc(10px + 2pt)}.bj-hgp-affiliate{display:flex;width:100%;margin-top:7px;padding-top:7px;align-items:baseline;justify-content:space-between;gap:8px;border-top:1px solid rgba(8,56,248,.14);color:#0838f8;font-size:13px;font-weight:400}.bj-hgp-affiliate-label{color:#345078;font-size:12px;font-weight:400}.bj-hgp-affiliate-value{margin-left:auto;font-weight:400;white-space:nowrap}.bj-hgp-affiliate-value b{font-size:20px;font-weight:800;letter-spacing:-.04em}.bj-hgp-affiliate-note{display:block;margin:4px 0 0;color:#64748b;font-size:10px;font-weight:700;line-height:1.35;text-align:right;word-break:keep-all}}' +
       '@media(max-width:780px){.bj-hgp-flip-group{width:38px;height:26px;border-radius:5px;font-size:14px;line-height:26px}.bj-hgp-flip-half,.bj-hgp-flip-leaf{border-radius:5px}.bj-hgp-flip-half:before,.bj-hgp-flip-leaf:before{line-height:26px}}' +
       '@media(max-width:780px){#bj-home-gift-promos{margin:8px -2px 0;padding:6px 6px 0}.bj-hgp-half-banner{grid-template-columns:minmax(0,58%) minmax(0,42%);min-height:160px;border-radius:18px;margin-bottom:12px}.bj-hgp-half-copy{padding:15px 0 14px 16px}.bj-hgp-half-copy h2{font-size:27px;line-height:1.03}.bj-hgp-half-copy p{margin-top:8px;font-size:11.5px;line-height:1.4}.bj-hgp-half-visual img{object-position:72% center}.bj-hgp-month-timer{margin-top:7px;gap:4px}.bj-hgp-flip-digit{width:18px;height:24px;border-radius:5px;font-size:13px}.bj-hgp-flip-unit{font-size:9.5px}.bj-hgp-band{margin-top:20px}.bj-hgp-band-title{margin-bottom:9px;padding-top:15px;font-size:13px}.bj-hgp-band--featured .bj-hgp-band-title{padding-top:0;font-size:16px}.bj-hgp-grid{grid-auto-columns:calc((100% - 8px)/2);gap:8px;padding-bottom:7px}.bj-hgp-slide-button{top:50%;width:36px;height:36px;border:1px solid rgba(8,56,248,.22);border-radius:50%;background:rgba(255,255,255,.76);box-shadow:0 0 0 2px rgba(8,56,248,.06),0 5px 14px rgba(8,56,248,.14);transform:translateY(-50%)}.bj-hgp-slide-button svg{width:20px;height:20px}.bj-hgp-slide-button--prev{left:-7px;right:auto}.bj-hgp-slide-button--next{right:-7px}.bj-hgp-card{display:flex;padding:8px;border-radius:14px}.bj-hgp-main{display:flex;gap:0;flex-direction:column}.bj-hgp-image{min-height:0;aspect-ratio:16/10;border-radius:10px}.bj-hgp-image>img:not(.bj-hgp-brand-logo){transform:scale(1.12)}.bj-hgp-info{min-width:0;padding:6px 1px 0}.bj-hgp-brandrow{gap:3px;margin-bottom:4px}.bj-hgp-brandmark{max-width:54px;height:17px}.bj-hgp-brand-logo{width:auto;height:14.4px;max-width:54px}.bj-hgp-brand-fallback{font-size:9px}.bj-hgp-name{font-size:11.5px;line-height:1.38}.bj-hgp-model-toggle{right:6px;bottom:6px;width:23px;height:23px;font-size:14px}.bj-hgp-model{right:34px;bottom:7px;max-width:calc(100% - 42px);padding:4px 6px;font-size:8px}.bj-hgp-pricebox{margin-top:5px;padding:5px 7px;border-radius:8px}.bj-hgp-regular{font-size:11px;line-height:1.2}.bj-hgp-price{font-size:8px;line-height:1.2}.bj-hgp-price-label{font-size:calc(7px + 2pt)}.bj-hgp-price b{font-size:16px}.bj-hgp-meta{gap:3px;margin-top:5px}.bj-hgp-reviews{gap:2px;font-size:9.5px;letter-spacing:-.04em}.bj-hgp-gift{min-height:28px;padding:5px 6px;border-radius:8px;font-size:10px}.bj-hgp-actions{gap:5px;margin-top:6px;padding-top:6px}.bj-hgp-detail,.bj-hgp-cart{height:30px;border-radius:8px;font-size:11px}}' +
       '@media(max-width:780px){.bj-hgp-general-heading{margin-top:20px;font-size:12px}.bj-hgp-card{padding:0;overflow:hidden}.bj-hgp-image{height:120px;aspect-ratio:auto;border-radius:13px 13px 0 0}.bj-hgp-image>img:not(.bj-hgp-brand-logo){transform:scale(1.12)}.bj-hgp-brandmark{top:5px;left:6px;max-width:114px}.bj-hgp-brand-logo{height:var(--bj-hgp-logo-height,14px);max-width:114px}.bj-hgp-model-toggle{top:3px;right:7px;bottom:auto;width:18px;height:18px}.bj-hgp-model{top:25px;right:7px;bottom:auto;max-width:calc(100% - 14px)}.bj-hgp-info{padding:6px 9px 0}.bj-hgp-actions{margin:6px 8px 8px;padding-top:6px}.bj-hgp-detail,.bj-hgp-cart{height:28px}.bj-hgp-image-shell:not(.has-promo) .bj-hgp-image{border-radius:13px 13px 0 0}}' +
@@ -3914,15 +3927,18 @@
     // 월 프로모션 영역에는 정가 자체의 할인이 검증된 상품만 노출한다.
     // 제휴카드가와 일반 월요금은 별도 혜택이며 월 프로모션 근거가 아니다.
     var qualifiedProducts = renderProducts.filter(function (p) { return actualDiscount(p) > 0; });
-    var heading = findHeading();
-    if (!heading || document.getElementById('bj-home-gift-promos')) return false;
-    var v5 = document.getElementById('bj-v5-injected');
-    if (!v5) return false;
+    var featuredProducts = featuredBenefitProducts(qualifiedProducts);
+    var sectionId = isHomePage ? 'bj-home-gift-promos' : 'bj-promotion-best-benefits';
+    if (document.getElementById(sectionId)) return true;
+    var v5 = isHomePage ? document.getElementById('bj-v5-injected') : null;
+    var promotionList = isPromotionPage ? document.querySelector('#container .event-list') : null;
+    if (isHomePage && (!findHeading() || !v5)) return false;
+    if (isPromotionPage && !promotionList) return false;
     addStyle();
     var section = document.createElement('section');
-    section.id = 'bj-home-gift-promos';
+    section.id = sectionId;
     section.setAttribute('data-bj-product-card-design', 'fullbleed-review-promo-v1');
-    section.setAttribute('aria-label', '이번달 정가 할인 및 추가 사은품 추천제품');
+    section.setAttribute('aria-label', isHomePage ? '이번달 정가 할인 및 추가 사은품 추천제품' : '이번달 최고 혜택 프로모션');
     function card(p, instance) {
       var modelId = 'bj-hgp-model-' + p.productId + '-' + instance;
       var affiliatePrice = AFFILIATE_PRICES[String(p.productId)];
@@ -3971,13 +3987,17 @@
       '<p><span class="bj-hgp-half-subline">이번달 특가 한정물량,</span><span class="bj-hgp-half-subline">추가사은품 확인하세요</span></p>' +
       '<div class="bj-hgp-month-timer" data-bj-month-countdown aria-label="이번 달 특가 마감까지 남은 시간"></div></div>' +
       '<div class="bj-hgp-half-visual" aria-hidden="true"><img src="' + homeAssetUrl(HOME_HALF_BANNER_VISUAL) + '" alt="" loading="eager" decoding="async"></div></div>';
-    section.innerHTML =
-      campaignBanner +
+    var featuredBand =
       '<div class="bj-hgp-band bj-hgp-band--featured" data-bj-hgp-band="이번달 최고 혜택"><h3 class="bj-hgp-band-title">이번달 최고 혜택</h3>' +
-        slider(qualifiedProducts.slice().sort(function (a, b) { return actualDiscount(b) - actualDiscount(a); }).slice(0, 2), 'featured') + '</div>' +
+        slider(featuredProducts, 'featured') + '</div>';
+    section.innerHTML = isPromotionPage
+      ? featuredBand +
+        '<p class="bj-hgp-note">정수기 할인율 50% 이상 또는 월 15,000원 이하 상품을 포함한 이번달 최고 혜택입니다. 월요금·할인 조건은 약정과 관리방식에 따라 달라질 수 있으며, 최종 혜택은 상담 시 확인됩니다.</p>'
+      : campaignBanner +
+      featuredBand +
       '<div class="bj-hgp-general-heading">할인 월요금대별 추천제품</div>' +
       TIERS.map(function (tier) {
-        var items = qualifiedProducts.filter(function (p) { return p.tier === tier; });
+        var items = qualifiedProducts.filter(function (p) { return p.tier === tier; }).slice(0, 4);
         if (!items.length) return '';
         return '<div class="bj-hgp-band" data-bj-hgp-band="' + tier + '"><h3 class="bj-hgp-band-title">' + TIER_LABELS[tier] + '</h3>' +
           slider(items, tier.replace(/[^0-9]/g, '') || 'under') + '</div>';
@@ -3994,11 +4014,12 @@
     bindHomeCartButtons(section);
     bindHomeModelToggles(section);
     bindHomeBandSliders(section);
-    v5.appendChild(section);
+    if (isHomePage) v5.appendChild(section);
+    else promotionList.parentNode.insertBefore(section, promotionList);
     bindHomeProductNameRoll(section);
     bindHomePromoRoll(section);
-    startHomeMonthCountdown(section);
-    if (typeof window.__bjHomeReleaseV5 === 'function') {
+    if (isHomePage) startHomeMonthCountdown(section);
+    if (isHomePage && typeof window.__bjHomeReleaseV5 === 'function') {
       window.__bjHomeReleaseV5('promotion-ready');
     }
     return true;

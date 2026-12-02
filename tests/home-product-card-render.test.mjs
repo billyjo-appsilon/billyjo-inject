@@ -113,10 +113,10 @@ test('home promotion cards render current qualified offers and truthful review s
           affiliateNotes: affiliates.map((node) => node.parentElement.querySelector('.bj-hgp-affiliate-note')?.textContent.trim()),
         };
       });
-      assert.equal(result.count, 9, `${width}px seven Admin2-selected products plus two featured duplicates`);
-      assert.equal(result.count, result.uniqueModels + 2, `${width}px featured cards duplicate exactly two products`);
+      assert.equal(result.count, 14, `${width}px seven tier cards plus seven featured benefit cards`);
+      assert.equal(result.count, result.uniqueModels + 5, `${width}px featured cards reuse five products already shown in price tiers`);
       assert.equal(result.uniqueModels, result.productIds.length, `${width}px unique product/model mapping`);
-      assert.deepEqual(result.productIds.slice().sort(), ['28080', '32586', '33907', '33908', '34614', '35333', '35334'], `${width}px Admin2 subset by price tier`);
+      assert.deepEqual(result.productIds.slice().sort(), ['28080', '32096', '32098', '32586', '33907', '33908', '34614', '35333', '35334'], `${width}px Admin2 tier products plus every qualifying water purifier`);
       assert.equal(result.productIds.includes('32596'), false, `${width}px B700 is not in current Admin2 promotion set`);
       assert.deepEqual(result.nonDiscountCardIds, [], `${width}px non-discount product leaked into monthly promotion`);
       assert.equal(result.broken, 0, `${width}px broken images`);
