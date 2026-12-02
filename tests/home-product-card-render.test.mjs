@@ -8,6 +8,18 @@ import { fileURLToPath } from 'node:url';
 const require = createRequire(import.meta.url);
 const { chromium } = require('/Users/appsilon/repos/jaden/billyjo-inject/deploy/node_modules/playwright');
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const adminProducts = [
+  ['34614', '청호나이스', '뉴 러블리트리 정수기', 'WP-50C90621N 12개월', 26900, 13450, '1만원대'],
+  ['32586', '청호나이스', 'The M 얼음정수기', 'WI-37C90720N 4개월', 39900, 20950, '2만원대'],
+  ['28080', '휴렉', '휴렉 음식물처리기 히트', 'HD-9100HTC', 23300, 16000, '1만원대'],
+  ['33907', '코웨이', '코웨이 아이콘2 냉온정 자가관리', 'CHP-7211N V2 셀프 반값할인', 27900, 10000, '1만원대'],
+  ['33908', '코웨이', '코웨이 아이콘2 냉정 자가관리', 'CP-7211N V2 셀프 반값할인', 25900, 10000, '1만원대'],
+  ['32098', '코웨이', '코웨이 아이콘3 냉온정 자가관리', 'CHP-7220N 셀프 반값할인', 28900, 10000, '1만원대'],
+  ['32096', '코웨이', '코웨이 아이콘3 냉정 자가관리', 'CP-7220N 셀프 반값할인', 26900, 10000, '1만원대'],
+].map(([product_id, company, name, model, regular_price, promotion_price, price_tier]) => ({
+  product_id, company, name, model, regular_price, promotion_price, price_tier,
+  image_url: `https://media.billyjo.co.kr/test/${product_id}.png`,
+}));
 
 test('home promotion cards render current qualified offers and truthful review states', async () => {
   const browser = await chromium.launch({ headless: true });
@@ -25,6 +37,16 @@ test('home promotion cards render current qualified offers and truthful review s
         const local = path.join(root, relative);
         if (!fs.existsSync(local)) return route.continue();
         await route.fulfill({ status: 200, contentType: local.endsWith('.webp') ? 'image/webp' : 'image/png', body: fs.readFileSync(local) });
+      });
+      await page.route('https://admin2-api.billyjo.co.kr/v1/promotions/current**', async (route) => {
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({ success: true, data: { year_month: '2026-12', products: adminProducts, product_count: adminProducts.length } }),
+        });
+      });
+      await page.route('https://media.billyjo.co.kr/test/**', async (route) => {
+        await route.fulfill({ status: 200, contentType: 'image/png', body: fs.readFileSync(path.join(root, 'images/products/cutout-20261121/WP50C90621N12-normalized-v2.png')) });
       });
       await page.goto('https://billyjo.co.kr/', { waitUntil: 'domcontentloaded', timeout: 60000 });
       await page.waitForSelector('#bj-home-gift-promos .bj-hgp-card', { timeout: 60000 });
@@ -60,7 +82,7 @@ test('home promotion cards render current qualified offers and truthful review s
           count: cards.length,
           uniqueModels: new Set(reviews.map((node) => node.dataset.bjReviewModel)).size,
           broken: images.filter((image) => !image || (image.complete && !image.naturalWidth)).length,
-          nonCatalogImages: images.filter((image) => !/(?:billyjo-inject@[^/]+\/images\/|rentalshop\.site\/_data\/file\/goodsImages\/)/.test(image.currentSrc || image.src)).map((image) => image.currentSrc || image.src),
+          nonCatalogImages: images.filter((image) => !/(?:billyjo-inject@[^/]+\/images\/|rentalshop\.site\/_data\/file\/goodsImages\/|media\.billyjo\.co\.kr\/)/.test(image.currentSrc || image.src)).map((image) => image.currentSrc || image.src),
           badReviewText: reviews.filter((node) => /후기 보기|확인중/.test(node.textContent || '')).map((node) => node.textContent),
           offCenterImages: images.filter((image) => getComputedStyle(image).objectPosition !== '50% 50%').map((image) => getComputedStyle(image).objectPosition),
           overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
@@ -89,10 +111,11 @@ test('home promotion cards render current qualified offers and truthful review s
           affiliateNotes: affiliates.map((node) => node.parentElement.querySelector('.bj-hgp-affiliate-note')?.textContent.trim()),
         };
       });
-      assert.equal(result.count, 5, `${width}px three qualified discounts plus two featured duplicates`);
+      assert.equal(result.count, 7, `${width}px five Admin2-selected products plus two featured duplicates`);
       assert.equal(result.count, result.uniqueModels + 2, `${width}px featured cards duplicate exactly two products`);
       assert.equal(result.uniqueModels, result.productIds.length, `${width}px unique product/model mapping`);
-      assert.deepEqual(result.productIds.slice().sort(), ['32586', '32596', '34614'], `${width}px verified discount allowlist`);
+      assert.deepEqual(result.productIds.slice().sort(), ['28080', '32586', '33907', '33908', '34614'], `${width}px Admin2 subset by price tier`);
+      assert.equal(result.productIds.includes('32596'), false, `${width}px B700 is not in current Admin2 promotion set`);
       assert.deepEqual(result.nonDiscountCardIds, [], `${width}px non-discount product leaked into monthly promotion`);
       assert.equal(result.broken, 0, `${width}px broken images`);
       assert.deepEqual(result.nonCatalogImages, [], `${width}px unexpected image source`);
@@ -109,8 +132,8 @@ test('home promotion cards render current qualified offers and truthful review s
       assert.equal(result.bannerVisualBroken, false, `${width}px BillyJo character image`);
       assert.match(result.text, /이번달 최고 혜택/);
       assert.match(result.text, /정가 월 26,900원 할인가 월 13,450원/);
-      assert.equal(result.affiliateCount, result.count, `${width}px every exact product ID has an affiliate price snapshot`);
-      assert.equal(result.affiliateIds.length, result.productIds.length, `${width}px affiliate price IDs reconcile one-to-one`);
+      assert.equal(result.affiliateCount, 2, `${width}px separate affiliate prices remain only for exact known IDs`);
+      assert.equal(result.affiliateIds.length, 2, `${width}px affiliate price IDs reconcile one-to-one`);
       assert.ok(result.affiliateLabels.every((text) => text === '제휴카드가'), `${width}px affiliate labels`);
       assert.ok(result.affiliateValues.every((text) => /^월 [0-9,]+원~$/.test(text)), `${width}px affiliate values`);
       assert.ok(result.affiliateNotes.every((text) => text === '전월 실적 등 카드사 조건 충족 시'), `${width}px affiliate disclosure`);
@@ -120,7 +143,7 @@ test('home promotion cards render current qualified offers and truthful review s
         assert.ok(result.bannerTitleSize >= 48, `${width}px banner title size ${result.bannerTitleSize}`);
         assert.ok(result.timerLeftOffset <= 0.5, `${width}px countdown left offset ${result.timerLeftOffset}`);
         assert.ok(result.regularSize >= 12.5, `${width}px regular price +2pt ${result.regularSize}`);
-        assert.equal(result.visibleAffiliateCount, result.count, `${width}px desktop affiliate prices visible`);
+        assert.equal(result.visibleAffiliateCount, 2, `${width}px desktop affiliate prices visible`);
       } else {
         assert.equal(result.regularSize, 11, `${width}px mobile regular price size ${result.regularSize}`);
         assert.equal(result.visibleAffiliateCount, 0, `${width}px mobile affiliate prices remain hidden`);

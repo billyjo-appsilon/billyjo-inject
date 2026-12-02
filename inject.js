@@ -3218,9 +3218,8 @@
 // 현재 월의 검증된 정책·공식 프로모션에서 1만원 미만~5만원대까지 각 4개를 큐레이션한다.
 // 공개 카드에는 상부점·수수료·원본 정책행을 노출하지 않는다. 근거가 명시된 할인율만 표시하고,
 // 사은품 금액은 계약조건에 따라 달라질 수 있으므로 숫자를 만들지 않는다.
-// 월이 바뀌어도 프로모션 섹션은 유지한다. 현재 월 정책을 우선 조회하되,
-// 신규 정책 반영 전에는 마지막으로 검증된 월 프로모션 스냅샷을 이어서 노출한다.
-// 제휴카드가는 대부분 상품에 적용되는 별도 혜택이므로 월 프로모션 대체값으로 사용하지 않는다.
+// Admin2 프로모션 메뉴의 현재 제품 집합만 정본으로 사용한다. 공개 API가 비었거나
+// 실패하면 무관한 고정 상품을 대체 노출하지 않는다. 제휴카드가는 별도 혜택이다.
 (function injectHomeFeaturedGiftPromos() {
   if (!/^\/(?:index\.php)?$/.test(location.pathname)) return;
   if (document.getElementById('bj-home-gift-promos')) return;
@@ -3399,7 +3398,6 @@
     '4만원대': '4만 원대',
     '5만원대': '5만 원대'
   };
-  var OFFICIAL_GIFT = '정수기 렌탈 시 공기청정기 1대 증정';
   var HOME_ASSET_BASE = (function () {
     try {
       var src = (document.currentScript && document.currentScript.src) || '';
@@ -3466,6 +3464,38 @@
     return values.year + '-' + values.month;
   }
   function won(v) { return Number(v || 0).toLocaleString('ko-KR'); }
+  function safeText(v) {
+    return String(v || '').replace(/[&<>"']/g, function (ch) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch];
+    });
+  }
+  function adminPromotionProducts(data) {
+    var seen = {};
+    var tierCounts = {};
+    return (data && Array.isArray(data.products) ? data.products : []).map(function (item) {
+      var productId = String(item && item.product_id || '');
+      var tier = String(item && item.price_tier || '');
+      var regularPrice = Number(item && item.regular_price);
+      var price = Number(item && item.promotion_price);
+      var image = String(item && item.image_url || '');
+      if (!/^\d+$/.test(productId) || seen[productId] || TIERS.indexOf(tier) === -1) return null;
+      if (!regularPrice || !price || price >= regularPrice) return null;
+      if (!/^https:\/\/(?:media\.billyjo\.co\.kr|rentalshop\.site)\//.test(image)) return null;
+      if ((tierCounts[tier] || 0) >= 4) return null;
+      seen[productId] = true;
+      tierCounts[tier] = (tierCounts[tier] || 0) + 1;
+      return {
+        tier: tier,
+        productId: productId,
+        brand: safeText(item.company),
+        model: safeText(item.model),
+        name: safeText(item.name),
+        regularPrice: regularPrice,
+        price: price,
+        image: image
+      };
+    }).filter(Boolean);
+  }
   function actualDiscount(p) {
     var regular = Number(p && p.regularPrice);
     var sale = Number(p && p.price);
@@ -3869,7 +3899,7 @@
   }
   function render(month, options) {
     options = options || {};
-    var renderProducts = options.products || PRODUCTS;
+    var renderProducts = options.products || [];
     // 월 프로모션 영역에는 정가 자체의 할인이 검증된 상품만 노출한다.
     // 제휴카드가와 일반 월요금은 별도 혜택이며 월 프로모션 근거가 아니다.
     var qualifiedProducts = renderProducts.filter(function (p) { return actualDiscount(p) > 0; });
@@ -3964,26 +3994,23 @@
   }
   function start() {
     var month = currentMonthKst();
-    // 월 경계에서 섹션이 사라지지 않도록 마지막 검증 스냅샷을 즉시 렌더한다.
-    // API는 후속 월 정책 검증용이며, 빈 응답이 기존 월 프로모션을 제휴카드 상품으로 바꾸지 않는다.
-    var tries = 0;
-    var renderTimer = setInterval(function () {
-      if (render(month) || ++tries >= 40) clearInterval(renderTimer);
-    }, 250);
+    function settleWithoutPromotion(reason) {
+      window.__bjHomePromotionSettled = reason;
+      if (typeof window.__bjHomeReleaseV5 === 'function') window.__bjHomeReleaseV5(reason);
+    }
     fetch('https://admin2-api.billyjo.co.kr/v1/promotions/current?month=' + encodeURIComponent(month))
       .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       .then(function (payload) {
         var data = payload && payload.data;
-        if (!data || data.year_month !== month) return;
-        var promotions = data.promotions || [];
-        var promo = promotions.find(function (x) { return x && x.company === '청호나이스'; });
-        var benefits = promo && promo.benefits || [];
-        var officialProducts = PRODUCTS.filter(function (p) { return p.benefitLine; });
-        if (!promo || benefits.indexOf(OFFICIAL_GIFT) === -1) return;
-        if (!officialProducts.every(function (p) { return benefits.indexOf(p.benefitLine) !== -1; })) return;
-        render(month);
+        if (!data || data.year_month !== month) return settleWithoutPromotion('promotion-invalid');
+        var products = adminPromotionProducts(data);
+        if (!products.length) return settleWithoutPromotion('promotion-empty');
+        var tries = 0;
+        var renderTimer = setInterval(function () {
+          if (render(month, { products: products }) || ++tries >= 40) clearInterval(renderTimer);
+        }, 250);
       })
-      .catch(function () {});
+      .catch(function () { settleWithoutPromotion('promotion-fetch-failed'); });
   }
   // The API request does not depend on parsed body markup. Starting it while the
   // document parser is still running overlaps it with the v5 shell request.
