@@ -69,6 +69,7 @@ test('home promotion cards render current qualified offers and truthful review s
           promoStyles,
           promoTextStyles,
           productIds: Array.from(new Set(cards.map((card) => card.dataset.bjHgpProduct))),
+          nonDiscountCardIds: cards.filter((card) => !card.querySelector('.bj-hgp-regular')).map((card) => card.dataset.bjHgpProduct),
           text: section.innerText.replace(/\s+/g, ' '),
           countdownUnits: section.querySelectorAll('[data-bj-month-countdown-unit]').length,
           countdownLayers: section.querySelectorAll('[data-bj-month-countdown-unit] [data-flip-layer]').length,
@@ -88,9 +89,11 @@ test('home promotion cards render current qualified offers and truthful review s
           affiliateNotes: affiliates.map((node) => node.parentElement.querySelector('.bj-hgp-affiliate-note')?.textContent.trim()),
         };
       });
-      assert.ok(result.count >= 20, `${width}px card instances`);
+      assert.equal(result.count, 5, `${width}px three qualified discounts plus two featured duplicates`);
       assert.equal(result.count, result.uniqueModels + 2, `${width}px featured cards duplicate exactly two products`);
       assert.equal(result.uniqueModels, result.productIds.length, `${width}px unique product/model mapping`);
+      assert.deepEqual(result.productIds.slice().sort(), ['32586', '32596', '34614'], `${width}px verified discount allowlist`);
+      assert.deepEqual(result.nonDiscountCardIds, [], `${width}px non-discount product leaked into monthly promotion`);
       assert.equal(result.broken, 0, `${width}px broken images`);
       assert.deepEqual(result.nonCatalogImages, [], `${width}px unexpected image source`);
       assert.deepEqual(result.badReviewText, [], `${width}px stale review state`);
@@ -119,7 +122,7 @@ test('home promotion cards render current qualified offers and truthful review s
         assert.ok(result.regularSize >= 12.5, `${width}px regular price +2pt ${result.regularSize}`);
         assert.equal(result.visibleAffiliateCount, result.count, `${width}px desktop affiliate prices visible`);
       } else {
-        assert.equal(result.regularSize, 9, `${width}px mobile regular price size ${result.regularSize}`);
+        assert.equal(result.regularSize, 11, `${width}px mobile regular price size ${result.regularSize}`);
         assert.equal(result.visibleAffiliateCount, 0, `${width}px mobile affiliate prices remain hidden`);
       }
       assert.equal(result.countdownUnits, 4, `${width}px monthly countdown units`);
