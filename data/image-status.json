@@ -1,19 +1,8 @@
 {
- "generated_at": "2026-12-01T19:32:08+00:00",
+ "generated_at": "2026-12-02T19:32:09+00:00",
  "baseline": "2026-07-29",
- "new_listed": [
-  "36566",
-  "36567"
- ],
- "delisted_today": [
-  "9500",
-  "26729",
-  "31344",
-  "31345",
-  "35072",
-  "35073",
-  "35586"
- ],
+ "new_listed": [],
+ "delisted_today": [],
  "source": "billyjo prod_list (ajax_prod_list) — 목록 노출 + 썸네일 보유 여부",
  "catalog": 8824,
  "listed": 6574,
