@@ -47,6 +47,9 @@ test('home promotion cards render current qualified offers and truthful review s
           body: JSON.stringify({ success: true, data: { year_month: '2026-12', products: adminProducts, product_count: adminProducts.length } }),
         });
       });
+      await page.route('https://admin2-api.billyjo.co.kr/v1/reviews/counts', async (route) => {
+        await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ by_model: {} }) });
+      });
       await page.route('https://media.billyjo.co.kr/test/**', async (route) => {
         await route.fulfill({ status: 200, contentType: 'image/png', body: fs.readFileSync(path.join(root, 'images/products/cutout-20261121/WP50C90621N12-normalized-v2.png')) });
       });
@@ -134,7 +137,7 @@ test('home promotion cards render current qualified offers and truthful review s
       assert.equal(result.bannerVisualBroken, false, `${width}px BillyJo character image`);
       assert.match(result.text, /이번달 최고 혜택/);
       assert.match(result.text, /정가 월 26,900원 할인가 월 13,450원/);
-      assert.equal(result.affiliateCount, 2, `${width}px separate affiliate prices remain only for exact known IDs`);
+      assert.equal(result.affiliateCount, 3, `${width}px exact affiliate prices render on two tier cards and one featured duplicate`);
       assert.equal(result.affiliateIds.length, 2, `${width}px affiliate price IDs reconcile one-to-one`);
       assert.ok(result.affiliateLabels.every((text) => text === '제휴카드가'), `${width}px affiliate labels`);
       assert.ok(result.affiliateValues.every((text) => /^월 [0-9,]+원~$/.test(text)), `${width}px affiliate values`);
@@ -145,7 +148,7 @@ test('home promotion cards render current qualified offers and truthful review s
         assert.ok(result.bannerTitleSize >= 48, `${width}px banner title size ${result.bannerTitleSize}`);
         assert.ok(result.timerLeftOffset <= 0.5, `${width}px countdown left offset ${result.timerLeftOffset}`);
         assert.ok(result.regularSize >= 12.5, `${width}px regular price +2pt ${result.regularSize}`);
-        assert.equal(result.visibleAffiliateCount, 2, `${width}px desktop affiliate prices visible`);
+        assert.equal(result.visibleAffiliateCount, 3, `${width}px desktop affiliate prices visible`);
       } else {
         assert.equal(result.regularSize, 11, `${width}px mobile regular price size ${result.regularSize}`);
         assert.equal(result.visibleAffiliateCount, 0, `${width}px mobile affiliate prices remain hidden`);

@@ -3218,8 +3218,9 @@
 // 현재 월의 검증된 정책·공식 프로모션에서 1만원 미만~5만원대까지 각 4개를 큐레이션한다.
 // 공개 카드에는 상부점·수수료·원본 정책행을 노출하지 않는다. 근거가 명시된 할인율만 표시하고,
 // 사은품 금액은 계약조건에 따라 달라질 수 있으므로 숫자를 만들지 않는다.
-// Admin2 프로모션 메뉴의 현재 제품 집합만 정본으로 사용한다. 공개 API가 비었거나
-// 실패하면 무관한 고정 상품을 대체 노출하지 않는다. 제휴카드가는 별도 혜택이다.
+// Admin2 프로모션 메뉴의 현재 제품 집합을 정본으로 사용한다. 공개 API가 비었거나
+// 실패하면 마지막으로 검증한 동일 상품/조건 스냅샷을 유지한다. 무관한 일반 상품이나
+// 제휴카드가를 월 프로모션으로 대체하지 않는다. 제휴카드가는 별도 혜택이다.
 (function injectHomeFeaturedGiftPromos() {
   var isHomePage = /^\/(?:index\.php)?$/.test(location.pathname);
   var isPromotionPage = /^\/html\/dh_board\/lists\/display\/?$/.test(location.pathname);
@@ -3227,6 +3228,25 @@
   if (document.getElementById(isHomePage ? 'bj-home-gift-promos' : 'bj-promotion-best-benefits')) return;
 
   var HOME_HALF_BANNER_VISUAL = 'images/billyjo-half-banner-mascot.webp';
+  // 2026-12-03 Admin2 current-promotion projection. This is a fail-open snapshot
+  // for transient API outages only; a healthy current response always replaces it.
+  var LAST_VERIFIED_PROMOTION_PRODUCTS = [
+    { tier: '1만원대', productId: '34614', brand: '청호나이스', model: 'WP-50C90621N 12개월', name: '뉴 러블리트리 정수기', regularPrice: 26900, price: 13450, image: 'images/products/cutout-20261121/WP50C90621N12-normalized-v2.png' },
+    { tier: '2만원대', productId: '32586', brand: '청호나이스', model: 'WI-37C90720N 4개월', name: 'The M 얼음정수기', regularPrice: 39900, price: 20950, image: 'images/products/cutout-20261121/WI37C90720N4-normalized-v2.png' },
+    { tier: '1만원 언더', productId: '35334', brand: '스마트카라', model: 'SC-D0404-A(타워)', name: '스마트카라 음식물처리기 그라나이트 타워', regularPrice: 38500, price: 9300, image: 'images/products/promo-20261202/35334-SCD0404A-tower-cutout-v1.png' },
+    { tier: '1만원 언더', productId: '35333', brand: '스마트카라', model: 'SC-D0404-A', name: '스마트카라 음식물처리기 그라나이트', regularPrice: 29200, price: 6200, image: 'images/products/promo-20261202/35333-SCD0404A-cutout-v1.png' },
+    { tier: '1만원대', productId: '28080', brand: '휴렉', model: 'HD-9100HTC', name: '휴렉 음식물처리기 히트', regularPrice: 23300, price: 16000, image: 'images/products/promo-20261202/28080-HD9100HTC-cutout-v1.png' },
+    { tier: '1만원대', productId: '33907', brand: '코웨이', model: 'CHP-7211N V2 셀프 반값할인', name: '코웨이 아이콘2 냉온정 자가관리', regularPrice: 27900, price: 10000, image: 'images/products/promo-20261202/33907-CHP7211NV2-cutout-v1.png' },
+    { tier: '1만원대', productId: '33908', brand: '코웨이', model: 'CP-7211N V2 셀프 반값할인', name: '코웨이 아이콘2 냉정 자가관리', regularPrice: 25900, price: 10000, image: 'images/products/promo-20261202/33908-CP7211NV2-cutout-v1.png' },
+    { tier: '1만원대', productId: '32098', brand: '코웨이', model: 'CHP-7220N 셀프 반값할인', name: '코웨이 아이콘3 냉온정 자가관리', regularPrice: 28900, price: 10000, image: 'images/products/promo-20261202/32098-CHP7220N-cutout-v1.png' },
+    { tier: '1만원대', productId: '32096', brand: '코웨이', model: 'CP-7220N 셀프 반값할인', name: '코웨이 아이콘3 냉정 자가관리', regularPrice: 26900, price: 10000, image: 'images/products/promo-20261202/32096-CP7220N-cutout-v1.png' }
+  ];
+  // Admin2 names do not consistently include the word "정수기". Keep the exact
+  // verified product IDs separate from text heuristics so unrelated products cannot enter.
+  var VERIFIED_WATER_PURIFIER_IDS = {
+    '34614': true, '32586': true, '33907': true,
+    '33908': true, '32098': true, '32096': true
+  };
   var PRODUCTS = [
     {
       tier: '1만원 언더', productId: '24129', brand: '웰스',
@@ -3517,7 +3537,8 @@
     var featured = ordered.slice(0, 2);
     ordered.forEach(function (product) {
       var searchable = [product.name, product.model].join(' ').replace(/<[^>]+>/g, '');
-      var isQualifiedWaterPurifier = searchable.indexOf('정수기') !== -1 &&
+      var isWaterPurifier = VERIFIED_WATER_PURIFIER_IDS[product.productId] || searchable.indexOf('정수기') !== -1;
+      var isQualifiedWaterPurifier = isWaterPurifier &&
         (actualDiscount(product) >= 50 || Number(product.price) <= 15000);
       if (!isQualifiedWaterPurifier) return;
       if (featured.some(function (item) { return item.productId === product.productId; })) return;
@@ -4030,19 +4051,33 @@
       window.__bjHomePromotionSettled = reason;
       if (typeof window.__bjHomeReleaseV5 === 'function') window.__bjHomeReleaseV5(reason);
     }
+    function renderProducts(products, source) {
+      window.__bjHomePromotionSource = source;
+      var tries = 0;
+      var renderTimer = setInterval(function () {
+        if (render(month, { products: products })) {
+          window.__bjHomePromotionSettled = source;
+          clearInterval(renderTimer);
+        } else if (++tries >= 40) {
+          clearInterval(renderTimer);
+          settleWithoutPromotion('promotion-render-timeout');
+        }
+      }, 250);
+    }
+    function renderLastVerified(reason) {
+      window.__bjHomePromotionFallbackReason = reason;
+      renderProducts(LAST_VERIFIED_PROMOTION_PRODUCTS.slice(), 'promotion-last-verified');
+    }
     fetch('https://admin2-api.billyjo.co.kr/v1/promotions/current?month=' + encodeURIComponent(month))
       .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       .then(function (payload) {
         var data = payload && payload.data;
-        if (!data || data.year_month !== month) return settleWithoutPromotion('promotion-invalid');
+        if (!data || data.year_month !== month) return renderLastVerified('promotion-invalid');
         var products = adminPromotionProducts(data);
-        if (!products.length) return settleWithoutPromotion('promotion-empty');
-        var tries = 0;
-        var renderTimer = setInterval(function () {
-          if (render(month, { products: products }) || ++tries >= 40) clearInterval(renderTimer);
-        }, 250);
+        if (!products.length) return renderLastVerified('promotion-empty');
+        renderProducts(products, 'promotion-current-api');
       })
-      .catch(function () { settleWithoutPromotion('promotion-fetch-failed'); });
+      .catch(function () { renderLastVerified('promotion-fetch-failed'); });
   }
   // The API request does not depend on parsed body markup. Starting it while the
   // document parser is still running overlaps it with the v5 shell request.

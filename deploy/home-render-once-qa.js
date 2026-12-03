@@ -128,7 +128,7 @@ async function runCssGateCase(browser) {
     await runCssGateCase(browser);
     await runCase(browser, 'success', { promotionStatus: 200, v5Delay: 120, promotionDelay: 650, expectedReason: 'promotion-ready' });
     await runCase(browser, 'promo-first', { promotionStatus: 200, v5Delay: 650, promotionDelay: 120, expectedReason: 'promotion-ready' });
-    await runCase(browser, 'promo-failed', { promotionStatus: 503, v5Delay: 120, promotionDelay: 650, expectedReason: 'promotion-fetch-failed' });
+    await runCase(browser, 'promo-failed', { promotionStatus: 503, v5Delay: 120, promotionDelay: 650, expectedReason: 'promotion-ready' });
     await runCase(browser, 'promotion-timeout', { promotionStatus: 200, v5Delay: 120, promotionDelay: 4000, expectedReason: 'promotion-timeout' });
     await runCase(browser, 'v5-failed', { promotionStatus: 200, v5Status: 503, v5Delay: 0, promotionDelay: 650, expectedReason: 'v5-fetch-failed' });
   } finally {
