@@ -7,7 +7,9 @@ const source = fs.readFileSync(fileURLToPath(new URL('../inject.js', import.meta
 
 test('featured benefits include qualified water purifiers without replacing the existing leaders', () => {
   assert.match(source, /var featured = ordered\.slice\(0, 2\);/);
-  assert.match(source, /searchable\.indexOf\('정수기'\) !== -1 &&\s*\(actualDiscount\(product\) >= 50 \|\| Number\(product\.price\) <= 15000\)/);
+  assert.match(source, /var VERIFIED_WATER_PURIFIER_IDS = \{/);
+  assert.match(source, /VERIFIED_WATER_PURIFIER_IDS\[product\.productId\] \|\| searchable\.indexOf\('정수기'\) !== -1/);
+  assert.match(source, /isWaterPurifier &&\s*\(actualDiscount\(product\) >= 50 \|\| Number\(product\.price\) <= 15000\)/);
   assert.match(source, /featured\.some\(function \(item\) \{ return item\.productId === product\.productId; \}\)/);
   assert.match(source, /slider\(featuredProducts, 'featured'\)/);
 });
