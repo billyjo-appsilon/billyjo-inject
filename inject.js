@@ -3235,7 +3235,6 @@
     { tier: '2만원대', productId: '32586', brand: '청호나이스', model: 'WI-37C90720N 4개월', name: 'The M 얼음정수기', regularPrice: 39900, price: 20950, image: 'images/products/cutout-20261121/WI37C90720N4-normalized-v2.png' },
     { tier: '1만원 언더', productId: '35334', brand: '스마트카라', model: 'SC-D0404-A(타워)', name: '스마트카라 음식물처리기 그라나이트 타워', regularPrice: 38500, price: 9300, image: 'images/products/promo-20261202/35334-SCD0404A-tower-cutout-v1.png' },
     { tier: '1만원 언더', productId: '35333', brand: '스마트카라', model: 'SC-D0404-A', name: '스마트카라 음식물처리기 그라나이트', regularPrice: 29200, price: 6200, image: 'images/products/promo-20261202/35333-SCD0404A-cutout-v1.png' },
-    { tier: '1만원대', productId: '28080', brand: '휴렉', model: 'HD-9100HTC', name: '휴렉 음식물처리기 히트', regularPrice: 23300, price: 16000, image: 'images/products/promo-20261202/28080-HD9100HTC-cutout-v1.png' },
     { tier: '1만원대', productId: '33907', brand: '코웨이', model: 'CHP-7211N V2 셀프 반값할인', name: '코웨이 아이콘2 냉온정 자가관리', regularPrice: 27900, price: 10000, image: 'images/products/promo-20261202/33907-CHP7211NV2-cutout-v1.png' },
     { tier: '1만원대', productId: '33908', brand: '코웨이', model: 'CP-7211N V2 셀프 반값할인', name: '코웨이 아이콘2 냉정 자가관리', regularPrice: 25900, price: 10000, image: 'images/products/promo-20261202/33908-CP7211NV2-cutout-v1.png' },
     { tier: '1만원대', productId: '32098', brand: '코웨이', model: 'CHP-7220N 셀프 반값할인', name: '코웨이 아이콘3 냉온정 자가관리', regularPrice: 28900, price: 10000, image: 'images/products/promo-20261202/32098-CHP7220N-cutout-v1.png' },

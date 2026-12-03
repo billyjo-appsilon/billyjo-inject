@@ -13,7 +13,6 @@ const adminProducts = [
   ['32586', '청호나이스', 'The M 얼음정수기', 'WI-37C90720N 4개월', 39900, 20950, '2만원대'],
   ['35334', '스마트카라', '스마트카라 음식물처리기 그라나이트 타워', 'SC-D0404-A(타워)', 38500, 9300, '1만원 언더'],
   ['35333', '스마트카라', '스마트카라 음식물처리기 그라나이트', 'SC-D0404-A', 29200, 6200, '1만원 언더'],
-  ['28080', '휴렉', '휴렉 음식물처리기 히트', 'HD-9100HTC', 23300, 16000, '1만원대'],
   ['33907', '코웨이', '코웨이 아이콘2 냉온정 자가관리', 'CHP-7211N V2 셀프 반값할인', 27900, 10000, '1만원대'],
   ['33908', '코웨이', '코웨이 아이콘2 냉정 자가관리', 'CP-7211N V2 셀프 반값할인', 25900, 10000, '1만원대'],
   ['32098', '코웨이', '코웨이 아이콘3 냉온정 자가관리', 'CHP-7220N 셀프 반값할인', 28900, 10000, '1만원대'],
@@ -117,9 +116,9 @@ test('home promotion cards render current qualified offers and truthful review s
         };
       });
       assert.equal(result.count, 14, `${width}px seven tier cards plus seven featured benefit cards`);
-      assert.equal(result.count, result.uniqueModels + 5, `${width}px featured cards reuse five products already shown in price tiers`);
+      assert.equal(result.count, result.uniqueModels + 6, `${width}px featured cards reuse six products already shown in price tiers`);
       assert.equal(result.uniqueModels, result.productIds.length, `${width}px unique product/model mapping`);
-      assert.deepEqual(result.productIds.slice().sort(), ['28080', '32096', '32098', '32586', '33907', '33908', '34614', '35333', '35334'], `${width}px Admin2 tier products plus every qualifying water purifier`);
+      assert.deepEqual(result.productIds.slice().sort(), ['32096', '32098', '32586', '33907', '33908', '34614', '35333', '35334'], `${width}px Admin2 tier products plus every qualifying water purifier`);
       assert.equal(result.productIds.includes('32596'), false, `${width}px B700 is not in current Admin2 promotion set`);
       assert.deepEqual(result.nonDiscountCardIds, [], `${width}px non-discount product leaked into monthly promotion`);
       assert.equal(result.broken, 0, `${width}px broken images`);

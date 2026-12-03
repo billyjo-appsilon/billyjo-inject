@@ -55,7 +55,7 @@ test('home keeps the last verified promotion fleet when the current API returns 
     assert.equal(result.title, '12월도 반값습니다!');
     assert.equal(result.featured, true);
     assert.equal(result.cardCount, 14);
-    assert.deepEqual(result.uniqueIds, ['28080', '32096', '32098', '32586', '33907', '33908', '34614', '35333', '35334']);
+    assert.deepEqual(result.uniqueIds, ['32096', '32098', '32586', '33907', '33908', '34614', '35333', '35334']);
     assert.equal(result.brokenImages, 0);
     assert.equal(result.overflow, false);
     assert.deepEqual(errors, []);
