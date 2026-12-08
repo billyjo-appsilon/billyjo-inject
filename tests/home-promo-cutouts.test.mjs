@@ -12,7 +12,7 @@ test('every Admin2 promotion binding resolves to a transparent normalized produc
   assert.ok(block, 'promotion cutout map is missing');
   const entries = [...block[1].matchAll(/'([^']+)'\s*:\s*'([^']+)'/g)];
   const cutouts = Object.fromEntries(entries.map((entry) => [entry[1], entry[2]]));
-  const expectedIds = ['28080', '32096', '32098', '32586', '33907', '33908', '34614', '35333', '35334'];
+  const expectedIds = ['32096', '32098', '33907', '33908'];
   assert.deepEqual(Object.keys(cutouts).sort(), expectedIds);
   assert.match(source, /image: PROMOTION_CUTOUTS\[productId\] \|\| image/);
 

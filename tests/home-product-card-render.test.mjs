@@ -9,16 +9,16 @@ const require = createRequire(import.meta.url);
 const { chromium } = require('/Users/appsilon/repos/jaden/billyjo-inject/deploy/node_modules/playwright');
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const adminProducts = [
-  ['34614', '청호나이스', '뉴 러블리트리 정수기', 'WP-50C90621N 12개월', 26900, 13450, '1만원대'],
-  ['32586', '청호나이스', 'The M 얼음정수기', 'WI-37C90720N 4개월', 39900, 20950, '2만원대'],
-  ['35334', '스마트카라', '스마트카라 음식물처리기 그라나이트 타워', 'SC-D0404-A(타워)', 38500, 9300, '1만원 언더'],
-  ['35333', '스마트카라', '스마트카라 음식물처리기 그라나이트', 'SC-D0404-A', 29200, 6200, '1만원 언더'],
-  ['33907', '코웨이', '코웨이 아이콘2 냉온정 자가관리', 'CHP-7211N V2 셀프 반값할인', 27900, 10000, '1만원대'],
-  ['33908', '코웨이', '코웨이 아이콘2 냉정 자가관리', 'CP-7211N V2 셀프 반값할인', 25900, 10000, '1만원대'],
-  ['32098', '코웨이', '코웨이 아이콘3 냉온정 자가관리', 'CHP-7220N 셀프 반값할인', 28900, 10000, '1만원대'],
-  ['32096', '코웨이', '코웨이 아이콘3 냉정 자가관리', 'CP-7220N 셀프 반값할인', 26900, 10000, '1만원대'],
-].map(([product_id, company, name, model, regular_price, promotion_price, price_tier]) => ({
+  ['32586', '청호나이스', 'The M 얼음정수기', 'WI-37C90720N 4개월', 39900, 20950, '2만원대', '54% 할인 월 20,950원~', '2026-12-07~2026-12-23', 'policy_and_official'],
+  ['28080', '휴렉', '휴렉 음식물처리기 건조분쇄식', 'HD-9100HTC', 23300, 16000, '1만원대', '렌탈 월 16,000원', '약정 조건 상담 확인', 'official_website'],
+  ['33907', '코웨이', '코웨이 아이콘2 냉온정 자가관리', 'CHP-7211N V2 셀프 반값할인', 27900, 10000, '1만원대', '5년 6개월 · 6년 12개월 · 7년 12개월간 렌탈료 1만원 청구', '2026-12 제품군별 총주문 마감까지', 'policy_table'],
+  ['33908', '코웨이', '코웨이 아이콘2 냉정 자가관리', 'CP-7211N V2 셀프 반값할인', 25900, 10000, '1만원대', '5년 6개월 · 6년 12개월 · 7년 12개월간 렌탈료 1만원 청구', '2026-12 제품군별 총주문 마감까지', 'policy_table'],
+  ['32098', '코웨이', '코웨이 아이콘3 냉온정 자가관리', 'CHP-7220N 셀프 반값할인', 28900, 10000, '1만원대', '5년 6개월 · 6년 12개월 · 7년 12개월간 렌탈료 1만원 청구', '2026-12 제품군별 총주문 마감까지', 'policy_table'],
+  ['32096', '코웨이', '코웨이 아이콘3 냉정 자가관리', 'CP-7220N 셀프 반값할인', 26900, 10000, '1만원대', '5년 6개월 · 6년 12개월 · 7년 12개월간 렌탈료 1만원 청구', '2026-12 제품군별 총주문 마감까지', 'policy_table'],
+  ['35334', '스마트카라', '스마트카라 음식물처리기 그라나이트 타워', 'SC-D0404-A(타워)', 26400, 26400, '2만원대', '제휴카드 할인 시 월 1,400원', '2026-11-01~2026-12-31', 'policy_and_official', 1400, 'affiliate_offer', '본사 제로렌탈 48개월 기준 · 전월 실적 등 제휴카드 조건 충족 시'],
+].map(([product_id, company, name, model, regular_price, promotion_price, price_tier, promotion_label, period, evidence_type, affiliate_price, price_kind, condition_text]) => ({
   product_id, company, name, model, regular_price, promotion_price, price_tier,
+  promotion_label, period, evidence_type, affiliate_price, price_kind, condition_text,
   image_url: `https://media.billyjo.co.kr/test/${product_id}.png`,
 }));
 
@@ -27,6 +27,13 @@ test('home promotion cards render current qualified offers and truthful review s
   try {
     for (const width of [320, 390, 430, 1280]) {
       const page = await browser.newPage({ viewport: { width, height: 1200 } });
+      await page.addInitScript(() => {
+        const RealDate = Date;
+        globalThis.Date = class extends RealDate {
+          constructor(...args) { super(...(args.length ? args : ['2026-12-09T00:00:00+09:00'])); }
+          static now() { return new RealDate('2026-12-09T00:00:00+09:00').getTime(); }
+        };
+      });
       const errors = [];
       page.on('pageerror', (error) => errors.push(error.message));
       await page.route(/billyjo-inject@[^/]+\/inject(?:\.min)?\.js/, async (route) => {
@@ -113,14 +120,16 @@ test('home promotion cards render current qualified offers and truthful review s
           affiliateLabels: affiliates.map((node) => node.querySelector('.bj-hgp-affiliate-label')?.textContent.trim()),
           affiliateValues: affiliates.map((node) => node.querySelector('.bj-hgp-affiliate-value')?.textContent.replace(/\s+/g, ' ').trim()),
           affiliateNotes: affiliates.map((node) => node.parentElement.querySelector('.bj-hgp-affiliate-note')?.textContent.trim()),
+          offerNotes: Array.from(section.querySelectorAll('.bj-hgp-offer-note')).map((node) => node.textContent.replace(/\s+/g, ' ').trim()),
         };
       });
-      assert.equal(result.count, 14, `${width}px seven tier cards plus seven featured benefit cards`);
-      assert.equal(result.count, result.uniqueModels + 6, `${width}px featured cards reuse six products already shown in price tiers`);
+      assert.equal(result.count, 8, `${width}px four tier cards plus four featured benefit cards`);
+      assert.equal(result.count, result.uniqueModels + 4, `${width}px featured cards reuse all four tier products`);
       assert.equal(result.uniqueModels, result.productIds.length, `${width}px unique product/model mapping`);
-      assert.deepEqual(result.productIds.slice().sort(), ['32096', '32098', '32586', '33907', '33908', '34614', '35333', '35334'], `${width}px Admin2 tier products plus every qualifying water purifier`);
+      assert.deepEqual(result.productIds.slice().sort(), ['32096', '32098', '33907', '33908'], `${width}px exact-channel policy products only`);
+      assert.ok(!result.productIds.some((id) => ['28080', '32586', '35334'].includes(id)), `${width}px different-channel or variant offer leaked`);
       assert.equal(result.productIds.includes('32596'), false, `${width}px B700 is not in current Admin2 promotion set`);
-      assert.deepEqual(result.nonDiscountCardIds, [], `${width}px non-discount product leaked into monthly promotion`);
+      assert.deepEqual(result.nonDiscountCardIds, [], `${width}px non-discount product leaked`);
       assert.equal(result.broken, 0, `${width}px broken images`);
       assert.deepEqual(result.nonCatalogImages, [], `${width}px unexpected image source`);
       assert.deepEqual(result.badReviewText, [], `${width}px stale review state`);
@@ -135,9 +144,12 @@ test('home promotion cards render current qualified offers and truthful review s
       assert.match(result.bannerVisualSrc, /images\/billyjo-half-banner-mascot\.webp$/);
       assert.equal(result.bannerVisualBroken, false, `${width}px BillyJo character image`);
       assert.match(result.text, /이번달 최고 혜택/);
-      assert.match(result.text, /정가 월 26,900원 할인가 월 13,450원/);
-      assert.equal(result.affiliateCount, 3, `${width}px exact affiliate prices render on two tier cards and one featured duplicate`);
-      assert.equal(result.affiliateIds.length, 2, `${width}px affiliate price IDs reconcile one-to-one`);
+      assert.match(result.text, /정가 월 28,900원 할인가 월 10,000원/);
+      assert.ok(result.offerNotes.every((text) => /렌탈료 1만원 청구 · 2026-12 제품군별 총주문 마감까지/.test(text)), `${width}px policy conditions`);
+      assert.doesNotMatch(result.text, /1,400원|20,950원|16,000원/);
+      assert.doesNotMatch(result.text, /96% 할인/);
+      assert.equal(result.affiliateCount, 0, `${width}px unrelated affiliate prices do not render`);
+      assert.equal(result.affiliateIds.length, 0, `${width}px affiliate price IDs remain empty`);
       assert.ok(result.affiliateLabels.every((text) => text === '제휴카드가'), `${width}px affiliate labels`);
       assert.ok(result.affiliateValues.every((text) => /^월 [0-9,]+원~$/.test(text)), `${width}px affiliate values`);
       assert.ok(result.affiliateNotes.every((text) => text === '전월 실적 등 카드사 조건 충족 시'), `${width}px affiliate disclosure`);
@@ -147,10 +159,10 @@ test('home promotion cards render current qualified offers and truthful review s
         assert.ok(result.bannerTitleSize >= 48, `${width}px banner title size ${result.bannerTitleSize}`);
         assert.ok(result.timerLeftOffset <= 0.5, `${width}px countdown left offset ${result.timerLeftOffset}`);
         assert.ok(result.regularSize >= 12.5, `${width}px regular price +2pt ${result.regularSize}`);
-        assert.equal(result.visibleAffiliateCount, 3, `${width}px desktop affiliate prices visible`);
+        assert.equal(result.visibleAffiliateCount, 0, `${width}px desktop affiliate prices remain absent`);
       } else {
         assert.equal(result.regularSize, 11, `${width}px mobile regular price size ${result.regularSize}`);
-        assert.equal(result.visibleAffiliateCount, 0, `${width}px mobile affiliate prices remain hidden`);
+        assert.equal(result.visibleAffiliateCount, 0, `${width}px mobile affiliate prices remain absent`);
       }
       assert.equal(result.countdownUnits, 4, `${width}px monthly countdown units`);
       assert.equal(result.countdownLayers, 16, `${width}px split-flap countdown layers`);

@@ -6,7 +6,7 @@
   ];
   var requestedSurfaces = Array.isArray(window.__bjBenefitsQaSurfaces) ? window.__bjBenefitsQaSurfaces : ['home', 'promotion'];
   var surfaces = allSurfaces.filter(function (surface) { return requestedSurfaces.indexOf(surface.name) !== -1; });
-  var expectedFeatured = ['32096', '32098', '33907', '33908', '34614', '35333', '35334'];
+  var expectedFeatured = ['32096', '32098', '33907', '33908'];
   var results = [];
 
   async function waitFor(test, timeout) {
