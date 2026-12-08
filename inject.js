@@ -14395,6 +14395,10 @@ if (BJ_MODULE_A_BOTTOM_BAR && location.pathname.indexOf('prod_view') !== -1) {
   //   - 404면 silent skip — 패치(헤더·하단위젯)만 적용
   //   - 1회만 주입 (window.__bjAiCardFetched 가드)
   // ─────────────────────────────────────────────────────────────────────────
+  var BILLYJO_CARD_REFS = {
+    '35334': '63d17664f5c51302a53acd6413b0bed9bf65fcdc'
+  };
+
   function getOwnCommitHash(){
     try {
       var src = (document.currentScript && document.currentScript.src) || '';
@@ -14417,7 +14421,11 @@ if (BJ_MODULE_A_BOTTOM_BAR && location.pathname.indexOf('prod_view') !== -1) {
     var prodNo = m[1];
     window.__bjAiCardFetched = true;
 
-    var url = 'https://cdn.jsdelivr.net/gh/billyjo-appsilon/billyjo-cards@main/cards/' + prodNo + '.html';
+    // 사고가 난 카드는 검증된 merge SHA를 캐시 키로 사용한다. 35334를 @main으로
+    // 읽으면 브라우저가 이전 빈 응답이나 구버전 카드를 계속 재사용할 수 있다.
+    var cardRef = BILLYJO_CARD_REFS[prodNo] || 'main';
+    var url = 'https://cdn.jsdelivr.net/gh/billyjo-appsilon/billyjo-cards@' +
+      cardRef + '/cards/' + prodNo + '.html';
     fetch(url, { cache: 'force-cache' })
       .then(function(r){ return r.ok ? r.text() : null; })
       .then(function(html){
