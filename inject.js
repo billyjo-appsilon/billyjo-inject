@@ -3231,181 +3231,23 @@
   // 2026-12-03 Admin2 current-promotion projection. This is a fail-open snapshot
   // for transient API outages only; a healthy current response always replaces it.
   var LAST_VERIFIED_PROMOTION_PRODUCTS = [
-    { tier: '1만원대', productId: '34614', brand: '청호나이스', model: 'WP-50C90621N 12개월', name: '뉴 러블리트리 정수기', regularPrice: 26900, price: 13450, image: 'images/products/cutout-20261121/WP50C90621N12-normalized-v2.png' },
-    { tier: '2만원대', productId: '32586', brand: '청호나이스', model: 'WI-37C90720N 4개월', name: 'The M 얼음정수기', regularPrice: 39900, price: 20950, image: 'images/products/cutout-20261121/WI37C90720N4-normalized-v2.png' },
-    { tier: '1만원 언더', productId: '35334', brand: '스마트카라', model: 'SC-D0404-A(타워)', name: '스마트카라 음식물처리기 그라나이트 타워', regularPrice: 38500, price: 9300, image: 'images/products/promo-20261202/35334-SCD0404A-tower-cutout-v1.png' },
-    { tier: '1만원 언더', productId: '35333', brand: '스마트카라', model: 'SC-D0404-A', name: '스마트카라 음식물처리기 그라나이트', regularPrice: 29200, price: 6200, image: 'images/products/promo-20261202/35333-SCD0404A-cutout-v1.png' },
-    { tier: '1만원대', productId: '33907', brand: '코웨이', model: 'CHP-7211N V2 셀프 반값할인', name: '코웨이 아이콘2 냉온정 자가관리', regularPrice: 27900, price: 10000, image: 'images/products/promo-20261202/33907-CHP7211NV2-cutout-v1.png' },
-    { tier: '1만원대', productId: '33908', brand: '코웨이', model: 'CP-7211N V2 셀프 반값할인', name: '코웨이 아이콘2 냉정 자가관리', regularPrice: 25900, price: 10000, image: 'images/products/promo-20261202/33908-CP7211NV2-cutout-v1.png' },
-    { tier: '1만원대', productId: '32098', brand: '코웨이', model: 'CHP-7220N 셀프 반값할인', name: '코웨이 아이콘3 냉온정 자가관리', regularPrice: 28900, price: 10000, image: 'images/products/promo-20261202/32098-CHP7220N-cutout-v1.png' },
-    { tier: '1만원대', productId: '32096', brand: '코웨이', model: 'CP-7220N 셀프 반값할인', name: '코웨이 아이콘3 냉정 자가관리', regularPrice: 26900, price: 10000, image: 'images/products/promo-20261202/32096-CP7220N-cutout-v1.png' }
+    { tier: '1만원대', productId: '33907', brand: '코웨이', model: 'CHP-7211N V2 셀프 반값할인', name: '코웨이 아이콘2 냉온정 자가관리', regularPrice: 27900, price: 10000, promotionLabel: '5년 6개월 · 6년 12개월 · 7년 12개월간 렌탈료 1만원 청구', period: '2026-12 제품군별 총주문 마감까지', evidenceType: 'policy_table', image: 'images/products/promo-20261202/33907-CHP7211NV2-cutout-v1.png' },
+    { tier: '1만원대', productId: '33908', brand: '코웨이', model: 'CP-7211N V2 셀프 반값할인', name: '코웨이 아이콘2 냉정 자가관리', regularPrice: 25900, price: 10000, promotionLabel: '5년 6개월 · 6년 12개월 · 7년 12개월간 렌탈료 1만원 청구', period: '2026-12 제품군별 총주문 마감까지', evidenceType: 'policy_table', image: 'images/products/promo-20261202/33908-CP7211NV2-cutout-v1.png' },
+    { tier: '1만원대', productId: '32098', brand: '코웨이', model: 'CHP-7220N 셀프 반값할인', name: '코웨이 아이콘3 냉온정 자가관리', regularPrice: 28900, price: 10000, promotionLabel: '5년 6개월 · 6년 12개월 · 7년 12개월간 렌탈료 1만원 청구', period: '2026-12 제품군별 총주문 마감까지', evidenceType: 'policy_table', image: 'images/products/promo-20261202/32098-CHP7220N-cutout-v1.png' },
+    { tier: '1만원대', productId: '32096', brand: '코웨이', model: 'CP-7220N 셀프 반값할인', name: '코웨이 아이콘3 냉정 자가관리', regularPrice: 26900, price: 10000, promotionLabel: '5년 6개월 · 6년 12개월 · 7년 12개월간 렌탈료 1만원 청구', period: '2026-12 제품군별 총주문 마감까지', evidenceType: 'policy_table', image: 'images/products/promo-20261202/32096-CP7220N-cutout-v1.png' }
   ];
   // Admin2 names do not consistently include the word "정수기". Keep the exact
   // verified product IDs separate from text heuristics so unrelated products cannot enter.
   var VERIFIED_WATER_PURIFIER_IDS = {
-    '34614': true, '32586': true, '33907': true,
-    '33908': true, '32098': true, '32096': true
+    '33907': true, '33908': true, '32098': true, '32096': true
   };
-  var PRODUCTS = [
-    {
-      tier: '1만원 언더', productId: '24129', brand: '웰스',
-      model: 'WP610NWA', name: '미미 직수 무전원 정수기', price: 8900,
-      rating: 4.9, reviewCount: 23,
-      gift: '추가 사은품 증정',
-      image: 'images/products/cutout-20261121/WP610NWA6-normalized-v2.png'
-    },
-    {
-      tier: '1만원 언더', productId: '11327', brand: 'LG전자',
-      model: 'HW300BBB', name: '퓨리케어 자연기화 가습기 3.6L', price: 9900,
-      rating: 4.9, reviewCount: 58,
-      gift: '추가 사은품 증정',
-      image: 'images/products/cutout-20261121/HW300BBB-normalized-v2.png'
-    },
-    {
-      tier: '1만원 언더', productId: '3657', brand: '쿠쿠',
-      model: 'CBT-G1031W', name: 'EASY 인스퓨어 비데', price: 8900,
-      gift: '추가 사은품 증정',
-      image: 'images/products/cutout-20261121/CBTG1031W-normalized-v2.png'
-    },
-    {
-      tier: '1만원 언더', productId: '35287', brand: '현대렌탈케어',
-      model: 'HQBA300WBG', name: '더클린 멀티케어 비데', price: 8600,
-      gift: '추가 사은품 증정',
-      image: 'images/products/cutout-20261121/HQBA300WBG-normalized-v2.png'
-    },
-    {
-      tier: '1만원대', productId: '34614', brand: '청호나이스',
-      model: 'WP-50C90621N', name: '뉴 러블리트리 정수기', regularPrice: 26900, price: 13450, discount: 64,
-      rating: 4.8, reviewCount: 149,
-      gift: '공기청정기 1대 증정 대상',
-      benefitLine: '뉴 러블리트리 정수기 64% 할인 월 13,450원~',
-      image: 'images/products/cutout-20261121/WP50C90621N12-normalized-v2.png'
-    },
-    {
-      tier: '1만원대', productId: '32596', brand: '청호나이스',
-      model: 'BS-65D70', name: 'B700 살균 리모컨 비데', regularPrice: 20900, price: 10450, discount: 56,
-      gift: '추가 사은품 증정',
-      benefitLine: 'B700 살균 리모컨 비데 56% 할인 월 10,450원~',
-      image: 'images/products/cutout-20261121/BS65D708-normalized-v2.png'
-    },
-    {
-      tier: '1만원대', productId: '10914', brand: '세스코',
-      model: 'EWBD351', name: '스마트핏 THE슬림 냉온정수기', price: 17900,
-      gift: '추가 사은품 증정',
-      image: 'images/products/cutout-20261121/EWBD351-normalized-v2.png'
-    },
-    {
-      tier: '1만원대', productId: '23052', brand: '삼성',
-      model: 'RT25DARAHS9', name: '일반냉장고', price: 19900,
-      gift: '추가 사은품 증정',
-      image: 'images/products/cutout-20261121/RT25DARAHS9-normalized-v2.png'
-    },
-    {
-      tier: '2만원대', productId: '32586', brand: '청호나이스',
-      model: 'WI-37C90720N', name: 'The M 얼음정수기', regularPrice: 39900, price: 20950, discount: 54,
-      rating: 4.8, reviewCount: 173,
-      gift: '공기청정기 1대 증정 대상',
-      benefitLine: 'The M 얼음정수기 54% 할인 월 20,950원~',
-      image: 'images/products/cutout-20261121/WI37C90720N4-normalized-v2.png'
-    },
-    {
-      tier: '2만원대', productId: '32100', brand: '쿠쿠',
-      model: 'CP-AMS100', name: '미니 100 초고온 직수 정수기', price: 28900,
-      gift: '추가 사은품 증정',
-      image: 'images/products/cutout-20261121/CPAMS100-normalized-v2.png'
-    },
-    {
-      tier: '2만원대', productId: '28918', brand: '코웨이',
-      model: 'AP-1125G', name: '스퀘어핏 공기청정기 11평형', price: 20400,
-      gift: '추가 사은품 증정',
-      image: 'images/products/cutout-20261121/AP1125G-normalized-v2.png'
-    },
-    {
-      tier: '2만원대', productId: '27223', brand: 'LG전자',
-      model: 'D502MEE53', name: '디오스 하냉장 냉장고 507L', price: 22900,
-      gift: '추가 사은품 증정',
-      image: 'images/products/cutout-20261121/D502MEE53-normalized-v2.png'
-    },
-    {
-      tier: '3만원대', productId: '32918', brand: '쿠쿠',
-      model: 'CP-AQS100EWH', name: '제로 100 미니 얼음정수기', price: 38900,
-      gift: '추가 사은품 증정',
-      image: 'images/products/cutout-20261121/CPAQS100EWH-normalized-v2.png'
-    },
-    {
-      tier: '3만원대', productId: '33000', brand: '루헨스',
-      model: 'WHA-440', name: '대용량 공기청정기 메가', price: 34900,
-      gift: '추가 사은품 증정',
-      image: 'images/products/cutout-20261121/WHA440-normalized-v2.png'
-    },
-    {
-      tier: '3만원대', productId: '22764', brand: '삼성',
-      model: 'RS84DB5002CW', name: '양문형 냉장고 852L', price: 32700,
-      gift: '추가 사은품 증정',
-      image: 'images/products/cutout-20261121/RS84DB5002CW-normalized-v2.png'
-    },
-    {
-      tier: '3만원대', productId: '10428', brand: 'LG전자',
-      model: 'AS192DSFAM', name: '퓨리케어 360˚ 알파 공기청정기', price: 33900,
-      gift: '추가 사은품 증정',
-      image: 'images/products/cutout-20261121/AS192DSFAM6-normalized-v2.png'
-    },
-    {
-      tier: '4만원대', productId: '35730', brand: '쿠쿠',
-      model: 'CRM-D01HEMLK/HLK', name: '레스티노 매트리스 라지킹', price: 48900,
-      gift: '추가 사은품 증정',
-      image: 'images/products/cutout-20261121/CRMD01HEMLKHLK6-normalized-v2.png'
-    },
-    {
-      tier: '4만원대', productId: '32592', brand: '쿠쿠',
-      model: 'CP-AHS101HEW', name: '제로백 슬림 플러스 얼음정수기', price: 40900,
-      gift: '추가 사은품 증정',
-      image: 'images/products/cutout-20261121/CPAHS101HEW-normalized-v2.png'
-    },
-    {
-      tier: '4만원대', productId: '27476', brand: '삼성',
-      model: 'RS70F65Q2F', name: '양문형 냉장고 651L', price: 40500,
-      gift: '추가 사은품 증정',
-      image: 'images/products/cutout-20261121/RS70F65Q2F-normalized-v2.png'
-    },
-    {
-      tier: '4만원대', productId: '27503', brand: 'LG전자',
-      model: 'T25PX9', name: '통돌이 세탁기 25kg', price: 40900,
-      gift: '추가 사은품 증정',
-      image: 'images/products/cutout-20261121/T25PX9-normalized-v2.png'
-    },
-    {
-      tier: '5만원대', productId: '29036', brand: '코웨이',
-      model: 'CHPI-7420N', name: '아이콘 얼음정수기 맥스', price: 51900,
-      gift: '추가 사은품 증정',
-      image: 'images/products/cutout-20261121/CHPI7420N2-normalized-v2.png'
-    },
-    {
-      tier: '5만원대', productId: '33632', brand: 'LG전자',
-      model: 'T876MQQ041', name: '디오스 오브제컬렉션 STEM 냉장고', price: 59900,
-      gift: '추가 사은품 증정',
-      image: 'images/products/cutout-20261121/T876MQQ041-normalized-v2.png'
-    },
-    {
-      tier: '5만원대', productId: '31903', brand: 'LG전자',
-      model: 'SC5MBR43S', name: '스타일러 오브제컬렉션 5벌', price: 50400,
-      gift: '추가 사은품 증정',
-      image: 'images/products/cutout-20261121/SC5MBR43S-normalized-v2.png'
-    },
-    {
-      tier: '5만원대', productId: '32406', brand: '삼성',
-      model: 'VR90F01SAG', name: '비스포크 AI 로봇청소기', price: 50600,
-      gift: '추가 사은품 증정',
-      image: 'images/products/cutout-20261121/VR90F01SAG-normalized-v2.png'
-    }
-  ];
   // 2026-12-01 Admin2 /v1/packages/product/{productId} snapshot.
   // Affiliate-card prices are keyed by the exact BillyJo product ID so a
   // nearby model or management variant can never supply another card's price.
   var AFFILIATE_PRICES = {
     '24129': 4000, '11327': 4000, '3657': 3600, '35287': 3400,
     '34614': 10800, '32596': 8400, '10914': 7200, '23052': 8000,
-    '32586': 16000, '32100': 11600, '28918': 8200, '27223': 9200,
+    '32100': 11600, '28918': 8200, '27223': 9200,
     '32918': 15600, '33000': 14900, '22764': 19700, '10428': 13600,
     '35730': 23900, '32592': 16400, '27476': 27500, '27503': 16400,
     '29036': 21900, '33632': 24000, '31903': 20200, '32406': 37600
@@ -3491,15 +3333,18 @@
     });
   }
   var PROMOTION_CUTOUTS = {
-    '34614': 'images/products/cutout-20261121/WP50C90621N12-normalized-v2.png',
-    '32586': 'images/products/cutout-20261121/WI37C90720N4-normalized-v2.png',
-    '35334': 'images/products/promo-20261202/35334-SCD0404A-tower-cutout-v1.png',
-    '35333': 'images/products/promo-20261202/35333-SCD0404A-cutout-v1.png',
-    '28080': 'images/products/promo-20261202/28080-HD9100HTC-cutout-v1.png',
     '33907': 'images/products/promo-20261202/33907-CHP7211NV2-cutout-v1.png',
     '33908': 'images/products/promo-20261202/33908-CP7211NV2-cutout-v1.png',
     '32098': 'images/products/promo-20261202/32098-CHP7220N-cutout-v1.png',
     '32096': 'images/products/promo-20261202/32096-CP7220N-cutout-v1.png'
+  };
+  var BLOCKED_PROMOTION_PRODUCT_IDS = {
+    '28080': true, '32586': true, '35333': true, '35334': true
+  };
+  var VERIFIED_PROMOTION_EVIDENCE_TYPES = {
+    policy_table: true,
+    official_website: true,
+    policy_and_official: true
   };
   function adminPromotionProducts(data) {
     var seen = {};
@@ -3508,9 +3353,16 @@
       var tier = String(item && item.price_tier || '');
       var regularPrice = Number(item && item.regular_price);
       var price = Number(item && item.promotion_price);
+      var affiliatePrice = Number(item && item.affiliate_price);
+      var priceKind = String(item && item.price_kind || 'discount');
       var image = String(item && item.image_url || '');
-      if (!/^\d+$/.test(productId) || seen[productId] || TIERS.indexOf(tier) === -1) return null;
-      if (!regularPrice || !price || price >= regularPrice) return null;
+      var evidenceType = String(item && item.evidence_type || '');
+      if (!/^\d+$/.test(productId) || seen[productId] || BLOCKED_PROMOTION_PRODUCT_IDS[productId] || TIERS.indexOf(tier) === -1) return null;
+      if (!VERIFIED_PROMOTION_EVIDENCE_TYPES[evidenceType]) return null;
+      if (!regularPrice || !price) return null;
+      if (priceKind === 'affiliate_offer') {
+        if (!affiliatePrice || affiliatePrice >= price || price !== regularPrice) return null;
+      } else if (price >= regularPrice) return null;
       if (!/^https:\/\/(?:media\.billyjo\.co\.kr|rentalshop\.site)\//.test(image)) return null;
       seen[productId] = true;
       return {
@@ -3521,15 +3373,49 @@
         name: safeText(item.name),
         regularPrice: regularPrice,
         price: price,
+        affiliatePrice: affiliatePrice || null,
+        priceKind: priceKind,
+        promotionLabel: safeText(item.promotion_label),
+        period: safeText(item.period),
+        conditionText: safeText(item.condition_text),
+        evidenceType: evidenceType,
+        evidenceUrl: safeText(item.evidence_url),
+        isAffiliatePrice: /제휴카드|카드\s*할인/.test(String(item.promotion_label || '')),
         image: PROMOTION_CUTOUTS[productId] || image
       };
     }).filter(Boolean);
   }
   function actualDiscount(p) {
+    if (p && p.priceKind === 'affiliate_offer') return 0;
     var regular = Number(p && p.regularPrice);
     var sale = Number(p && p.price);
     if (!regular || !sale || sale >= regular) return 0;
-    return Math.round((regular - sale) / regular * 100);
+    return Math.floor((regular - sale) / regular * 100);
+  }
+  function currentDateKst() {
+    var parts = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit'
+    }).formatToParts(new Date());
+    var values = {};
+    parts.forEach(function (part) { values[part.type] = part.value; });
+    return values.year + '-' + values.month + '-' + values.day;
+  }
+  function offerIsActive(p) {
+    var period = String(p && p.period || '');
+    var month = currentMonthKst();
+    if (!period || period.indexOf(month) === -1) return false;
+    var range = period.match(/(20\d{2}-\d{2}-\d{2})\s*[~–-]\s*(20\d{2}-\d{2}-\d{2})/);
+    if (!range) return true;
+    var today = currentDateKst();
+    return today >= range[1] && today <= range[2];
+  }
+  function isVerifiedOffer(p) {
+    if (!p || !VERIFIED_PROMOTION_EVIDENCE_TYPES[p.evidenceType]) return false;
+    if (!offerIsActive(p)) return false;
+    if (p.priceKind === 'affiliate_offer') {
+      return Number(p.affiliatePrice) >= 0 && Number(p.affiliatePrice) < Number(p.price);
+    }
+    return actualDiscount(p) > 0;
   }
   function featuredBenefitProducts(products) {
     var ordered = products.slice().sort(function (a, b) { return actualDiscount(b) - actualDiscount(a); });
@@ -3550,12 +3436,10 @@
     if (!gift || /^(?:추가\s*)?사은품(?:\s*증정)?$/.test(gift)) return '';
     return gift.replace(/\s*대상$/, '');
   }
-  function snapshotDaysLeft(month) {
-    if (!/^\d{4}-\d{2}$/.test(month || '') || currentMonthKst() !== month) return null;
-    var year = Number(month.slice(0, 4));
-    var monthNumber = Number(month.slice(5, 7));
-    var day = Number(new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Seoul', day: '2-digit' }).format(new Date()));
-    return Math.max(0, new Date(Date.UTC(year, monthNumber, 0)).getUTCDate() - day);
+  function offerDaysLeft(period) {
+    var range = String(period || '').match(/(20\d{2}-\d{2}-\d{2})\s*[~–-]\s*(20\d{2}-\d{2}-\d{2})/);
+    if (!range || !offerIsActive({ period: period })) return null;
+    return Math.max(0, Math.ceil((Date.parse(range[2] + 'T23:59:59+09:00') - Date.parse(currentDateKst() + 'T00:00:00+09:00')) / 86400000));
   }
   function findHeading() {
     var headings = document.querySelectorAll('h2');
@@ -3638,8 +3522,10 @@
       '.bj-hgp-price-label{flex:0 0 auto;color:#475569;font-size:calc(10px + 2pt);font-weight:400}' +
       '.bj-hgp-price-value{margin-left:auto;font-weight:400;text-align:right;white-space:nowrap}' +
       '.bj-hgp-price b{font-size:21px;font-weight:800;letter-spacing:-.04em}' +
+      '.bj-hgp-offer-note{margin:5px 0 0;color:#52627a;font-size:9.5px;font-weight:650;line-height:1.35;word-break:keep-all}' +
       '.bj-hgp-affiliate{display:none}' +
       '.bj-hgp-affiliate-note{display:none}' +
+      '.bj-hgp-affiliate.is-offer-price{display:flex;width:100%;margin-top:7px;padding-top:7px;align-items:baseline;justify-content:space-between;gap:8px;border-top:1px solid rgba(8,56,248,.14);color:#0838f8;font-size:11px;font-weight:400}.bj-hgp-affiliate.is-offer-price .bj-hgp-affiliate-label{color:#345078;font-weight:400}.bj-hgp-affiliate.is-offer-price .bj-hgp-affiliate-value{margin-left:auto;white-space:nowrap}.bj-hgp-affiliate.is-offer-price .bj-hgp-affiliate-value b{font-size:17px;font-weight:800}.bj-hgp-affiliate-note.is-offer-price{display:block;margin:4px 0 0;color:#64748b;font-size:9px;font-weight:700;line-height:1.35;text-align:right;word-break:keep-all}' +
       '.bj-hgp-meta{display:flex;width:100%;max-width:none;align-items:center;gap:6px;margin-top:8px;flex-wrap:wrap}' +
       '.bj-hgp-reviews{display:flex;margin-left:auto;align-items:center;gap:3px;flex:0 0 auto;color:#475569;font-size:10px;font-weight:800;white-space:nowrap}' +
       '.bj-hgp-reviews strong{color:#f59e0b;font-size:12px}' +
@@ -3944,9 +3830,9 @@
   function render(month, options) {
     options = options || {};
     var renderProducts = options.products || [];
-    // 월 프로모션 영역에는 정가 자체의 할인이 검증된 상품만 노출한다.
-    // 제휴카드가와 일반 월요금은 별도 혜택이며 월 프로모션 근거가 아니다.
-    var qualifiedProducts = renderProducts.filter(function (p) { return actualDiscount(p) > 0; });
+    // 월 프로모션 영역에는 정책표/본사 페이지에서 상품·가격 의미가 검증된 조건만 노출한다.
+    // 일반 할인과 제휴카드 조건가는 섞지 않고 각각의 라벨과 조건으로 표시한다.
+    var qualifiedProducts = renderProducts.filter(isVerifiedOffer);
     var featuredProducts = featuredBenefitProducts(qualifiedProducts);
     var sectionId = isHomePage ? 'bj-home-gift-promos' : 'bj-promotion-best-benefits';
     if (document.getElementById(sectionId)) return true;
@@ -3958,18 +3844,28 @@
     var section = document.createElement('section');
     section.id = sectionId;
     section.setAttribute('data-bj-product-card-design', 'fullbleed-review-promo-v1');
-    section.setAttribute('aria-label', isHomePage ? '이번달 정가 할인 및 추가 사은품 추천제품' : '이번달 최고 혜택 프로모션');
+    section.setAttribute('aria-label', isHomePage ? '이번달 출처 확인 프로모션 및 추가 사은품 추천제품' : '이번달 최고 혜택 프로모션');
     function card(p, instance) {
       var modelId = 'bj-hgp-model-' + p.productId + '-' + instance;
-      var affiliatePrice = AFFILIATE_PRICES[String(p.productId)];
+      var affiliatePrice = p.affiliatePrice !== undefined && p.affiliatePrice !== null
+        ? Number(p.affiliatePrice)
+        : AFFILIATE_PRICES[String(p.productId)];
+      var primaryAffiliateClass = p.priceKind === 'affiliate_offer' ? ' is-offer-price' : '';
       var affiliate = affiliatePrice !== undefined
-        ? '<div class="bj-hgp-affiliate"><span class="bj-hgp-affiliate-label">제휴카드가</span> <span class="bj-hgp-affiliate-value">월 <b>' + won(affiliatePrice) + '</b>원~</span></div>' +
-          '<p class="bj-hgp-affiliate-note">전월 실적 등 카드사 조건 충족 시</p>'
+        ? '<div class="bj-hgp-affiliate' + primaryAffiliateClass + '"><span class="bj-hgp-affiliate-label">제휴카드가</span> <span class="bj-hgp-affiliate-value">월 <b>' + won(affiliatePrice) + '</b>원~</span></div>' +
+          '<p class="bj-hgp-affiliate-note' + primaryAffiliateClass + '">전월 실적 등 카드사 조건 충족 시</p>'
         : '';
-      var price = '<div class="bj-hgp-pricebox">' + (p.regularPrice
+      var offerLabel = p.priceKind === 'affiliate_offer' ? '월 렌탈료' : '할인가';
+      var offerValuePrefix = p.priceKind === 'affiliate_offer' ? '' : '월 ';
+      var offerConditions = [p.conditionText || p.promotionLabel, p.period].filter(function (part, index, all) {
+        return part && all.indexOf(part) === index;
+      }).join(' · ');
+      var offerNote = offerConditions ? '<p class="bj-hgp-offer-note">' + offerConditions + '</p>' : '';
+      var showRegular = p.regularPrice && p.priceKind !== 'affiliate_offer';
+      var price = '<div class="bj-hgp-pricebox">' + (showRegular
         ? '<div class="bj-hgp-regular"><span>정가</span> <s>월 ' + won(p.regularPrice) + '원</s></div>' +
-          '<div class="bj-hgp-price"><span class="bj-hgp-price-label">할인가</span> <span class="bj-hgp-price-value">월 <b>' + won(p.price) + '</b>원~</span></div>'
-        : '<div class="bj-hgp-price"><span class="bj-hgp-price-label">월요금</span> <span class="bj-hgp-price-value">월 <b>' + won(p.price) + '</b>원~</span></div>') + affiliate + '</div>';
+          '<div class="bj-hgp-price"><span class="bj-hgp-price-label">' + offerLabel + '</span> <span class="bj-hgp-price-value">' + offerValuePrefix + '<b>' + won(p.price) + '</b>원~</span></div>'
+        : '<div class="bj-hgp-price"><span class="bj-hgp-price-label">' + offerLabel + '</span> <span class="bj-hgp-price-value">' + offerValuePrefix + '<b>' + won(p.price) + '</b>원~</span></div>') + affiliate + offerNote + '</div>';
       var reviewText = '후기 확인중';
       var reviews = '<a class="bj-hgp-review-pill" data-bj-review-model="' + p.model + '" href="/html/dh_prod/prod_view/' + p.productId + '" aria-label="' + reviewText + '" aria-live="polite">' + reviewText + '</a>';
       var logo = BRAND_LOGOS[p.brand];
@@ -3978,7 +3874,7 @@
         : '<span class="bj-hgp-brand-fallback">' + p.brand + '</span>') + '</div>';
       var discount = actualDiscount(p);
       var gift = exactGift(p);
-      var daysLeft = snapshotDaysLeft(month);
+      var daysLeft = offerDaysLeft(p.period);
       var promoParts = [];
       if (discount) promoParts.push('<span class="bj-hgp-promo-discount">' + discount + '% 할인</span>');
       if (gift) promoParts.push('<span class="bj-hgp-promo-gift">' + gift + '</span>');
@@ -4051,10 +3947,15 @@
       if (typeof window.__bjHomeReleaseV5 === 'function') window.__bjHomeReleaseV5(reason);
     }
     function renderProducts(products, source) {
+      var activeProducts = (products || []).filter(isVerifiedOffer);
+      if (!activeProducts.length) {
+        settleWithoutPromotion('promotion-no-active-offers');
+        return;
+      }
       window.__bjHomePromotionSource = source;
       var tries = 0;
       var renderTimer = setInterval(function () {
-        if (render(month, { products: products })) {
+        if (render(month, { products: activeProducts })) {
           window.__bjHomePromotionSettled = source;
           clearInterval(renderTimer);
         } else if (++tries >= 40) {
@@ -4071,9 +3972,9 @@
       .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       .then(function (payload) {
         var data = payload && payload.data;
-        if (!data || data.year_month !== month) return renderLastVerified('promotion-invalid');
+        if (!data || data.year_month !== month) return settleWithoutPromotion('promotion-invalid');
         var products = adminPromotionProducts(data);
-        if (!products.length) return renderLastVerified('promotion-empty');
+        if (!products.length) return settleWithoutPromotion('promotion-empty');
         renderProducts(products, 'promotion-current-api');
       })
       .catch(function () { renderLastVerified('promotion-fetch-failed'); });
@@ -14542,6 +14443,21 @@ if (BJ_MODULE_A_BOTTOM_BAR && location.pathname.indexOf('prod_view') !== -1) {
       .catch(function(){ /* silent */ });
   }
 
+  function inject35334PromotionDisclosure(){
+    if (!/\/prod_view\/35334(?:\/|$)/.test(location.pathname || '')) return;
+    if (document.getElementById('bj-35334-promotion-disclosure')) return;
+    var optionArea = document.querySelector('.month') || document.querySelector('.prod_view_top .box');
+    if (!optionArea || !optionArea.parentNode) return;
+    var note = document.createElement('div');
+    note.id = 'bj-35334-promotion-disclosure';
+    note.setAttribute('role', 'note');
+    note.style.cssText = 'margin:12px 0 0;padding:12px 14px;border:1px solid #cbd8ff;border-radius:10px;background:#f3f6ff;color:#263a61;font-size:12px;line-height:1.6;word-break:keep-all';
+    note.innerHTML = '<strong style="color:#0838f8">가격 조건 안내</strong><br>' +
+      '본사 공식몰의 제로렌탈·제휴카드 행사는 <strong>별도 판매 채널 조건</strong>이며, 위 빌리조 렌탈사 옵션에는 적용되지 않습니다.<br>' +
+      '<span style="color:#64748b">현재 신청 가능한 월 렌탈료와 카드 할인가는 위 약정 옵션에 표시된 금액을 기준으로 확인해 주세요.</span>';
+    optionArea.parentNode.insertBefore(note, optionArea.nextSibling);
+  }
+
   // ─────────────────────────────────────────────────────────────────────────
   // 2.y) 고객 후기 섹션 — .prod_view_top 바로 다음에 삽입 (이미지+가격 → 후기 → AI 카드)
   //   데이터: admin2 /v1/reviews?brand=&category= (CORS *). brand/category는 페이지에서 추출.
@@ -15717,6 +15633,7 @@ if (BJ_MODULE_A_BOTTOM_BAR && location.pathname.indexOf('prod_view') !== -1) {
     alignCategoryScroll();
     addRentalTermsHelp();
     addOwnershipNotice();    /* v0.5.47: 반납 조건 아닌 제품에 '만기 후 소유권 이전' chip */
+    inject35334PromotionDisclosure(); /* 본사 직영몰 조건이 빌리조 옵션에 적용되지 않음을 고지 */
     personalizePersonaIcons(); /* v0.5.59: 페르소나 카드 아이콘 (현재 1인·신혼 샘플) */
     arrangePersonaLevelMobile(); /* v0.5.61: 모바일에서 추천강도 라벨을 페르소나명 옆으로 */
     fetchAndInjectAICard();
@@ -16785,13 +16702,15 @@ if (BJ_MODULE_A_BOTTOM_BAR && location.pathname.indexOf('prod_view') !== -1) {
   var CLAIMS = [
     {
       id: 'maker-promo-row',
-      // 카드의 '제조사 프로모션' 행(.gift-r) 제거
+      // 과거 템플릿에 복제된 근거 없는 제조사 프로모션 문구만 제거한다.
+      // 출처와 기간이 확인된 새 프로모션 행 전체를 숨기면 안 된다.
       find: function (root) {
         var out = [], tags = root.querySelectorAll('.gift-tag');
         for (var i = 0; i < tags.length; i++) {
           if ((tags[i].textContent || '').replace(/\s+/g, '') === '제조사프로모션') {
             var row = tags[i].closest('.gift-r') || tags[i].parentElement;
-            if (row) out.push(row);
+            var rowText = (row && row.textContent || '').replace(/\s+/g, ' ');
+            if (row && (/6개월\s*무상\s*A\/S/.test(rowText) || /패키지.*월\s*2,000원\s*할인/.test(rowText))) out.push(row);
           }
         }
         return out;

@@ -13,6 +13,13 @@ test('home keeps the last verified promotion fleet when the current API returns 
   const browser = await chromium.launch({ headless: true });
   try {
     const page = await browser.newPage({ viewport: { width: 390, height: 1200 } });
+    await page.addInitScript(() => {
+      const RealDate = Date;
+      globalThis.Date = class extends RealDate {
+        constructor(...args) { super(...(args.length ? args : ['2026-12-09T00:00:00+09:00'])); }
+        static now() { return new RealDate('2026-12-09T00:00:00+09:00').getTime(); }
+      };
+    });
     const errors = [];
     page.on('pageerror', (error) => errors.push(error.message));
     await page.route(/billyjo-inject@[^/]+\/inject(?:\.min)?\.js/, async (route) => {
@@ -54,10 +61,58 @@ test('home keeps the last verified promotion fleet when the current API returns 
     assert.equal(result.fallbackReason, 'promotion-fetch-failed');
     assert.equal(result.title, '12월도 반값습니다!');
     assert.equal(result.featured, true);
-    assert.equal(result.cardCount, 14);
-    assert.deepEqual(result.uniqueIds, ['32096', '32098', '32586', '33907', '33908', '34614', '35333', '35334']);
+    assert.equal(result.cardCount, 8);
+    assert.deepEqual(result.uniqueIds, ['32096', '32098', '33907', '33908']);
     assert.equal(result.brokenImages, 0);
     assert.equal(result.overflow, false);
+    assert.deepEqual(errors, []);
+  } finally {
+    await browser.close();
+  }
+}, { timeout: 120000 });
+
+test('home does not revive fallback offers when the current API returns a healthy empty list', async () => {
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const page = await browser.newPage({ viewport: { width: 390, height: 1200 } });
+    await page.addInitScript(() => {
+      const RealDate = Date;
+      globalThis.Date = class extends RealDate {
+        constructor(...args) { super(...(args.length ? args : ['2026-12-09T00:00:00+09:00'])); }
+        static now() { return new RealDate('2026-12-09T00:00:00+09:00').getTime(); }
+      };
+    });
+    const errors = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    await page.route(/billyjo-inject@[^/]+\/inject(?:\.min)?\.js/, async (route) => {
+      await route.fulfill({ status: 200, contentType: 'application/javascript; charset=utf-8', body: fs.readFileSync(path.join(root, 'inject.js')) });
+    });
+    await page.route('https://admin2-api.billyjo.co.kr/v1/promotions/current**', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          success: true,
+          data: { year_month: '2026-12', products: [], product_count: 0 },
+        }),
+      });
+    });
+    await page.goto('https://billyjo.co.kr/', { waitUntil: 'domcontentloaded', timeout: 60000 });
+    await page.waitForFunction(() => window.__bjHomePromotionSettled === 'promotion-empty', null, { timeout: 60000 });
+    const result = await page.evaluate(() => ({
+      settled: window.__bjHomePromotionSettled,
+      source: window.__bjHomePromotionSource || null,
+      fallbackReason: window.__bjHomePromotionFallbackReason || null,
+      sectionExists: Boolean(document.querySelector('#bj-home-gift-promos')),
+      cards: document.querySelectorAll('#bj-home-gift-promos .bj-hgp-card').length,
+    }));
+    assert.deepEqual(result, {
+      settled: 'promotion-empty',
+      source: null,
+      fallbackReason: null,
+      sectionExists: false,
+      cards: 0,
+    });
     assert.deepEqual(errors, []);
   } finally {
     await browser.close();
