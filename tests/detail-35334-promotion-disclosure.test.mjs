@@ -6,6 +6,14 @@ import { fileURLToPath } from 'node:url';
 const source = fs.readFileSync(fileURLToPath(new URL('../inject.js', import.meta.url)), 'utf8');
 
 test('35334 detail options explain that the manufacturer-direct offer is not a BillyJo option', () => {
+  const refs = source.match(/var BILLYJO_CARD_REFS = \{([\s\S]*?)\n  \};/);
+  assert.ok(refs, 'verified card refs exist');
+  assert.deepEqual(
+    [...refs[1].matchAll(/'(\d+)':\s*'([0-9a-f]{40})'/g)].map((match) => [match[1], match[2]]),
+    [['35334', '63d17664f5c51302a53acd6413b0bed9bf65fcdc']],
+  );
+  assert.match(source, /var cardRef = BILLYJO_CARD_REFS\[prodNo\] \|\| 'main';/);
+  assert.match(source, /billyjo-cards@' \+\s*cardRef \+ '\/cards\/'/);
   assert.match(source, /function inject35334PromotionDisclosure\(\)/);
   assert.match(source, /별도 판매 채널 조건/);
   assert.match(source, /위 빌리조 렌탈사 옵션에는 적용되지 않습니다/);
