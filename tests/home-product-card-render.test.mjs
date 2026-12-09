@@ -15,10 +15,10 @@ const adminProducts = [
   ['33908', '코웨이', '코웨이 아이콘2 냉정 자가관리', 'CP-7211N V2 셀프 반값할인', 25900, 10000, '1만원대', '5년 6개월 · 6년 12개월 · 7년 12개월간 렌탈료 1만원 청구', '2026-12 제품군별 총주문 마감까지', 'policy_table'],
   ['32098', '코웨이', '코웨이 아이콘3 냉온정 자가관리', 'CHP-7220N 셀프 반값할인', 28900, 10000, '1만원대', '5년 6개월 · 6년 12개월 · 7년 12개월간 렌탈료 1만원 청구', '2026-12 제품군별 총주문 마감까지', 'policy_table'],
   ['32096', '코웨이', '코웨이 아이콘3 냉정 자가관리', 'CP-7220N 셀프 반값할인', 26900, 10000, '1만원대', '5년 6개월 · 6년 12개월 · 7년 12개월간 렌탈료 1만원 청구', '2026-12 제품군별 총주문 마감까지', 'policy_table'],
-  ['35334', '스마트카라', '스마트카라 음식물처리기 그라나이트 타워', 'SC-D0404-A(타워)', 26400, 26400, '2만원대', '제휴카드 할인 시 월 1,400원', '2026-11-01~2026-12-31', 'policy_and_official', 1400, 'affiliate_offer', '본사 제로렌탈 48개월 기준 · 전월 실적 등 제휴카드 조건 충족 시'],
-].map(([product_id, company, name, model, regular_price, promotion_price, price_tier, promotion_label, period, evidence_type, affiliate_price, price_kind, condition_text]) => ({
+  ['35334', '스마트카라', '스마트카라 음식물처리기 그라나이트 타워', 'SC-D0404-A(타워)', 38500, 9300, '1만원 언더', '월 렌탈료 9,300원부터 / 제휴카드 할인가 월 1,400원 (48개월 기준)', '2026-11-01~2026-12-31', 'official_website', 1400, 'discount', '48개월 기준 · 월 렌탈료 9,300원부터 · 제휴카드 적용 시 월 1,400원', 'consultation'],
+].map(([product_id, company, name, model, regular_price, promotion_price, price_tier, promotion_label, period, evidence_type, affiliate_price, price_kind, condition_text, offer_action]) => ({
   product_id, company, name, model, regular_price, promotion_price, price_tier,
-  promotion_label, period, evidence_type, affiliate_price, price_kind, condition_text,
+  promotion_label, period, evidence_type, affiliate_price, price_kind, condition_text, offer_action,
   image_url: `https://media.billyjo.co.kr/test/${product_id}.png`,
 }));
 
@@ -121,13 +121,15 @@ test('home promotion cards render current qualified offers and truthful review s
           affiliateValues: affiliates.map((node) => node.querySelector('.bj-hgp-affiliate-value')?.textContent.replace(/\s+/g, ' ').trim()),
           affiliateNotes: affiliates.map((node) => node.parentElement.querySelector('.bj-hgp-affiliate-note')?.textContent.trim()),
           offerNotes: Array.from(section.querySelectorAll('.bj-hgp-offer-note')).map((node) => node.textContent.replace(/\s+/g, ' ').trim()),
+          consultationIds: Array.from(section.querySelectorAll('[data-bj-hgp-offer-action="consultation"]')).map((node) => node.closest('.bj-hgp-card')?.dataset.bjHgpProduct),
+          cart35334Count: section.querySelectorAll('[data-bj-hgp-product="35334"] [data-bj-hgp-cart="35334"]').length,
         };
       });
-      assert.equal(result.count, 8, `${width}px four tier cards plus four featured benefit cards`);
-      assert.equal(result.count, result.uniqueModels + 4, `${width}px featured cards reuse all four tier products`);
+      assert.equal(result.count, 10, `${width}px five tier cards plus five featured benefit cards`);
+      assert.equal(result.count, result.uniqueModels + 5, `${width}px featured cards reuse all five qualified products`);
       assert.equal(result.uniqueModels, result.productIds.length, `${width}px unique product/model mapping`);
-      assert.deepEqual(result.productIds.slice().sort(), ['32096', '32098', '33907', '33908'], `${width}px exact-channel policy products only`);
-      assert.ok(!result.productIds.some((id) => ['28080', '32586', '35334'].includes(id)), `${width}px different-channel or variant offer leaked`);
+      assert.deepEqual(result.productIds.slice().sort(), ['32096', '32098', '33907', '33908', '35334'], `${width}px verified detail-matched offers only`);
+      assert.ok(!result.productIds.some((id) => ['28080', '32586', '35333'].includes(id)), `${width}px unverified product or variant offer leaked`);
       assert.equal(result.productIds.includes('32596'), false, `${width}px B700 is not in current Admin2 promotion set`);
       assert.deepEqual(result.nonDiscountCardIds, [], `${width}px non-discount product leaked`);
       assert.equal(result.broken, 0, `${width}px broken images`);
@@ -145,11 +147,13 @@ test('home promotion cards render current qualified offers and truthful review s
       assert.equal(result.bannerVisualBroken, false, `${width}px BillyJo character image`);
       assert.match(result.text, /이번달 최고 혜택/);
       assert.match(result.text, /정가 월 28,900원 할인가 월 10,000원/);
-      assert.ok(result.offerNotes.every((text) => /렌탈료 1만원 청구 · 2026-12 제품군별 총주문 마감까지/.test(text)), `${width}px policy conditions`);
-      assert.doesNotMatch(result.text, /1,400원|20,950원|16,000원/);
+      assert.ok(result.offerNotes.some((text) => /렌탈료 1만원 청구 · 2026-12 제품군별 총주문 마감까지/.test(text)), `${width}px policy conditions`);
+      assert.ok(result.offerNotes.some((text) => /48개월 기준 · 월 렌탈료 9,300원부터 · 제휴카드 적용 시 월 1,400원 · 2026-11-01~2026-12-31/.test(text)), `${width}px SmartCara detail-matched conditions`);
+      assert.match(result.text, /정가 월 38,500원 할인가 월 9,300원~ 제휴카드가 월 1,400원~/);
+      assert.doesNotMatch(result.text, /20,950원|16,000원/);
       assert.doesNotMatch(result.text, /96% 할인/);
-      assert.equal(result.affiliateCount, 0, `${width}px unrelated affiliate prices do not render`);
-      assert.equal(result.affiliateIds.length, 0, `${width}px affiliate price IDs remain empty`);
+      assert.equal(result.affiliateCount, 2, `${width}px exact SmartCara affiliate price renders in tier and featured cards`);
+      assert.deepEqual(result.affiliateIds, ['35334'], `${width}px affiliate price stays bound to 35334`);
       assert.ok(result.affiliateLabels.every((text) => text === '제휴카드가'), `${width}px affiliate labels`);
       assert.ok(result.affiliateValues.every((text) => /^월 [0-9,]+원~$/.test(text)), `${width}px affiliate values`);
       assert.ok(result.affiliateNotes.every((text) => text === '전월 실적 등 카드사 조건 충족 시'), `${width}px affiliate disclosure`);
@@ -159,11 +163,13 @@ test('home promotion cards render current qualified offers and truthful review s
         assert.ok(result.bannerTitleSize >= 48, `${width}px banner title size ${result.bannerTitleSize}`);
         assert.ok(result.timerLeftOffset <= 0.5, `${width}px countdown left offset ${result.timerLeftOffset}`);
         assert.ok(result.regularSize >= 12.5, `${width}px regular price +2pt ${result.regularSize}`);
-        assert.equal(result.visibleAffiliateCount, 0, `${width}px desktop affiliate prices remain absent`);
+        assert.equal(result.visibleAffiliateCount, 2, `${width}px desktop exact affiliate prices are visible`);
       } else {
         assert.equal(result.regularSize, 11, `${width}px mobile regular price size ${result.regularSize}`);
-        assert.equal(result.visibleAffiliateCount, 0, `${width}px mobile affiliate prices remain absent`);
+        assert.equal(result.visibleAffiliateCount, 2, `${width}px mobile exact affiliate prices are visible`);
       }
+      assert.deepEqual(result.consultationIds, ['35334', '35334'], `${width}px SmartCara offer uses consultation handoff`);
+      assert.equal(result.cart35334Count, 0, `${width}px SmartCara promo never adds the unrelated native option`);
       assert.equal(result.countdownUnits, 4, `${width}px monthly countdown units`);
       assert.equal(result.countdownLayers, 16, `${width}px split-flap countdown layers`);
       assert.equal(result.legacyCountdownDigits, 0, `${width}px legacy digit animation remains`);

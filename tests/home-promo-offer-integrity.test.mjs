@@ -9,7 +9,10 @@ test('monthly promotion prefers Admin2 and keeps only the last verified projecti
   assert.match(source, /var renderProducts = options\.products \|\| \[\];/);
   assert.match(source, /var products = adminPromotionProducts\(data\);/);
   assert.match(source, /var LAST_VERIFIED_PROMOTION_PRODUCTS = \[/);
-  assert.match(source, /'28080': true, '32586': true, '35333': true, '35334': true/);
+  assert.match(source, /'28080': true, '32586': true, '35333': true/);
+  assert.doesNotMatch(source, /'35334': true/);
+  assert.match(source, /offerAction: item\.offer_action === 'consultation' \? 'consultation' : 'cart'/);
+  assert.match(source, /data-bj-hgp-offer-action="consultation"/);
   assert.match(source, /if \(!VERIFIED_PROMOTION_EVIDENCE_TYPES\[evidenceType\]\) return null;/);
   assert.match(source, /if \(!products\.length\) return settleWithoutPromotion\('promotion-empty'\);/);
   assert.match(source, /data\.year_month !== month\) return settleWithoutPromotion\('promotion-invalid'\);/);

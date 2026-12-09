@@ -3231,6 +3231,7 @@
   // 2026-12-03 Admin2 current-promotion projection. This is a fail-open snapshot
   // for transient API outages only; a healthy current response always replaces it.
   var LAST_VERIFIED_PROMOTION_PRODUCTS = [
+    { tier: '1만원 언더', productId: '35334', brand: '스마트카라', model: 'SC-D0404-A(타워)', name: '스마트카라 음식물처리기 그라나이트 타워', regularPrice: 38500, price: 9300, affiliatePrice: 1400, priceKind: 'discount', promotionLabel: '월 렌탈료 9,300원부터 / 제휴카드 할인가 월 1,400원 (48개월 기준)', conditionText: '48개월 기준 · 월 렌탈료 9,300원부터 · 제휴카드 적용 시 월 1,400원', period: '2026-11-01~2026-12-31', evidenceType: 'official_website', evidenceUrl: 'https://www.smartcara.com/product/onlineShop_rental.html', offerAction: 'consultation', image: 'images/products/promo-20261202/35334-SCD0404A-tower-cutout-v1.png' },
     { tier: '1만원대', productId: '33907', brand: '코웨이', model: 'CHP-7211N V2 셀프 반값할인', name: '코웨이 아이콘2 냉온정 자가관리', regularPrice: 27900, price: 10000, promotionLabel: '5년 6개월 · 6년 12개월 · 7년 12개월간 렌탈료 1만원 청구', period: '2026-12 제품군별 총주문 마감까지', evidenceType: 'policy_table', image: 'images/products/promo-20261202/33907-CHP7211NV2-cutout-v1.png' },
     { tier: '1만원대', productId: '33908', brand: '코웨이', model: 'CP-7211N V2 셀프 반값할인', name: '코웨이 아이콘2 냉정 자가관리', regularPrice: 25900, price: 10000, promotionLabel: '5년 6개월 · 6년 12개월 · 7년 12개월간 렌탈료 1만원 청구', period: '2026-12 제품군별 총주문 마감까지', evidenceType: 'policy_table', image: 'images/products/promo-20261202/33908-CP7211NV2-cutout-v1.png' },
     { tier: '1만원대', productId: '32098', brand: '코웨이', model: 'CHP-7220N 셀프 반값할인', name: '코웨이 아이콘3 냉온정 자가관리', regularPrice: 28900, price: 10000, promotionLabel: '5년 6개월 · 6년 12개월 · 7년 12개월간 렌탈료 1만원 청구', period: '2026-12 제품군별 총주문 마감까지', evidenceType: 'policy_table', image: 'images/products/promo-20261202/32098-CHP7220N-cutout-v1.png' },
@@ -3333,13 +3334,14 @@
     });
   }
   var PROMOTION_CUTOUTS = {
+    '35334': 'images/products/promo-20261202/35334-SCD0404A-tower-cutout-v1.png',
     '33907': 'images/products/promo-20261202/33907-CHP7211NV2-cutout-v1.png',
     '33908': 'images/products/promo-20261202/33908-CP7211NV2-cutout-v1.png',
     '32098': 'images/products/promo-20261202/32098-CHP7220N-cutout-v1.png',
     '32096': 'images/products/promo-20261202/32096-CP7220N-cutout-v1.png'
   };
   var BLOCKED_PROMOTION_PRODUCT_IDS = {
-    '28080': true, '32586': true, '35333': true, '35334': true
+    '28080': true, '32586': true, '35333': true
   };
   var VERIFIED_PROMOTION_EVIDENCE_TYPES = {
     policy_table: true,
@@ -3380,6 +3382,7 @@
         conditionText: safeText(item.condition_text),
         evidenceType: evidenceType,
         evidenceUrl: safeText(item.evidence_url),
+        offerAction: item.offer_action === 'consultation' ? 'consultation' : 'cart',
         isAffiliatePrice: /제휴카드|카드\s*할인/.test(String(item.promotion_label || '')),
         image: PROMOTION_CUTOUTS[productId] || image
       };
@@ -3850,7 +3853,8 @@
       var affiliatePrice = p.affiliatePrice !== undefined && p.affiliatePrice !== null
         ? Number(p.affiliatePrice)
         : AFFILIATE_PRICES[String(p.productId)];
-      var primaryAffiliateClass = p.priceKind === 'affiliate_offer' ? ' is-offer-price' : '';
+      var explicitAffiliate = p.affiliatePrice !== undefined && p.affiliatePrice !== null;
+      var primaryAffiliateClass = p.priceKind === 'affiliate_offer' || explicitAffiliate ? ' is-offer-price' : '';
       var affiliate = affiliatePrice !== undefined
         ? '<div class="bj-hgp-affiliate' + primaryAffiliateClass + '"><span class="bj-hgp-affiliate-label">제휴카드가</span> <span class="bj-hgp-affiliate-value">월 <b>' + won(affiliatePrice) + '</b>원~</span></div>' +
           '<p class="bj-hgp-affiliate-note' + primaryAffiliateClass + '">전월 실적 등 카드사 조건 충족 시</p>'
@@ -3883,6 +3887,9 @@
       var promoInner = promoParts.join('<span aria-hidden="true"> · </span>');
       var promoText = promoParts.map(function (part) { return part.replace(/<[^>]+>/g, ''); }).join(' · ');
       var promo = promoInner ? '<div class="bj-hgp-promo' + (hasDeadline ? ' has-deadline' : '') + '" aria-label="' + promoText + '"><span class="bj-hgp-promo-track"><span class="bj-hgp-promo-copy">' + promoInner + '</span><span class="bj-hgp-promo-copy" aria-hidden="true">' + promoInner + '</span></span></div>' : '';
+      var action = p.offerAction === 'consultation'
+        ? '<a class="bj-hgp-cart" data-bj-hgp-offer-action="consultation" href="/html/dh_prod/prod_view/' + p.productId + '" aria-label="' + p.name + ' 프로모션 조건 확인">조건 확인</a>'
+        : '<button type="button" class="bj-hgp-cart" data-bj-hgp-cart="' + p.productId + '" aria-label="' + p.name + ' 견적비교 담기" aria-pressed="false">담기</button>';
       return '<article class="bj-hgp-card" data-bj-hgp-product="' + p.productId + '" data-bj-hgp-tier="' + p.tier + '">' +
         '<div class="bj-hgp-main">' +
         '<div class="bj-hgp-image-shell' + (promo ? ' has-promo' : '') + '"><a class="bj-hgp-image" data-bj-product-cutout="true" href="/html/dh_prod/prod_view/' + p.productId + '" aria-label="' + p.name + ' 상세보기"><img src="' + homeAssetUrl(p.image) + '" alt="' + p.name + '" loading="lazy" decoding="async"></a>' +
@@ -3891,7 +3898,7 @@
         '<span class="bj-hgp-model" id="' + modelId + '" hidden>모델명 ' + p.model + '</span>' + promo + '</div>' +
         '<a class="bj-hgp-info" href="/html/dh_prod/prod_view/' + p.productId + '"><div class="bj-hgp-name" title="' + p.name + '"><span class="bj-hgp-name-track"><span class="bj-hgp-name-copy">' + p.name + '</span><span class="bj-hgp-name-copy" aria-hidden="true">' + p.name + '</span></span></div>' + price + '</a></div>' +
         '<div class="bj-hgp-actions"><a class="bj-hgp-detail" href="/html/dh_prod/prod_view/' + p.productId + '">상세보기</a>' +
-        '<button type="button" class="bj-hgp-cart" data-bj-hgp-cart="' + p.productId + '" aria-label="' + p.name + ' 견적비교 담기" aria-pressed="false">담기</button></div></article>';
+        action + '</div></article>';
     }
     function slider(items, instancePrefix) {
       return '<div class="bj-hgp-slider"><button type="button" class="bj-hgp-slide-button bj-hgp-slide-button--prev" aria-label="이전 제품" hidden><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m15.5 5-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
@@ -14459,10 +14466,14 @@ if (BJ_MODULE_A_BOTTOM_BAR && location.pathname.indexOf('prod_view') !== -1) {
     var note = document.createElement('div');
     note.id = 'bj-35334-promotion-disclosure';
     note.setAttribute('role', 'note');
-    note.style.cssText = 'margin:12px 0 0;padding:12px 14px;border:1px solid #cbd8ff;border-radius:10px;background:#f3f6ff;color:#263a61;font-size:12px;line-height:1.6;word-break:keep-all';
-    note.innerHTML = '<strong style="color:#0838f8">가격 조건 안내</strong><br>' +
-      '본사 공식몰의 제로렌탈·제휴카드 행사는 <strong>별도 판매 채널 조건</strong>이며, 위 빌리조 렌탈사 옵션에는 적용되지 않습니다.<br>' +
-      '<span style="color:#64748b">현재 신청 가능한 월 렌탈료와 카드 할인가는 위 약정 옵션에 표시된 금액을 기준으로 확인해 주세요.</span>';
+    note.setAttribute('data-bj-offer-contract', '35334-smartcara-zero-48');
+    note.style.cssText = 'margin:12px 0 0;padding:13px 14px;border:1px solid #cbd8ff;border-radius:10px;background:#f3f6ff;color:#263a61;font-size:12px;line-height:1.6;word-break:keep-all';
+    note.innerHTML = '<strong style="display:block;margin-bottom:7px;color:#0838f8;font-size:13px">본사 제로렌탈 · 48개월 프로모션</strong>' +
+      '<span style="display:flex;justify-content:space-between;gap:10px"><span>48개월 일반 렌탈료</span><strong>월 38,500원</strong></span>' +
+      '<span style="display:flex;justify-content:space-between;gap:10px"><span>본사 프로모션가</span><strong>월 9,300원부터</strong></span>' +
+      '<span style="display:flex;justify-content:space-between;gap:10px;color:#0838f8"><span>제휴카드 적용가</span><strong>월 1,400원부터</strong></span>' +
+      '<span style="display:block;margin-top:7px;color:#52627a">행사기간 2026.11.01 ~ 2026.12.31 · 전월 실적 등 카드사 조건 충족 시 적용</span>' +
+      '<span style="display:block;margin-top:3px;color:#52627a">빌리조에서 동일 조건으로 상담·신청 가능하며, 최종 카드명과 실적 조건은 상담 시 확인해 주세요.</span>';
     optionArea.parentNode.insertBefore(note, optionArea.nextSibling);
   }
 
@@ -15641,7 +15652,7 @@ if (BJ_MODULE_A_BOTTOM_BAR && location.pathname.indexOf('prod_view') !== -1) {
     alignCategoryScroll();
     addRentalTermsHelp();
     addOwnershipNotice();    /* v0.5.47: 반납 조건 아닌 제품에 '만기 후 소유권 이전' chip */
-    inject35334PromotionDisclosure(); /* 본사 직영몰 조건이 빌리조 옵션에 적용되지 않음을 고지 */
+    inject35334PromotionDisclosure(); /* 본사 제로렌탈 조건을 상세 옵션과 같은 화면에 표시 */
     personalizePersonaIcons(); /* v0.5.59: 페르소나 카드 아이콘 (현재 1인·신혼 샘플) */
     arrangePersonaLevelMobile(); /* v0.5.61: 모바일에서 추천강도 라벨을 페르소나명 옆으로 */
     fetchAndInjectAICard();
