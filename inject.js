@@ -3332,6 +3332,13 @@
       return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch];
     });
   }
+  function safeAttribute(v) {
+    // adminPromotionProducts의 safeText 결과를 다시 &amp; 처리하면 모달 본문에
+    // &quot;가 그대로 노출된다. 이미 엔티티화된 &는 유지하고 속성 경계를 깨는 문자만 막는다.
+    return String(v || '').replace(/[<>\"]/g, function (ch) {
+      return ({ '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch];
+    });
+  }
   var PROMOTION_CUTOUTS = {
     '33907': 'images/products/promo-20261202/33907-CHP7211NV2-cutout-v1.png',
     '33908': 'images/products/promo-20261202/33908-CP7211NV2-cutout-v1.png',
@@ -3514,25 +3521,42 @@
       '.bj-hgp-model-toggle:focus-visible{outline:3px solid rgba(8,56,248,.25);outline-offset:2px}' +
       '.bj-hgp-model{position:absolute;z-index:4;right:40px;bottom:8px;width:max-content;max-width:calc(100% - 50px);padding:5px 8px;border:1px solid rgba(148,163,184,.28);border-radius:7px;background:rgba(255,255,255,.97);box-shadow:0 3px 10px rgba(15,23,42,.12);color:#475569;font-size:10px;font-weight:800;line-height:1.2;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;backdrop-filter:blur(4px)}' +
       '.bj-hgp-model[hidden]{display:none}' +
-      '.bj-hgp-pricebox{width:100%;margin-top:10px;padding:7px 10px;border:1px solid #dbe5ff;border-radius:11px;background:#eef3ff}' +
-      '.bj-hgp-regular,.bj-hgp-price{display:flex;width:100%;align-items:baseline;justify-content:space-between;gap:6px}' +
-      '.bj-hgp-regular{font-size:10px;font-weight:700;color:#7c8aa2}' +
-      '.bj-hgp-regular s{text-align:right;text-decoration-thickness:1.5px}' +
-      '.bj-hgp-price{margin-top:2px;color:#0838f8;font-size:12px;font-weight:400}' +
-      '.bj-hgp-price-label{flex:0 0 auto;color:#475569;font-size:calc(10px + 2pt);font-weight:400}' +
+      '.bj-hgp-pricebox{width:100%;margin-top:10px;padding:0;border:0;border-radius:0;background:transparent}' +
+      '.bj-hgp-regular,.bj-hgp-price,.bj-hgp-affiliate{display:flex;width:100%;min-height:30px;padding:5px 0;align-items:center;justify-content:space-between;gap:6px}' +
+      '.bj-hgp-pricebox>.bj-hgp-regular+.bj-hgp-price,.bj-hgp-pricebox>.bj-hgp-regular+.bj-hgp-affiliate,.bj-hgp-pricebox>.bj-hgp-price+.bj-hgp-affiliate{border-top:1px solid #e3e8f4}' +
+      '.bj-hgp-regular{font-size:11.5px;font-weight:700;color:#7c8aa2}' +
+      '.bj-hgp-regular>span{font-size:10.5px}.bj-hgp-regular s{font-size:13px;text-align:right;text-decoration-thickness:1.5px}' +
+      '.bj-hgp-price{margin-top:0;color:#e02f2f;font-size:9px;font-weight:400}' +
+      '.bj-hgp-price-label{flex:0 0 auto;color:#475569;font-size:10.5px;font-weight:400}' +
       '.bj-hgp-price-value{margin-left:auto;font-weight:400;text-align:right;white-space:nowrap}' +
-      '.bj-hgp-price b{font-size:21px;font-weight:800;letter-spacing:-.04em}' +
-      '.bj-hgp-offer-note{margin:5px 0 0;color:#52627a;font-size:9.5px;font-weight:650;line-height:1.35;word-break:keep-all}' +
+      '.bj-hgp-price b{font-size:13px;font-weight:800;letter-spacing:-.04em}' +
+      '.bj-hgp-affiliate{display:flex;color:#0838f8;font-size:9px;font-weight:400}.bj-hgp-affiliate-label{color:#345078;font-size:10.5px;font-weight:400}.bj-hgp-affiliate-value{margin-left:auto;font-weight:400;white-space:nowrap}.bj-hgp-affiliate-value b{font-size:13px;font-weight:800;letter-spacing:-.04em}' +
+      '.bj-hgp-name-link{display:block;width:100%;color:inherit;text-decoration:none}' +
+      '.bj-hgp-price-trigger{position:relative;display:inline-flex;align-items:center;gap:2px;margin:0;padding:0;appearance:none;border:0;background:transparent;color:inherit;font:inherit;line-height:inherit;white-space:nowrap;cursor:pointer}' +
+      '.bj-hgp-price-trigger:after{content:"";position:absolute;left:50%;top:50%;width:42px;height:42px;transform:translate(-50%,-50%)}' +
+      '.bj-hgp-price-trigger:focus-visible{outline:2px solid #0838f8;outline-offset:3px;border-radius:3px}' +
+      '.bj-hgp-price-info{font-size:1.08em;line-height:1}' +
+      '.bj-hgp-condition-dialog[hidden]{display:none!important}.bj-hgp-condition-dialog,.bj-hgp-condition-dialog *{box-sizing:border-box}' +
+      '.bj-hgp-condition-dialog{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;padding:20px;background:rgba(12,18,32,.56);font-family:inherit}' +
+      '.bj-hgp-condition-panel{position:relative;width:min(100%,390px);max-height:min(82vh,620px);overflow:auto;padding:24px;border-radius:18px;background:#fff;box-shadow:0 24px 70px rgba(4,12,28,.28);color:#16181d;word-break:keep-all;overscroll-behavior:contain}' +
+      '.bj-hgp-condition-close{position:absolute;top:10px;right:10px;display:inline-flex;width:44px;height:44px;padding:0;align-items:center;justify-content:center;appearance:none;border:0;border-radius:50%;background:#f1f4f8;color:#33405c;font:inherit;font-size:24px;line-height:1;cursor:pointer}' +
+      '.bj-hgp-condition-close:focus-visible{outline:2px solid #0838f8;outline-offset:2px}' +
+      '.bj-hgp-condition-eyebrow{display:block;margin:0 52px 4px 0;color:#0838f8;font-size:12px;font-weight:800}' +
+      '.bj-hgp-condition-title{margin:0 52px 6px 0;font-size:19px;font-weight:800;line-height:1.35;letter-spacing:-.02em}' +
+      '.bj-hgp-condition-price{margin:0 0 18px;color:#0838f8;font-size:17px;font-weight:900}' +
+      '.bj-hgp-condition-list{display:grid;gap:12px;margin:0}.bj-hgp-condition-list>div{padding:13px 14px;border:1px solid #e2e8f0;border-radius:12px;background:#f8fafc}' +
+      '.bj-hgp-condition-list dt{margin:0 0 5px;color:#16704b;font-size:11px;font-weight:800}.bj-hgp-condition-list dd{margin:0;color:#34413a;font-size:13px;font-weight:650;line-height:1.55}' +
+      '.bj-hgp-condition-source{margin:14px 2px 0;color:#68736d;font-size:10.5px;line-height:1.5}' +
       '.bj-hgp-affiliate{display:none}' +
       '.bj-hgp-affiliate-note{display:none}' +
-      '.bj-hgp-affiliate.is-offer-price{display:flex;width:100%;margin-top:7px;padding-top:7px;align-items:baseline;justify-content:space-between;gap:8px;border-top:1px solid rgba(8,56,248,.14);color:#0838f8;font-size:11px;font-weight:400}.bj-hgp-affiliate.is-offer-price .bj-hgp-affiliate-label{color:#345078;font-weight:400}.bj-hgp-affiliate.is-offer-price .bj-hgp-affiliate-value{margin-left:auto;white-space:nowrap}.bj-hgp-affiliate.is-offer-price .bj-hgp-affiliate-value b{font-size:17px;font-weight:800}.bj-hgp-affiliate-note.is-offer-price{display:block;margin:4px 0 0;color:#64748b;font-size:9px;font-weight:700;line-height:1.35;text-align:right;word-break:keep-all}' +
+      '.bj-hgp-affiliate.is-offer-price{display:flex;color:#0838f8;font-size:9px;font-weight:400}.bj-hgp-affiliate.is-offer-price .bj-hgp-affiliate-label{color:#345078;font-size:10.5px;font-weight:400}.bj-hgp-affiliate.is-offer-price .bj-hgp-affiliate-value{margin-left:auto;white-space:nowrap}.bj-hgp-affiliate.is-offer-price .bj-hgp-affiliate-value b{font-size:13px;font-weight:800}' +
       '.bj-hgp-meta{display:flex;width:100%;max-width:none;align-items:center;gap:6px;margin-top:8px;flex-wrap:wrap}' +
       '.bj-hgp-reviews{display:flex;margin-left:auto;align-items:center;gap:3px;flex:0 0 auto;color:#475569;font-size:10px;font-weight:800;white-space:nowrap}' +
       '.bj-hgp-reviews strong{color:#f59e0b;font-size:12px}' +
       '.bj-hgp-gift{display:flex;width:100%;min-height:30px;align-items:center;justify-content:center;padding:6px 9px;border-radius:11px;background:linear-gradient(135deg,#ff8a00,#ff4d00);color:#fff;font-size:12px;font-weight:900;line-height:1.25;text-align:center;word-break:keep-all;box-shadow:0 4px 10px rgba(255,77,0,.2)}' +
       '.bj-hgp-actions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:12px;padding-top:10px;border-top:1px solid #e4e9f5}' +
       '.bj-hgp-detail,.bj-hgp-cart{display:flex;min-width:0;height:34px;align-items:center;justify-content:center;border-radius:10px;font:900 13px/1 Pretendard,sans-serif;text-decoration:none;cursor:pointer}' +
-      '.bj-hgp-detail{border:1px solid #cdd8f5;background:#fff;color:#345078}' +
+      '.bj-hgp-detail{border:1px solid #b9c9f7;background:#eaf0ff;color:#153f9d}' +
       '.bj-hgp-cart{appearance:none;border:1px solid #0838f8;background:#0838f8;color:#fff;box-shadow:0 6px 14px rgba(8,56,248,.16)}' +
       '.bj-hgp-cart:disabled{cursor:default;opacity:.72}.bj-hgp-cart.is-added{border-color:#0f9f6e;background:#0f9f6e;opacity:1}.bj-hgp-cart.is-error{border-color:#c2410c;background:#c2410c}' +
       '.bj-hgp-note{margin:14px 0 0;font-size:10px;line-height:1.5;color:#64748b}' +
@@ -3540,7 +3564,7 @@
       '.bj-hgp-card{border-color:#d9e4f7;box-shadow:0 7px 22px rgba(8,56,248,.07)}' +
       '.bj-hgp-image>img:not(.bj-hgp-brand-logo){transform:scale(1.003)}' +
       '.bj-hgp-brandrow,.bj-hgp-meta{display:none}' +
-      '.bj-hgp-brandmark{position:absolute;z-index:5;top:7px;left:6px;display:flex;width:auto;max-width:118px;height:auto;align-items:flex-start;background:transparent;pointer-events:none}' +
+      '.bj-hgp-brandmark{position:absolute;z-index:5;top:10px;left:6px;display:flex;width:auto;max-width:118px;height:auto;align-items:flex-start;background:transparent;pointer-events:none}' +
       '.bj-hgp-brand-logo{display:block;width:auto;height:var(--bj-hgp-logo-height,14px);max-width:112px;object-fit:contain;object-position:left top;background:transparent;mix-blend-mode:normal;transform:translate(calc(-100% * var(--bj-hgp-logo-left-ratio,0)),var(--bj-hgp-logo-shift,0px))}' +
       '.bj-hgp-model-toggle{top:5px;right:7px;bottom:auto;width:18px;height:18px;border:0;border-radius:0;background:transparent;box-shadow:none;color:#596579;font-size:14px;backdrop-filter:none}' +
       '.bj-hgp-model{top:27px;right:7px;bottom:auto}' +
@@ -3558,10 +3582,12 @@
       '.bj-hgp-promo:hover .bj-hgp-promo-track{animation-play-state:paused}' +
       '@keyframes bj-hgp-promo-roll{0%,14%{transform:translate3d(0,0,0)}86%,100%{transform:translate3d(calc(-1 * var(--bj-hgp-promo-distance)),0,0)}}' +
       '@media(prefers-reduced-motion:reduce){.bj-hgp-promo.is-rolling .bj-hgp-promo-track{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;animation:none}.bj-hgp-promo.is-rolling .bj-hgp-promo-copy:first-child{width:100%;overflow:hidden;text-overflow:ellipsis}.bj-hgp-promo.is-rolling .bj-hgp-promo-copy[aria-hidden="true"]{display:none}}' +
-      '@media(min-width:781px){.bj-hgp-half-copy h2{font-size:clamp(48px,4.7vw,58px);line-height:1.02}.bj-hgp-half-copy p{font-size:18px}.bj-hgp-month-timer{justify-content:flex-start;margin:18px 0 0;gap:9px}.bj-hgp-flip-group{width:60px;height:42px;font-size:23px;line-height:42px}.bj-hgp-flip-half:before,.bj-hgp-flip-leaf:before{line-height:42px}.bj-hgp-flip-unit{font-size:13px}.bj-hgp-regular{font-size:calc(10px + 2pt)}.bj-hgp-affiliate{display:flex;width:100%;margin-top:7px;padding-top:7px;align-items:baseline;justify-content:space-between;gap:8px;border-top:1px solid rgba(8,56,248,.14);color:#0838f8;font-size:13px;font-weight:400}.bj-hgp-affiliate-label{color:#345078;font-size:12px;font-weight:400}.bj-hgp-affiliate-value{margin-left:auto;font-weight:400;white-space:nowrap}.bj-hgp-affiliate-value b{font-size:20px;font-weight:800;letter-spacing:-.04em}.bj-hgp-affiliate-note{display:block;margin:4px 0 0;color:#64748b;font-size:10px;font-weight:700;line-height:1.35;text-align:right;word-break:keep-all}}' +
+      '@media(min-width:781px){.bj-hgp-half-copy h2{font-size:clamp(48px,4.7vw,58px);line-height:1.02}.bj-hgp-half-copy p{font-size:18px}.bj-hgp-month-timer{justify-content:flex-start;margin:18px 0 0;gap:9px}.bj-hgp-flip-group{width:60px;height:42px;font-size:23px;line-height:42px}.bj-hgp-flip-half:before,.bj-hgp-flip-leaf:before{line-height:42px}.bj-hgp-flip-unit{font-size:13px}.bj-hgp-affiliate{display:flex;color:#0838f8;font-size:9px;font-weight:400}.bj-hgp-affiliate-label{color:#345078;font-size:10.5px;font-weight:400}.bj-hgp-affiliate-value{margin-left:auto;font-weight:400;white-space:nowrap}.bj-hgp-affiliate-value b{font-size:13px;font-weight:800;letter-spacing:-.04em}}' +
       '@media(max-width:780px){.bj-hgp-flip-group{width:38px;height:26px;border-radius:5px;font-size:14px;line-height:26px}.bj-hgp-flip-half,.bj-hgp-flip-leaf{border-radius:5px}.bj-hgp-flip-half:before,.bj-hgp-flip-leaf:before{line-height:26px}}' +
       '@media(max-width:780px){#bj-home-gift-promos{margin:8px -2px 0;padding:6px 6px 0}.bj-hgp-half-banner{grid-template-columns:minmax(0,58%) minmax(0,42%);min-height:160px;border-radius:18px;margin-bottom:12px}.bj-hgp-half-copy{padding:15px 0 14px 16px}.bj-hgp-half-copy h2{font-size:27px;line-height:1.03}.bj-hgp-half-copy p{margin-top:8px;font-size:11.5px;line-height:1.4}.bj-hgp-half-visual img{object-position:72% center}.bj-hgp-month-timer{margin-top:7px;gap:4px}.bj-hgp-flip-digit{width:18px;height:24px;border-radius:5px;font-size:13px}.bj-hgp-flip-unit{font-size:9.5px}.bj-hgp-band{margin-top:20px}.bj-hgp-band-title{margin-bottom:9px;padding-top:15px;font-size:13px}.bj-hgp-band--featured .bj-hgp-band-title{padding-top:0;font-size:16px}.bj-hgp-grid{grid-auto-columns:calc((100% - 8px)/2);gap:8px;padding-bottom:7px}.bj-hgp-slide-button{top:50%;width:36px;height:36px;border:1px solid rgba(8,56,248,.22);border-radius:50%;background:rgba(255,255,255,.76);box-shadow:0 0 0 2px rgba(8,56,248,.06),0 5px 14px rgba(8,56,248,.14);transform:translateY(-50%)}.bj-hgp-slide-button svg{width:20px;height:20px}.bj-hgp-slide-button--prev{left:-7px;right:auto}.bj-hgp-slide-button--next{right:-7px}.bj-hgp-card{display:flex;padding:8px;border-radius:14px}.bj-hgp-main{display:flex;gap:0;flex-direction:column}.bj-hgp-image{min-height:0;aspect-ratio:16/10;border-radius:10px}.bj-hgp-image>img:not(.bj-hgp-brand-logo){transform:scale(1.12)}.bj-hgp-info{min-width:0;padding:6px 1px 0}.bj-hgp-brandrow{gap:3px;margin-bottom:4px}.bj-hgp-brandmark{max-width:54px;height:17px}.bj-hgp-brand-logo{width:auto;height:14.4px;max-width:54px}.bj-hgp-brand-fallback{font-size:9px}.bj-hgp-name{font-size:11.5px;line-height:1.38}.bj-hgp-model-toggle{right:6px;bottom:6px;width:23px;height:23px;font-size:14px}.bj-hgp-model{right:34px;bottom:7px;max-width:calc(100% - 42px);padding:4px 6px;font-size:8px}.bj-hgp-pricebox{margin-top:5px;padding:5px 7px;border-radius:8px}.bj-hgp-regular{font-size:11px;line-height:1.2}.bj-hgp-price{font-size:8px;line-height:1.2}.bj-hgp-price-label{font-size:calc(7px + 2pt)}.bj-hgp-price b{font-size:16px}.bj-hgp-meta{gap:3px;margin-top:5px}.bj-hgp-reviews{gap:2px;font-size:9.5px;letter-spacing:-.04em}.bj-hgp-gift{min-height:28px;padding:5px 6px;border-radius:8px;font-size:10px}.bj-hgp-actions{gap:5px;margin-top:6px;padding-top:6px}.bj-hgp-detail,.bj-hgp-cart{height:30px;border-radius:8px;font-size:11px}}' +
-      '@media(max-width:780px){.bj-hgp-general-heading{margin-top:20px;font-size:12px}.bj-hgp-card{padding:0;overflow:hidden}.bj-hgp-image{height:120px;aspect-ratio:auto;border-radius:13px 13px 0 0}.bj-hgp-image>img:not(.bj-hgp-brand-logo){transform:scale(1.12)}.bj-hgp-brandmark{top:5px;left:6px;max-width:114px}.bj-hgp-brand-logo{height:var(--bj-hgp-logo-height,14px);max-width:114px}.bj-hgp-model-toggle{top:3px;right:7px;bottom:auto;width:18px;height:18px}.bj-hgp-model{top:25px;right:7px;bottom:auto;max-width:calc(100% - 14px)}.bj-hgp-info{padding:6px 9px 0}.bj-hgp-actions{margin:6px 8px 8px;padding-top:6px}.bj-hgp-detail,.bj-hgp-cart{height:28px}.bj-hgp-image-shell:not(.has-promo) .bj-hgp-image{border-radius:13px 13px 0 0}}' +
+      '@media(max-width:780px){.bj-hgp-general-heading{margin-top:20px;font-size:12px}.bj-hgp-card{padding:0;overflow:hidden;align-items:stretch}.bj-hgp-main{width:100%}.bj-hgp-image{height:120px;aspect-ratio:auto;border-radius:13px 13px 0 0}.bj-hgp-image>img:not(.bj-hgp-brand-logo){transform:scale(1.12)}.bj-hgp-brandmark{top:5px;left:6px;width:auto;height:auto;max-width:114px}.bj-hgp-brand-logo{height:var(--bj-hgp-logo-height,14px);max-width:114px}.bj-hgp-model-toggle{top:3px;right:7px;bottom:auto;width:18px;height:18px}.bj-hgp-model{top:25px;right:7px;bottom:auto;max-width:calc(100% - 14px)}.bj-hgp-info{padding:6px 9px 0}.bj-hgp-name{height:2.76em;white-space:normal;word-break:keep-all;overflow-wrap:anywhere}.bj-hgp-name .bj-hgp-name-track,.bj-hgp-name.is-rolling .bj-hgp-name-track{display:block;width:100%;min-width:0;white-space:normal;transform:none;animation:none}.bj-hgp-name .bj-hgp-name-copy:first-child{display:-webkit-box;width:100%;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal}.bj-hgp-name .bj-hgp-name-copy[aria-hidden="true"],.bj-hgp-name.is-rolling .bj-hgp-name-copy[aria-hidden="true"]{display:none}.bj-hgp-pricebox{margin-top:5px;padding:0;border:0;border-radius:0;background:transparent}.bj-hgp-regular,.bj-hgp-price,.bj-hgp-affiliate{min-height:24px;padding:4px 0}.bj-hgp-regular{font-size:11.5px;line-height:1.2}.bj-hgp-price{font-size:9px}.bj-hgp-price-label,.bj-hgp-affiliate-label{font-size:10.5px}.bj-hgp-price b,.bj-hgp-affiliate-value b{font-size:13px}.bj-hgp-actions{margin:6px 8px 8px;padding-top:6px}.bj-hgp-detail,.bj-hgp-cart{height:28px}.bj-hgp-image-shell:not(.has-promo) .bj-hgp-image{border-radius:13px 13px 0 0}}' +
+      '.bj-hgp-pricebox{padding:0;border:0;border-radius:0;background:transparent}.bj-hgp-regular,.bj-hgp-price,.bj-hgp-affiliate{display:flex;box-sizing:border-box;height:32px;min-height:32px;padding:6px 0;align-items:center}.bj-hgp-regular>span,.bj-hgp-price-label,.bj-hgp-affiliate-label{font-size:10.5px}.bj-hgp-regular s,.bj-hgp-price b,.bj-hgp-affiliate-value b{font-size:13px}' +
+      '@media(max-width:350px){.bj-hgp-regular,.bj-hgp-price,.bj-hgp-affiliate{gap:0}.bj-hgp-regular>span,.bj-hgp-price-label,.bj-hgp-affiliate-label{letter-spacing:-.11em}.bj-hgp-regular s,.bj-hgp-price-value,.bj-hgp-affiliate-value{letter-spacing:-.1em}}' +
       '@media(max-width:350px){.bj-hgp-brandmark{max-width:114px}.bj-hgp-brand-logo{max-width:114px;height:var(--bj-hgp-logo-height,14px)}}';
     (document.head || document.documentElement).appendChild(style);
   }
@@ -3697,6 +3723,75 @@
           button.textContent = '다시 담기';
         });
       });
+    });
+  }
+  var HOME_CONDITION_DIALOG_ID = 'bj-hgp-condition-dialog';
+  var homeConditionDialogOpener = null;
+  var homeConditionDialogOverflow = '';
+  function ensureHomeConditionDialog() {
+    var existing = document.getElementById(HOME_CONDITION_DIALOG_ID);
+    if (existing) return existing;
+    var dialog = document.createElement('div');
+    dialog.id = HOME_CONDITION_DIALOG_ID;
+    dialog.className = 'bj-hgp-condition-dialog';
+    dialog.hidden = true;
+    dialog.setAttribute('aria-hidden', 'true');
+    dialog.innerHTML = '<div class="bj-hgp-condition-panel" role="dialog" aria-modal="true" aria-labelledby="bj-hgp-condition-title">' +
+      '<button type="button" class="bj-hgp-condition-close" aria-label="적용 조건 닫기">×</button>' +
+      '<span class="bj-hgp-condition-eyebrow"></span>' +
+      '<h2 class="bj-hgp-condition-title" id="bj-hgp-condition-title"></h2>' +
+      '<p class="bj-hgp-condition-price"></p>' +
+      '<dl class="bj-hgp-condition-list"><div><dt>적용 조건</dt><dd data-bj-hgp-condition-text></dd></div>' +
+      '<div data-bj-hgp-condition-period-row><dt>적용 기간</dt><dd data-bj-hgp-condition-period></dd></div></dl>' +
+      '<p class="bj-hgp-condition-source">제조사·정책 원문 기준이며, 종료일 미표기 행사는 신청 전 최신 조건을 다시 확인합니다.</p></div>';
+    (document.body || document.documentElement).appendChild(dialog);
+    dialog.addEventListener('click', function (event) {
+      if (event.target === dialog || event.target.closest('.bj-hgp-condition-close')) closeHomeConditionDialog();
+    });
+    dialog.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape') { event.preventDefault(); closeHomeConditionDialog(); return; }
+      if (event.key === 'Tab') {
+        event.preventDefault();
+        dialog.querySelector('.bj-hgp-condition-close').focus();
+      }
+    });
+    return dialog;
+  }
+  function closeHomeConditionDialog() {
+    var dialog = document.getElementById(HOME_CONDITION_DIALOG_ID);
+    if (!dialog || dialog.hidden) return;
+    dialog.hidden = true;
+    dialog.setAttribute('aria-hidden', 'true');
+    document.documentElement.style.overflow = homeConditionDialogOverflow;
+    if (homeConditionDialogOpener && document.contains(homeConditionDialogOpener)) homeConditionDialogOpener.focus();
+    homeConditionDialogOpener = null;
+  }
+  function openHomeConditionDialog(button) {
+    var dialog = ensureHomeConditionDialog();
+    var label = button.getAttribute('data-label') || '이달특판';
+    var condition = button.getAttribute('data-condition') || '상담 신청 전 적용 조건을 확인해 주세요.';
+    var period = button.getAttribute('data-period') || '';
+    var price = Number(button.getAttribute('data-price')) || 0;
+    var approximatePrice = button.getAttribute('data-price-approx') === 'true';
+    dialog.querySelector('.bj-hgp-condition-eyebrow').textContent = label + ' 적용 조건';
+    dialog.querySelector('.bj-hgp-condition-title').textContent = button.getAttribute('data-name') || '';
+    dialog.querySelector('.bj-hgp-condition-price').textContent = price ? '월 ' + won(price) + '원' + (approximatePrice ? '~' : '') : '';
+    dialog.querySelector('[data-bj-hgp-condition-text]').textContent = condition;
+    dialog.querySelector('[data-bj-hgp-condition-period]').textContent = period;
+    dialog.querySelector('[data-bj-hgp-condition-period-row]').hidden = !period;
+    homeConditionDialogOpener = button;
+    homeConditionDialogOverflow = document.documentElement.style.overflow;
+    document.documentElement.style.overflow = 'hidden';
+    dialog.hidden = false;
+    dialog.setAttribute('aria-hidden', 'false');
+    dialog.querySelector('.bj-hgp-condition-close').focus();
+  }
+  function bindHomeConditionDialog(section) {
+    section.addEventListener('click', function (event) {
+      var button = event.target && event.target.closest ? event.target.closest('.bj-hgp-price-trigger') : null;
+      if (!button || !section.contains(button)) return;
+      event.preventDefault();
+      openHomeConditionDialog(button);
     });
   }
   function bindHomeModelToggles(section) {
@@ -3850,22 +3945,25 @@
       var affiliatePrice = p.affiliatePrice !== undefined && p.affiliatePrice !== null
         ? Number(p.affiliatePrice)
         : AFFILIATE_PRICES[String(p.productId)];
-      var primaryAffiliateClass = p.priceKind === 'affiliate_offer' ? ' is-offer-price' : '';
-      var affiliate = affiliatePrice !== undefined
-        ? '<div class="bj-hgp-affiliate' + primaryAffiliateClass + '"><span class="bj-hgp-affiliate-label">제휴카드가</span> <span class="bj-hgp-affiliate-value">월 <b>' + won(affiliatePrice) + '</b>원~</span></div>' +
-          '<p class="bj-hgp-affiliate-note' + primaryAffiliateClass + '">전월 실적 등 카드사 조건 충족 시</p>'
+      var isAffiliateOffer = p.priceKind === 'affiliate_offer';
+      var offerConditions = p.conditionText || p.promotionLabel || '상담 신청 전 적용 조건을 확인해 주세요.';
+      function priceTrigger(label, condition, period, value, approximatePrice) {
+        return '<button type="button" class="bj-hgp-price-trigger" aria-haspopup="dialog" aria-controls="' + HOME_CONDITION_DIALOG_ID +
+          '" aria-label="' + safeAttribute(p.name + ' ' + label + ' 적용 조건 보기') + '" data-label="' + safeAttribute(label) + '" data-name="' + safeAttribute(p.name) +
+          '" data-condition="' + safeAttribute(condition) + '" data-period="' + safeAttribute(period) + '" data-price="' + value + '" data-price-approx="' + (approximatePrice ? 'true' : 'false') + '">' + label +
+          '<span class="bj-hgp-price-info" aria-hidden="true">ⓘ</span></button>';
+      }
+      var basePrice = isAffiliateOffer ? p.price : p.regularPrice;
+      var baseRow = basePrice
+        ? '<div class="bj-hgp-regular"><span>기준가</span> <s>월 ' + won(basePrice) + '원</s></div>'
         : '';
-      var offerLabel = p.priceKind === 'affiliate_offer' ? '월 렌탈료' : '할인가';
-      var offerValuePrefix = p.priceKind === 'affiliate_offer' ? '' : '월 ';
-      var offerConditions = [p.conditionText || p.promotionLabel, p.period].filter(function (part, index, all) {
-        return part && all.indexOf(part) === index;
-      }).join(' · ');
-      var offerNote = offerConditions ? '<p class="bj-hgp-offer-note">' + offerConditions + '</p>' : '';
-      var showRegular = p.regularPrice && p.priceKind !== 'affiliate_offer';
-      var price = '<div class="bj-hgp-pricebox">' + (showRegular
-        ? '<div class="bj-hgp-regular"><span>정가</span> <s>월 ' + won(p.regularPrice) + '원</s></div>' +
-          '<div class="bj-hgp-price"><span class="bj-hgp-price-label">' + offerLabel + '</span> <span class="bj-hgp-price-value">' + offerValuePrefix + '<b>' + won(p.price) + '</b>원~</span></div>'
-        : '<div class="bj-hgp-price"><span class="bj-hgp-price-label">' + offerLabel + '</span> <span class="bj-hgp-price-value">' + offerValuePrefix + '<b>' + won(p.price) + '</b>원~</span></div>') + affiliate + offerNote + '</div>';
+      var discountRow = isAffiliateOffer
+        ? '<div class="bj-hgp-affiliate is-offer-price"><span class="bj-hgp-affiliate-label">' + priceTrigger('제휴카드가', offerConditions, p.period, affiliatePrice, true) + '</span> <span class="bj-hgp-affiliate-value">월 <b>' + won(affiliatePrice) + '</b>원~</span></div>'
+        : '<div class="bj-hgp-price"><span class="bj-hgp-price-label">' + priceTrigger('이달특판', offerConditions, p.period, p.price) + '</span> <span class="bj-hgp-price-value">월 <b>' + won(p.price) + '</b>원</span></div>';
+      var secondaryAffiliate = !isAffiliateOffer && affiliatePrice !== undefined
+        ? '<div class="bj-hgp-affiliate"><span class="bj-hgp-affiliate-label">' + priceTrigger('제휴카드가', '전월 실적 등 카드사 조건 충족 시', '카드사별 적용 기간은 상담 전 확인', affiliatePrice, true) + '</span> <span class="bj-hgp-affiliate-value">월 <b>' + won(affiliatePrice) + '</b>원~</span></div>'
+        : '';
+      var price = '<div class="bj-hgp-pricebox">' + baseRow + discountRow + secondaryAffiliate + '</div>';
       var reviewText = '후기 확인중';
       var reviews = '<a class="bj-hgp-review-pill" data-bj-review-model="' + p.model + '" href="/html/dh_prod/prod_view/' + p.productId + '" aria-label="' + reviewText + '" aria-live="polite">' + reviewText + '</a>';
       var logo = BRAND_LOGOS[p.brand];
@@ -3889,7 +3987,7 @@
         brand + reviews +
         '<button type="button" class="bj-hgp-model-toggle" aria-label="' + p.name + ' 모델명 보기" aria-controls="' + modelId + '" aria-expanded="false">ⓘ</button>' +
         '<span class="bj-hgp-model" id="' + modelId + '" hidden>모델명 ' + p.model + '</span>' + promo + '</div>' +
-        '<a class="bj-hgp-info" href="/html/dh_prod/prod_view/' + p.productId + '"><div class="bj-hgp-name" title="' + p.name + '"><span class="bj-hgp-name-track"><span class="bj-hgp-name-copy">' + p.name + '</span><span class="bj-hgp-name-copy" aria-hidden="true">' + p.name + '</span></span></div>' + price + '</a></div>' +
+        '<div class="bj-hgp-info"><a class="bj-hgp-name-link" href="/html/dh_prod/prod_view/' + p.productId + '"><div class="bj-hgp-name" title="' + p.name + '"><span class="bj-hgp-name-track"><span class="bj-hgp-name-copy">' + p.name + '</span><span class="bj-hgp-name-copy" aria-hidden="true">' + p.name + '</span></span></div></a>' + price + '</div></div>' +
         '<div class="bj-hgp-actions"><a class="bj-hgp-detail" href="/html/dh_prod/prod_view/' + p.productId + '">상세보기</a>' +
         '<button type="button" class="bj-hgp-cart" data-bj-hgp-cart="' + p.productId + '" aria-label="' + p.name + ' 견적비교 담기" aria-pressed="false">담기</button></div></article>';
     }
@@ -3927,6 +4025,7 @@
       });
     });
     hydrateHomeReviewCounts(section);
+    bindHomeConditionDialog(section);
     bindHomeCartButtons(section);
     bindHomeModelToggles(section);
     bindHomeBandSliders(section);
