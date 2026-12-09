@@ -11,8 +11,8 @@ const block = source.match(/var LAST_VERIFIED_PROMOTION_PRODUCTS = \[([\s\S]*?)\
 test('all verified home promotion products use versioned PNG cutouts', () => {
   assert.ok(block, 'verified promotion block exists');
   const images = [...block[1].matchAll(/image:\s*'([^']+)'/g)].map((match) => match[1]);
-  assert.equal(images.length, 4);
-  assert.equal(new Set(images).size, 4);
+  assert.equal(images.length, 5);
+  assert.equal(new Set(images).size, 5);
   for (const image of images) {
     assert.match(image, /-cutout-v1\.png$/);
     assert.ok(fs.existsSync(path.join(root, image)), image);
