@@ -61,8 +61,11 @@ const LG_CARDS = [
   ['[하나] LG전자 플러스 하나카드', null, [[30, 13000], [70, 17000], [100, 20000]]],
 ];
 
-function snapshot(overrides = {}) {
-  const coway = parseSheetOffers(COWAY_SHEET, { gid: '644793625' });
+// Same sheet with a current-month (12월) promotion header, for binding tests.
+const COWAY_SHEET_DEC = [COWAY_SHEET[0].map((c) => c.replace('4월 프로모션', '12월 프로모션')), ...COWAY_SHEET.slice(1)];
+
+function snapshot(overrides = {}, sheet = COWAY_SHEET_DEC) {
+  const coway = parseSheetOffers(sheet, { gid: '644793625' });
   const { byOffer } = indexOffers(coway.offers);
   return {
     ok: true,
@@ -118,9 +121,12 @@ test('Icon Pro 27062 (CHP-7212N 셀프, 7yr 29,900): card 0 is a named-tier pric
   assert.equal(r.reward.price, 26910, 'base 7yr self trade-in fee, not the 12-month promo amount');
   assert.equal(r.reward.obligation, 7);
   assert.equal(r.reward.mgmt, 'self');
-  assert.equal(r.reward.firstYearPrice, null, 'sheet promo labelled April is not shown as current');
-  assert.equal(r.reward.firstYearUnverified, true);
-  assert.notEqual(r.reward.price, 16910);
+  assert.equal(r.reward.firstYearPrice, 16910, 'current-month sheet promo: separate 12-month amount');
+  assert.notEqual(r.reward.price, 16910, 'the 12-month promo amount is never the displayed monthly fee');
+  // Sheet tab labelled with another month (live Coway tab still reads 4월 프로모션): no trade-in line at all.
+  const april = R.resolve(card('27062', 'CHP-7212N_셀프', 29900, 0), snapshot({}, COWAY_SHEET), NOW);
+  assert.equal(april.reward, null);
+  assert.equal(april.card.price, 0, 'card line from the detail page is unaffected');
 });
 
 test('variant bleed: 4-month visit Icon Pro never receives the self-management trade-in price', () => {
@@ -204,9 +210,8 @@ test('zero-price eligibility is presented with its conditions in the info modal'
   const reward = modalHtml(R.resolve(card('27062', 'CHP-7212N_셀프', 29900, 0), snapshot(), NOW), 'reward');
   assert.match(reward, /월 26,910원/);
   assert.match(reward, /7년 의무약정 · 자가관리/);
-  assert.match(reward, /기준월\(4월\)/);
-  assert.match(reward, /프로모션 표기는 4월 기준이며 현재 월 프로모션으로 표시하지 않습니다/);
-  assert.doesNotMatch(reward, /16,910/);
+  assert.match(reward, /가입 후 12개월 월 16,910원, 이후 월 26,910원/);
+  assert.match(reward, /<dt>표시 금액<\/dt><dd>월 26,910원<\/dd>/, 'displayed fee is the full-term trade-in fee, 12-month amount only in its own row');
 });
 
 test('list renderer wiring: no hand-entered overrides, generic floor, or model-only lookup remain', () => {
@@ -216,7 +221,10 @@ test('list renderer wiring: no hand-entered overrides, generic floor, or model-o
   assert.match(source, /item\.setAttribute\('data-bj-disc', String\(offer\.disc\)\)/);
   assert.match(source, /aria-haspopup="dialog"/);
   assert.match(source, /role="dialog" aria-modal="true" aria-labelledby="bj-cfm-title"/);
-  assert.match(source, /if \(r\.unavailable\) return null;/);
+  assert.match(source, /if \(r\.unavailable \|\| r\.status === 'price-mismatch'\) return null;/);
+  assert.match(source, /'\.prod_list \.item \.fee2\{display:none!important\}'/);
+  assert.match(source, /document\.addEventListener\('bj:native-cards-inserted', bjpRun\);/);
+  assert.match(source, /item\.getAttribute\('data-bj-synthetic'\) === '1' && offer\.status !== 'verified'/);
 });
 
 test('review badges: no fixed or padded counts', () => {
@@ -333,4 +341,11 @@ test('snapshot updater: sheet errors drop all trade-in prices instead of carryin
   for (const pid of ['32098', '18931', '15644', '33070', '10914', '27062', '3061', '20276', '24578']) {
     assert.ok(registry.pids.includes(pid), `curated mobile water grid pid ${pid} is registered`);
   }
+});
+
+test('list fee must be the lowest detail term to be labelled 최저; otherwise no discount lines', () => {
+  const r = R.resolve(card('27062', 'CHP-7212N_셀프', 31900, 0), snapshot(), NOW);
+  assert.equal(r.status, 'price-mismatch', '6-year fee is a real term but not the lowest');
+  assert.equal(r.card, null);
+  assert.equal(r.reward, null);
 });

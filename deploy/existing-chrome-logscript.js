@@ -335,8 +335,12 @@ function createChromeSession(deps = {}) {
 
   function closeIfCreated() {
     if (!state.taskOwned || !state.tabId) return false;
-    const probe = probeOwnership({ windowId: state.windowId, tabId: state.tabId });
-    if (probe.owner !== TASK_TAB_OWNER) throw new Error('TASK_TAB_OWNERSHIP_LOST: refusing to close');
+    // A tab created by THIS process is identified by its stable window/tab id; window.name
+    // can be cleared by a cross-site navigation (admin -> storefront), so it is not required.
+    if (!state.created) {
+      const probe = probeOwnership({ windowId: state.windowId, tabId: state.tabId });
+      if (probe.owner !== TASK_TAB_OWNER) throw new Error('TASK_TAB_OWNERSHIP_LOST: refusing to close');
+    }
     osa([`close ${tabRef()}`]);
     state.created = false;
     state.taskOwned = false;
@@ -447,6 +451,8 @@ function ensureLoggedInSetup(session, creds, log) {
   }
   log('admin session not authenticated in existing tab; signing in within the same tab');
   session.navigate(ADMIN_ORIGIN);
+  const here = String(session.url() || '');
+  if (!here.startsWith(`${ADMIN_ORIGIN}/`)) throw new Error('ADMIN_LOGIN_ORIGIN_MISMATCH: refusing to fill credentials');
   const r = session.evaluate(loginJs(creds.user, creds.pass));
   if (!r || !r.ok) throw new Error(`ADMIN_LOGIN_FORM_FAILED: ${JSON.stringify(r)}`);
   sleepMs(3500);

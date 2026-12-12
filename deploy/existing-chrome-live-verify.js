@@ -34,7 +34,8 @@ const PROBE_JS = `(function(){
 // every visible card/trade-in line must expose its ⓘ condition trigger. Numeric
 // trade-in rows are NOT required — an unavailable or unverified price state is a
 // correct outcome, not a release failure. Icon Pro / Icon3 must still render
-// (status present) so the list integration is proven on the flagship cards.
+// (status present) so the list integration is proven on the flagship cards;
+// at least one of them must be present on the page.
 const TRUTHFUL_STATUSES = new Set(['verified', 'unregistered', 'price-mismatch', 'unverified', 'unavailable', 'stale-source', 'no-regular']);
 
 function evaluateStorefront(probe, hash) {
@@ -46,12 +47,14 @@ function evaluateStorefront(probe, hash) {
   const missingInfo = cards.filter((c) => (c.deal || c.reward) && !c.infoOk).map((c) => c.name);
   const iconPro = cards.filter((c) => /아이콘\s*프로/.test(c.name));
   const icon3 = cards.filter((c) => /아이콘\s*3/.test(c.name));
-  const rendered = (list) => list.length > 0 && list.every((c) => TRUTHFUL_STATUSES.has(c.status));
+  const stamped = (list) => list.every((c) => TRUTHFUL_STATUSES.has(c.status));
+  // Icon3 is not on list page 1 (2026-12-12); at least one flagship Icon card must render.
+  const iconsOk = iconPro.length + icon3.length > 0 && stamped(iconPro) && stamped(icon3);
   const statusCounts = cards.reduce((acc, c) => { acc[c.status] = (acc[c.status] || 0) + 1; return acc; }, {});
   return {
-    ok: scriptsOk && loadedOk && probe.badges > 0 && statusOk && !invented.length && !missingInfo.length && rendered(iconPro) && rendered(icon3),
+    ok: scriptsOk && loadedOk && probe.badges > 0 && statusOk && !invented.length && !missingInfo.length && iconsOk,
     scriptsOk, loadedOk, badgesOk: probe.badges > 0, statusOk, invented, missingInfo,
-    iconProOk: rendered(iconPro), icon3Ok: rendered(icon3), statusCounts,
+    iconsOk, iconProCount: iconPro.length, icon3Count: icon3.length, statusCounts,
   };
 }
 

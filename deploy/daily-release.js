@@ -121,20 +121,24 @@ async function main() {
     throw new Error('EXPLICIT_EXECUTE_REQUIRED: use node deploy/daily-release.js --execute');
   }
   acquireLock();
+  let startHead = null;
+  let pushed = false;
   try {
     assertMainExact();
+    startHead = git(['rev-parse', 'HEAD']);
     run(process.execPath, [reviewUpdater]);
     run(process.execPath, [priceUpdater]);
     run(process.execPath, ['--check', 'inject.js']);
+    // Tests run on the updated working tree BEFORE anything is committed.
+    run(process.execPath, ['deploy/run-safe-tests.js']);
     const date = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
     const snapshotChanged = commitSnapshotIfChanged(date);
     const pin = reconcilePin(date);
-    run(process.execPath, ['deploy/run-safe-tests.js']);
-    const beforePush = git(['rev-parse', 'origin/main']);
-    const base = git(['merge-base', 'HEAD', 'origin/main']);
-    if (base !== beforePush) throw new Error('ORIGIN_MAIN_MOVED_BEFORE_PUSH');
-    git(['push', 'origin', 'HEAD:main'], { stdio: 'inherit' });
     const local = preflightLocalRelease({ repoDir, hash: pin.hash, logscriptPath: currentLogscript });
+    git(['fetch', 'origin', 'main']);
+    if (git(['rev-parse', 'origin/main']) !== startHead) throw new Error('ORIGIN_MAIN_MOVED_BEFORE_PUSH');
+    git(['push', 'origin', 'HEAD:main'], { stdio: 'inherit' });
+    pushed = true;
     const cdn = await waitForCdn(local);
     run(process.execPath, [
       '--env-file=/Users/appsilon/repos/jaden/billyjo_admin2/admin2_backend/.env',
@@ -143,7 +147,17 @@ async function main() {
     writeResultMarker({ ok: true, release: pin.hash, commit: local.commit, sourceSha256: local.sourceSha256, snapshotChanged, pinCommitCreated: pin.changed });
     console.log(JSON.stringify({ ok: true, snapshotChanged, pinCommitCreated: pin.changed, release: pin.hash, local: { commit: local.commit, sourceSha256: local.sourceSha256 }, cdn }, null, 2));
   } catch (error) {
-    writeResultMarker({ ok: false, error: String(error && error.message || error).slice(0, 2000) });
+    // Nothing reached origin: drop this run's own local commits / file edits so the
+    // next day starts from a clean main == origin/main instead of being stuck.
+    if (startHead && !pushed) {
+      try {
+        git(['reset', '-q', '--keep', startHead]);
+        git(['checkout', startHead, '--', 'inject.js', 'deploy/current-logscript.html']);
+      } catch (resetError) {
+        console.error(`[daily-release] local reset failed: ${resetError.message}`);
+      }
+    }
+    writeResultMarker({ ok: false, pushed, error: String(error && error.message || error).slice(0, 2000) });
     throw error;
   } finally {
     releaseLock();

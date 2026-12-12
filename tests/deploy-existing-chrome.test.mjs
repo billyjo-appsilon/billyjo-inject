@@ -258,7 +258,8 @@ test('storefront verdict requires pinned hash, badges and truthful price states 
   assert.equal(live.evaluateStorefront(probe, '3389689').ok, true, 'a missing numeric trade-in row is a truthful state, not a failure');
   assert.equal(live.evaluateStorefront({ ...probe, scripts: ['e067885'] }, '3389689').ok, false);
   assert.equal(live.evaluateStorefront({ ...probe, badges: 0 }, '3389689').ok, false);
-  assert.equal(live.evaluateStorefront({ ...probe, cards: [probe.cards[0], probe.cards[2]] }, '3389689').icon3Ok, false);
+  assert.equal(live.evaluateStorefront({ ...probe, cards: [probe.cards[0], probe.cards[2]] }, '3389689').ok, true, 'Icon3 absent from page 1 is fine when Icon Pro renders');
+  assert.equal(live.evaluateStorefront({ ...probe, cards: [probe.cards[2]] }, '3389689').iconsOk, false, 'no flagship Icon card at all fails');
   const unavailable = { ...probe, cards: [{ ...probe.cards[0], status: 'unavailable', deal: false, reward: false }, probe.cards[1], probe.cards[2]] };
   assert.equal(live.evaluateStorefront(unavailable, '3389689').ok, true, 'verified-unavailable Icon card is accepted');
   const invented = { ...probe, cards: [probe.cards[0], probe.cards[1], { ...probe.cards[2], deal: true }] };
@@ -287,8 +288,16 @@ test('CDN preflight requires exact source bytes, equal minified bytes, and relea
 });
 
 test('local release preflight proves the pin commit descends from the exact artifact commit', () => {
-  const local = release.preflightLocalRelease({ repoDir: root, hash: '3389689', logscriptPath: path.join(root, 'deploy/current-logscript.html') });
-  assert.equal(local.commit.startsWith('3389689'), true);
+  // Independent of the repository's current pin: pin a temp logscript to the commit that
+  // last changed inject.js (always an ancestor of HEAD).
+  const { execFileSync } = require('node:child_process');
+  const hash = execFileSync('/usr/bin/git', ['-C', root, 'log', '-1', '--format=%H', '--', 'inject.js'], { encoding: 'utf8' }).trim().slice(0, 7);
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'bj-preflight-'));
+  const logscriptPath = path.join(tmp, 'logscript.html');
+  fs.writeFileSync(logscriptPath, `<script src="https://cdn.jsdelivr.net/gh/billyjo-appsilon/billyjo-inject@${hash}/inject.min.js"></script>`);
+  const local = release.preflightLocalRelease({ repoDir: root, hash, logscriptPath });
+  assert.equal(local.commit.startsWith(hash), true);
+  assert.throws(() => release.preflightLocalRelease({ repoDir: root, hash: '0000000', logscriptPath }));
   assert.ok(local.sourceBytes > 100000);
   assert.deepEqual(local.requiredMarkers, release.REQUIRED_MARKERS);
 });
@@ -310,5 +319,34 @@ test('daily release runs updaters from its own checkout, reclaims dead locks and
   assert.doesNotMatch(s, /tools\/automation\/billyjo_update_/);
   assert.match(s, /if \(owner && pidAlive\(owner\.pid\)\) throw new Error\(`DAILY_RELEASE_ALREADY_RUNNING/);
   assert.match(s, /writeResultMarker\(\{ ok: false/);
+  assert.ok(s.indexOf("run(process.execPath, ['deploy/run-safe-tests.js'])") < s.indexOf('const snapshotChanged = commitSnapshotIfChanged(date)'), 'tests run before any commit');
+  assert.match(s, /git\(\['reset', '-q', '--keep', startHead\]\)/);
+  assert.match(s, /if \(git\(\['rev-parse', 'origin\/main'\]\) !== startHead\) throw new Error\('ORIGIN_MAIN_MOVED_BEFORE_PUSH'\)/);
   assert.match(s, /'--execute'/);
+});
+
+test('task tab created by this process is closed by stable id even after window.name is cleared', () => {
+  const calls = [];
+  let loaded = 0;
+  const runOsa = (script) => {
+    calls.push(script);
+    if (script.includes('make new tab')) return '11,22';
+    if (script.includes('return loading of')) return 'false';
+    if (script.includes('document.readyState')) return 'complete';
+    if (script.includes('window.name=')) return JSON.stringify({ owner: lib.TASK_TAB_OWNER });
+    if (script.includes('return URL of')) return 'https://www.billyjo.co.kr/';
+    if (script.includes('owner:window.name')) return JSON.stringify({ owner: '', dirty: false });
+    if (script.includes('foundTabs')) return '';
+    loaded += 1;
+    return '';
+  };
+  const session = lib.createChromeSession({ runOsa, guard: () => ({}), sleep: () => {}, assertProfiles: () => true });
+  session.acquireTab('adminnew.rental-shop.net', 'https://adminnew.rental-shop.net/html/basic/setup');
+  assert.equal(session.closeIfCreated(), true);
+  assert.ok(calls.some((c) => /close tab id 22 of window id 11/.test(c)));
+});
+
+test('credentials are filled only on the admin origin', () => {
+  const s = fs.readFileSync(path.join(root, 'deploy/existing-chrome-logscript.js'), 'utf8');
+  assert.ok(s.indexOf('ADMIN_LOGIN_ORIGIN_MISMATCH') < s.indexOf('session.evaluate(loginJs(creds.user, creds.pass))'));
 });

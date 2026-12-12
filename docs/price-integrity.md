@@ -83,7 +83,19 @@ cards, which go through the list renderer above.
 
 `data/price-offer-registry.json` covers every product on water-purifier list page 1 (2026-12-12
 discovery) and the curated mobile water grid. New product IDs need no code change to be safe: until
-registered they render as `unregistered`. The trade-in modal names the sheet's promotion month when it
-is not the current month (the Coway sheet header still reads 4월) and does not present it as current.
+registered they render as `unregistered`. A sheet tab whose header names a promotion month other than the current KST
+month (the live Coway tab still reads 4월 프로모션) supplies no trade-in line at all; only tabs with no month
+label are treated as standing prices.
+
+## Other fail-closed rules
+
+- The list labels the card's fee `최저`, so a verified pid whose list fee is a real term but not the lowest
+  detail term is `price-mismatch` (no discount lines).
+- The native `.fee2` is hidden on every list card; late-loaded mobile-tab cards are formatted on
+  `bj:native-cards-inserted`.
+- Inject-built water / Icon3 search cards (`data-bj-synthetic`) are removed unless their pid verifies.
+- The mobile grid drops `price-mismatch` items (its stored regular fee is stale).
+- The home promotion shows a 제휴카드가 only when the Admin2 API supplied it for that product; the
+  hand-entered `AFFILIATE_PRICES` table is no longer used as a fallback.
 
 Tests: `node --test tests/list-price-integrity.test.mjs` (pure; no browser or network).

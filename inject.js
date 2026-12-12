@@ -114,6 +114,9 @@ var bjPriceResolver = (function () {
   }
   function rewardOffer(row, month, mgmt, snap) {
     if (!row) return null;
+    // 가격표 탭이 다른 달 프로모션(예: '4월 프로모션')으로 표기돼 있으면 그 탭의 타사보상가는
+    // 현재 조건으로 확인할 수 없으므로 표시하지 않는다. 월 표기가 없는 탭만 상시가로 본다.
+    if (row[4] && row[4] !== month) return null;
     var fy = row[3] > 0 ? row[3] : 0;
     var promoCurrent = fy > 0 && row[4] === month;
     return {
@@ -154,6 +157,10 @@ var bjPriceResolver = (function () {
       var terms = [];
       for (var i = 0; i < (info.terms || []).length; i++) if (info.terms[i][2] === regular) terms.push(info.terms[i]);
       if (!terms.length) { out.status = 'price-mismatch'; return out; }
+      // 리스트는 '최저'로 표시하므로, 카드 금액이 상세의 최저 약정가가 아니면 표시를 맞출 수 없다 → 할인 미표시.
+      var minTerm = Infinity;
+      for (var mi = 0; mi < info.terms.length; mi++) if (info.terms[mi][2] > 0 && info.terms[mi][2] < minTerm) minTerm = info.terms[mi][2];
+      if (regular !== minTerm) { out.status = 'price-mismatch'; return out; }
       if (info.model) model = info.model;
       if (info.mgmt) mgmt = info.mgmt;
       if (terms.length === 1) obligation = terms[0][1];
@@ -4127,9 +4134,11 @@ var bjPriceResolver = (function () {
     section.setAttribute('aria-label', isHomePage ? '이번달 출처 확인 프로모션 및 추가 사은품 추천제품' : '이번달 최고 혜택 프로모션');
     function card(p, instance) {
       var modelId = 'bj-hgp-model-' + p.productId + '-' + instance;
+      // 제휴카드가는 Admin2 API가 이 상품에 내려준 값만 쓴다. 고정 스냅샷 표(AFFILIATE_PRICES)는
+      // 리스트·상세 검증과 어긋날 수 있어 대체값으로 쓰지 않는다(fail closed).
       var affiliatePrice = p.affiliatePrice !== undefined && p.affiliatePrice !== null
         ? Number(p.affiliatePrice)
-        : AFFILIATE_PRICES[String(p.productId)];
+        : undefined;
       var isAffiliateOffer = p.priceKind === 'affiliate_offer';
       var offerConditions = p.conditionText || p.promotionLabel || '상담 신청 전 적용 조건을 확인해 주세요.';
       function priceTrigger(label, condition, period, value, approximatePrice) {
@@ -5061,7 +5070,7 @@ var bjPriceResolver = (function () {
     var r = (snap && typeof bjPriceResolver !== 'undefined')
       ? bjPriceResolver.resolve({ pid: pid, brandText: item.brand, nameText: item.name, reg: Number(item.orig) }, snap, Date.now())
       : { status: 'no-snapshot', card: null, unavailable: false };
-    if (r.unavailable) return null;
+    if (r.unavailable || r.status === 'price-mismatch') return null;
     copy.priceStatus = r.status;
     if (r.card) {
       window.__bjPriceOffers = window.__bjPriceOffers || {};
@@ -6518,6 +6527,8 @@ function bjHeaderMainInit() {
         '.bj-pz .bj-cf-deal{font-size:15px;font-weight:800;color:#0838F8;margin-top:5px}' +
         '.bj-pz .bj-cf-reward{font-size:14px;font-weight:800;color:#008a6a;margin-top:5px}' +
         '.bj-pz .bj-cf-ph{visibility:hidden}' +
+        // 판매처 fee2(제휴카드 할인가)는 카드·실적 조건 출처가 없어 어떤 카드에서도 보이지 않게 한다.
+        '.prod_list .item .fee2{display:none!important}' +
         '.bj-pz .bj-cf-chip{display:inline-flex;align-items:center;justify-content:center;min-width:46px;font-size:11px;font-weight:700;border-radius:5px;padding:4px 9px;flex-shrink:0}' +
         '.bj-pz .bj-cf-normal .bj-cf-chip{color:#6b7280;background:#eceff3}' +
         '.bj-pz .bj-cf-deal .bj-cf-chip{color:#fff;background:#0838f8}' +
@@ -6644,6 +6655,7 @@ function bjHeaderMainInit() {
             var f = modal.querySelectorAll('button, [href], [tabindex]:not([tabindex="-1"])');
             if (!f.length) return;
             var first = f[0], last = f[f.length - 1];
+            if (Array.prototype.indexOf.call(f, document.activeElement) === -1) { e.preventDefault(); (e.shiftKey ? last : first).focus(); return; }
             if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
             else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
           }
@@ -6699,6 +6711,11 @@ function bjHeaderMainInit() {
         nameText: (item.querySelector('.name') || {}).textContent || '',
         reg: reg
       }, PRELOADED_PRICE_SNAPSHOT, Date.now());
+      // 인젝트가 직접 만든 보강 카드(손입력 월 렌탈료)는 상세 검증이 통과할 때만 남긴다.
+      if (item.getAttribute('data-bj-synthetic') === '1' && offer.status !== 'verified') {
+        if (item.parentNode) item.parentNode.removeChild(item);
+        return;
+      }
       item.__bjPriceOffer = offer;
       item.setAttribute('data-bj-price-status', offer.status);
       item.setAttribute('data-bj-disc', String(offer.disc));   // 할인높은순 정렬용 (검증된 값만)
@@ -6751,6 +6768,8 @@ function bjHeaderMainInit() {
       for (var i = 0; i < items.length; i++) bjpFormat(items[i]);
     };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bjpRun);
+    // 모바일 카테고리 탭이 나중에 붙이는 네이티브 카드도 같은 검증 렌더를 거치게 한다.
+    document.addEventListener('bj:native-cards-inserted', bjpRun);
     bjpRun();
     var bjpIv = setInterval(bjpRun, 600);
     setTimeout(function() { clearInterval(bjpIv); }, 20000);
@@ -6890,6 +6909,7 @@ function bjHeaderMainInit() {
     var bjWaterCard = function(d) {
       var item = document.createElement('div');
       item.className = 'item bj-water-priority-card';
+      item.setAttribute('data-bj-synthetic', '1');
       item.innerHTML =
         '<div class="box"><a href="/html/dh_prod/prod_view/'+d.no+'" target="_self">' +
         '<div class="thumb"><img src="'+d.img+'" alt="'+d.name+'"></div>' +
@@ -6909,7 +6929,7 @@ function bjHeaderMainInit() {
           brand:'CHP-7220N 반값할인',
           name:'코웨이 아이콘3 아이콘 3.0 냉온정수기',
           img:'https://rentalshop.site/_data/file/goodsImages/ab9345e2cea9608a46ad0538a6370329.png',
-          fee:'31,900',
+          fee:'31,900', // 상세 7년 약정 최저가 (2026-12-12 확인)
           cardFee:'1,900'
         }));
       }
@@ -6976,7 +6996,7 @@ function bjHeaderMainInit() {
         brand:'CP-7220N 방문관리 반값할인',
         name:'코웨이 아이콘3 아이콘 3.0 냉정수기',
         img:'https://rentalshop.site/_data/file/goodsImages/ab9345e2cea9608a46ad0538a6370329.png',
-        fee:'31,900',
+        fee:'29,900',
         cardFee:'0'
       },
       {
@@ -6984,7 +7004,7 @@ function bjHeaderMainInit() {
         brand:'CP-7220N 자가관리 반값할인',
         name:'코웨이 아이콘3 아이콘 3.0 냉정수기',
         img:'https://rentalshop.site/_data/file/goodsImages/ab9345e2cea9608a46ad0538a6370329.png',
-        fee:'30,900',
+        fee:'26,900',
         cardFee:'0'
       },
       {
@@ -7000,13 +7020,14 @@ function bjHeaderMainInit() {
         brand:'CHP-7220N 자가관리 반값할인',
         name:'코웨이 아이콘3 아이콘 3.0 냉온정수기',
         img:'https://rentalshop.site/_data/file/goodsImages/5631010cfd5be3f421ba2bb7dcf63cf3.gif',
-        fee:'30,900',
+        fee:'28,900',
         cardFee:'0'
       }
     ];
     var bjIcon3Card = function(d) {
       var item = document.createElement('div');
       item.className = 'item bj-search-icon3-card';
+      item.setAttribute('data-bj-synthetic', '1');
       item.innerHTML =
         '<div class="box"><a href="/html/dh_prod/prod_view/'+d.no+'" target="_self">' +
         '<div class="thumb"><img src="'+d.img+'" alt="'+d.name+'"></div>' +

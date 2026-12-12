@@ -17,5 +17,5 @@ test('home promotion follows the current month and uses fallback only on API fai
   assert.match(source, /settleWithoutPromotion\('promotion-invalid'\)/);
   assert.match(source, /renderLastVerified\('promotion-fetch-failed'\)/);
   assert.doesNotMatch(promoModule, /renderCardFallback|mode: 'card-fallback'/);
-  assert.match(promoModule, /AFFILIATE_PRICES\[String\(p\.productId\)\]/);
+  assert.doesNotMatch(promoModule, /: AFFILIATE_PRICES\[String\(p\.productId\)\]/, 'no hand-entered affiliate fallback');
 });
