@@ -113,6 +113,7 @@ function fakeChrome({ tabs, setupValue, fields, loggedIn = true }) {
         state.value = JSON.parse(m[1]);
         return JSON.stringify({ ok: true });
       }
+      if (script.includes("open('GET','/html/basic/setup',false)")) return JSON.stringify({ ok: true, status: 200, loggedIn: state.loggedIn !== false });
       if (!state.loggedIn) return JSON.stringify({ ok: false, login: true });
       return JSON.stringify({ ok: true, href: state.url, value: state.value, fields, form: { method: 'post' } });
     }
@@ -348,5 +349,56 @@ test('task tab created by this process is closed by stable id even after window.
 
 test('credentials are filled only on the admin origin', () => {
   const s = fs.readFileSync(path.join(root, 'deploy/existing-chrome-logscript.js'), 'utf8');
-  assert.ok(s.indexOf('ADMIN_LOGIN_ORIGIN_MISMATCH') < s.indexOf('session.evaluate(loginJs(creds.user, creds.pass))'));
+  assert.ok(s.indexOf('ADMIN_LOGIN_ORIGIN_MISMATCH') < s.indexOf('session.evaluate(xhrLoginJs(creds.user, creds.pass))'));
+  assert.match(lib.xhrLoginJs('u', 'p'), /location\.origin!=="https:\/\/adminnew\.rental-shop\.net"/);
+  assert.match(lib.SESSION_PROBE_JS, /location\.origin!=="https:\/\/adminnew\.rental-shop\.net"/);
+});
+
+test('logged-out admin: session is probed and established by XHR before the setup page is ever navigated', () => {
+  const navigations = [];
+  const evaluated = [];
+  let loggedIn = false;
+  let url = 'https://adminnew.rental-shop.net/html/dhadm/';
+  const setupRead = { ok: true, href: lib.SETUP_URL, value: lib.planLogscriptPin(LIVE, '3389689').after, fields: [], form: { method: 'post' } };
+  const session = {
+    acquireTab: (host, target) => { navigations.push(['acquire', target]); },
+    url: () => url,
+    navigate: (target) => {
+      if (target === lib.SETUP_URL) assert.equal(loggedIn, true, 'setup page opened only after the session is authenticated');
+      navigations.push(['nav', target]); url = target; return url;
+    },
+    evaluate: (js) => {
+      evaluated.push(js);
+      if (js === lib.SESSION_PROBE_JS) return { ok: true, status: 200, loggedIn };
+      if (js.includes("open('POST','/html/dhadm/'")) { loggedIn = true; return { ok: true, status: 200 }; }
+      if (js === lib.READ_SETUP_JS) return setupRead;
+      throw new Error('unexpected script');
+    },
+  };
+  const res = lib.deployPin({ releaseHash: '3389689', creds: { user: 'u', pass: 'p' }, session, dryRun: true, rollbackDir: fs.mkdtempSync(path.join(os.tmpdir(), 'bj-rb-')) });
+  assert.equal(res.status, 'already-pinned');
+  assert.equal(navigations[0][1], lib.LOGIN_URL, 'task tab opens on the alert-free login page');
+  assert.ok(evaluated.some((js) => js.includes("open('POST','/html/dhadm/'")));
+});
+
+test('tab created by this process is closed even when acquisition failed before ownership was marked', () => {
+  const calls = [];
+  const runOsa = (script) => {
+    calls.push(script);
+    if (script.includes('make new tab')) return '11,23';
+    if (script.includes('return loading of')) return 'true';
+    if (script.includes('foundTabs')) return '';
+    return '';
+  };
+  let now = 0;
+  const realNow = Date.now;
+  Date.now = () => (now += 50000);
+  const session = lib.createChromeSession({ runOsa, guard: () => ({}), sleep: () => {}, assertProfiles: () => true });
+  try {
+    assert.throws(() => session.acquireTab('adminnew.rental-shop.net', lib.LOGIN_URL), /TASK_TAB_LOAD_TIMEOUT/);
+  } finally {
+    Date.now = realNow;
+  }
+  assert.equal(session.closeIfCreated(), true);
+  assert.ok(calls.some((c) => /close tab id 23 of window id 11/.test(c)));
 });

@@ -25,7 +25,7 @@
 
 const path = require('path');
 const fs = require('fs');
-const { createChromeSession, deployPin, resolveReleaseHash, SETUP_URL, ROLLBACK_DIR, sha256 } = require('./existing-chrome-logscript');
+const { createChromeSession, deployPin, resolveReleaseHash, LOGIN_URL, ROLLBACK_DIR, sha256 } = require('./existing-chrome-logscript');
 const { verifyStorefront } = require('./existing-chrome-live-verify');
 const { preflightCdnRelease, preflightLocalRelease } = require('./release-preflight');
 
@@ -88,7 +88,7 @@ function arg(name) {
     try {
       if (session.state.tabId && !session.closeIfCreated()) {
         // Reused pre-existing admin tab: leave it on the admin setup page.
-        if (!String(session.url()).includes('adminnew.rental-shop.net')) session.navigate(SETUP_URL);
+        if (!String(session.url()).includes('adminnew.rental-shop.net')) session.navigate(LOGIN_URL);
       }
     } catch (error) {
       console.error(`[deploy-fix] tab cleanup warning: ${error.message}`);

@@ -23,6 +23,10 @@ const { configureHomeRender, inspectHomeRender, pinInjectLoader } = require('./h
 const VERIFIED_CHROME_HELPER = '/Users/appsilon/.openclaw/workspace/tools/verified_ai_appsilon_chrome.js';
 const ADMIN_ORIGIN = 'https://adminnew.rental-shop.net';
 const SETUP_URL = `${ADMIN_ORIGIN}/html/basic/setup`;
+// Login page: has no load-time alert. Opening SETUP_URL while logged out returns an
+// alert() page that blocks a real Chrome tab (JS execution hangs), so the session is
+// probed and established with same-origin XHR before SETUP_URL is ever navigated.
+const LOGIN_URL = `${ADMIN_ORIGIN}/html/dhadm/`;
 const ADMIN_HOST = 'adminnew.rental-shop.net';
 const ROLLBACK_DIR = '/Users/appsilon/.openclaw/state/billyjo-logscript-rollback';
 const TASK_TAB_OWNER = 'billyjo-inject-deploy-v1';
@@ -334,7 +338,8 @@ function createChromeSession(deps = {}) {
   }
 
   function closeIfCreated() {
-    if (!state.taskOwned || !state.tabId) return false;
+    // A tab created by this process is closed even if setup failed before ownership was marked.
+    if (!state.tabId || (!state.taskOwned && !state.created)) return false;
     // A tab created by THIS process is identified by its stable window/tab id; window.name
     // can be cleared by a cross-site navigation (admin -> storefront), so it is not required.
     if (!state.created) {
@@ -414,6 +419,23 @@ function setAndSubmitJs(expectedBeforeSha, content, submit) {
 })()`;
 }
 
+// Same-origin synchronous XHR: never navigates, so an alert() in a response is inert.
+const SESSION_PROBE_JS = `(function(){
+  if(location.origin!==${JSON.stringify(ADMIN_ORIGIN)}) return JSON.stringify({ok:false,error:'origin',origin:location.origin});
+  var x=new XMLHttpRequest();x.open('GET','/html/basic/setup',false);x.send();
+  return JSON.stringify({ok:true,status:x.status,loggedIn:/name=["']logscript_base["']/.test(x.responseText||'')});
+})()`;
+
+function xhrLoginJs(user, pass) {
+  return `(function(){
+  if(location.origin!==${JSON.stringify(ADMIN_ORIGIN)}) return JSON.stringify({ok:false,error:'origin'});
+  var body=new URLSearchParams();body.set('admin_userid',${asciiJson(user)});body.set('admin_passwd',${asciiJson(pass)});
+  var x=new XMLHttpRequest();x.open('POST','/html/dhadm/',false);
+  x.setRequestHeader('Content-Type','application/x-www-form-urlencoded');x.send(body.toString());
+  return JSON.stringify({ok:x.status>=200&&x.status<400,status:x.status});
+})()`;
+}
+
 function loginJs(user, pass) {
   return `(function(){
   var u=document.querySelector('input[name="admin_userid"]'),p=document.querySelector('input[name="admin_passwd"]');
@@ -442,24 +464,28 @@ function readSetup(session) {
   return r;
 }
 
+function probeSession(session) {
+  const r = session.evaluate(SESSION_PROBE_JS);
+  if (!r || typeof r !== 'object' || !r.ok) throw new Error(`ADMIN_SESSION_PROBE_FAILED: ${JSON.stringify(r)}`);
+  return r.loggedIn === true;
+}
+
 function ensureLoggedInSetup(session, creds, log) {
-  session.navigate(SETUP_URL);
-  let setup = readSetup(session);
-  if (setup.ok) return setup;
-  if (!creds || !creds.user || !creds.pass) {
-    throw new Error('ADMIN_SESSION_EXPIRED_AND_NO_CREDENTIALS: Chrome tab is not logged in and env credentials are absent');
-  }
-  log('admin session not authenticated in existing tab; signing in within the same tab');
-  session.navigate(ADMIN_ORIGIN);
   const here = String(session.url() || '');
-  if (!here.startsWith(`${ADMIN_ORIGIN}/`)) throw new Error('ADMIN_LOGIN_ORIGIN_MISMATCH: refusing to fill credentials');
-  const r = session.evaluate(loginJs(creds.user, creds.pass));
-  if (!r || !r.ok) throw new Error(`ADMIN_LOGIN_FORM_FAILED: ${JSON.stringify(r)}`);
-  sleepMs(3500);
-  session.waitForLoad();
+  if (!here.startsWith(`${ADMIN_ORIGIN}/`)) session.navigate(LOGIN_URL);
+  if (!String(session.url() || '').startsWith(`${ADMIN_ORIGIN}/`)) throw new Error('ADMIN_LOGIN_ORIGIN_MISMATCH: refusing to continue');
+  if (!probeSession(session)) {
+    if (!creds || !creds.user || !creds.pass) {
+      throw new Error('ADMIN_SESSION_EXPIRED_AND_NO_CREDENTIALS: Chrome tab is not logged in and env credentials are absent');
+    }
+    log('admin session not authenticated; signing in with a same-origin request in the task tab');
+    const r = session.evaluate(xhrLoginJs(creds.user, creds.pass));
+    if (!r || !r.ok) throw new Error(`ADMIN_LOGIN_REQUEST_FAILED: ${JSON.stringify(r && { ok: r.ok, status: r.status, error: r.error })}`);
+    if (!probeSession(session)) throw new Error('ADMIN_LOGIN_FAILED: session still not authenticated');
+  }
   session.navigate(SETUP_URL);
-  setup = readSetup(session);
-  if (!setup.ok) throw new Error(`ADMIN_LOGIN_FAILED: ${setup.href}`);
+  const setup = readSetup(session);
+  if (!setup.ok) throw new Error(`ADMIN_SETUP_READ_FAILED: ${setup.href}`);
   return setup;
 }
 
@@ -479,7 +505,7 @@ function deployPin(options) {
     releaseHash, gateMode = '', creds, dryRun = false, session, log = () => {},
     rollbackDir = ROLLBACK_DIR, rollbackContent = null, forceResave = false, rollbackAuthorization = null,
   } = options;
-  session.acquireTab(ADMIN_HOST, SETUP_URL);
+  session.acquireTab(ADMIN_HOST, LOGIN_URL);
   const live = ensureLoggedInSetup(session, creds, log);
   const before = live.value;
   // Second fresh read: proves the live value is stable and identifies fields
@@ -520,7 +546,7 @@ function deployPin(options) {
 }
 
 module.exports = {
-  ADMIN_HOST, SETUP_URL, ROLLBACK_DIR, TASK_TAB_OWNER,
+  ADMIN_HOST, LOGIN_URL, SESSION_PROBE_JS, SETUP_URL, ROLLBACK_DIR, TASK_TAB_OWNER, xhrLoginJs,
   appleQuote, asciiJson, assertChromeTargetSafe, assertOnlyVerifiedProfileOpen, createChromeSession, deployPin,
   diffFieldNames, fingerprintFields, invariantCounts, loaderHashes, loginJs,
   planLogscriptPin, resolveReleaseHash, setAndSubmitJs, READ_SETUP_JS, sha256, writeRollback,
