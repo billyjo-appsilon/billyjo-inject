@@ -10,7 +10,7 @@ The pure/static suite prints every legacy browser contract it did not execute. T
 
 ## Browser contract
 
-Deployment never launches Playwright, Chromium, a profile, or a window. It inventories stable Chrome window/tab IDs and reuses only a clean tab that already carries the `billyjo-inject-deploy-v1` ownership marker. An unowned, unknown, or dirty admin tab is left untouched; the runner creates one marked task tab in the existing verified window and closes only that exact tab.
+Deployment never launches Playwright, Chromium, a profile, or a window. A new task tab is created in the front window only when Chrome's Local State shows the verified `Default` (`ai.appsilon@gmail.com`) profile as the sole open profile and the front window is a normal window. It inventories stable Chrome window/tab IDs and reuses only a clean tab that already carries the `billyjo-inject-deploy-v1` ownership marker. An unowned, unknown, or dirty admin tab is left untouched; the runner creates one marked task tab in the existing verified window and closes only that exact tab.
 
 The runner preserves the live narrow-patch contract:
 
@@ -49,4 +49,16 @@ After integration, replace the prose command chain with exactly:
 cd /Users/appsilon/repos/jaden/billyjo-inject && node deploy/daily-release.js --execute
 ```
 
-The driver locks against overlap, requires clean tracked `main` exactly at `origin/main`, runs both snapshot updaters, commits only the expected files, reconciles the pin even when snapshots are unchanged, runs safe tests, pushes without force, proves CDN bytes/markers/lineage, then reconciles the live admin pin.
+The driver locks against overlap (reclaiming a lock whose owner process is gone), runs both updaters from its own checkout, requires clean tracked `main` exactly at `origin/main`, runs both snapshot updaters, commits only the expected files, reconciles the pin even when snapshots are unchanged, runs safe tests, pushes without force, proves CDN bytes/markers/lineage, then reconciles the live admin pin.
+
+## Storefront price-state contract
+
+`existing-chrome-live-verify.js` requires every list card to carry `data-bj-price-status`, rejects a
+visible affiliate-card line on any card that is not detail-verified, and rejects any price line without
+its ⓘ condition trigger. Icon Pro / Icon3 must render with a status, but a numeric trade-in row is not
+required: `unavailable`, `unverified`, `price-mismatch` and `unregistered` are truthful outcomes.
+
+## Result marker
+
+Each run writes `/Users/appsilon/.openclaw/state/billyjo-daily-release-last.json` (mode 0600) with
+`ok`, the release hash, commit and source SHA-256, or the error text.

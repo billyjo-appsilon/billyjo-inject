@@ -2,8 +2,9 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const root = path.resolve(new URL('..', import.meta.url).pathname);
+const root = path.resolve(fileURLToPath(new URL('..', import.meta.url)));
 const injectPath = path.join(root, 'inject.js');
 const api = 'https://admin2-api.billyjo.co.kr/v1/reviews/counts';
 

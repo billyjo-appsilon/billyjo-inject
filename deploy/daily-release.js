@@ -10,8 +10,11 @@ const { preflightCdnRelease, preflightLocalRelease } = require('./release-prefli
 const repoDir = path.resolve(__dirname, '..');
 const lockDir = '/Users/appsilon/.openclaw/state/billyjo-daily-release.lock';
 const currentLogscript = path.join(__dirname, 'current-logscript.html');
-const reviewUpdater = '/Users/appsilon/.openclaw/tools/automation/billyjo_update_review_snapshot';
-const priceUpdater = '/Users/appsilon/.openclaw/tools/automation/billyjo_update_price_snapshot';
+// Updaters run from THIS checkout (repoDir), never via wrappers that cd into a
+// fixed path, so the files checked/committed below are the files that changed.
+const reviewUpdater = path.join(repoDir, 'scripts', 'update-review-counts-snapshot.mjs');
+const priceUpdater = path.join(repoDir, 'scripts', 'update-price-snapshot.mjs');
+const resultMarker = '/Users/appsilon/.openclaw/state/billyjo-daily-release-last.json';
 
 function git(args, options = {}) {
   const output = execFileSync('/usr/bin/git', ['-C', repoDir, ...args], {
@@ -25,13 +28,38 @@ function run(command, args, options = {}) {
   if (result.status !== 0) throw new Error(`COMMAND_FAILED(${result.status}): ${command} ${args.join(' ')}`);
 }
 
+function pidAlive(pid) {
+  if (!Number.isInteger(pid) || pid <= 0) return false;
+  try { process.kill(pid, 0); return true; } catch (error) { return error.code === 'EPERM'; }
+}
+
 function acquireLock() {
   try { fs.mkdirSync(lockDir, { mode: 0o700 }); }
   catch (error) {
-    if (error.code === 'EEXIST') throw new Error(`DAILY_RELEASE_ALREADY_RUNNING: ${lockDir}`);
-    throw error;
+    if (error.code !== 'EEXIST') throw error;
+    // A crashed run (SIGKILL / timeout) must not block every later day: reclaim the
+    // lock only when its recorded owner process is gone.
+    let owner = null;
+    try { owner = JSON.parse(fs.readFileSync(path.join(lockDir, 'owner.json'), 'utf8')); } catch (_) { owner = null; }
+    if (owner && pidAlive(owner.pid)) throw new Error(`DAILY_RELEASE_ALREADY_RUNNING: ${lockDir} pid=${owner.pid}`);
+    let ageMs = 0;
+    try { ageMs = Date.now() - fs.statSync(lockDir).mtimeMs; } catch (_) { ageMs = 0; }
+    if (!owner && ageMs < 10 * 60 * 1000) throw new Error(`DAILY_RELEASE_LOCK_BEING_CREATED: ${lockDir}`);
+    console.error(`[daily-release] reclaiming stale lock ${JSON.stringify(owner)}`);
+    try { fs.unlinkSync(path.join(lockDir, 'owner.json')); } catch (e) { if (e.code !== 'ENOENT') throw e; }
+    fs.rmdirSync(lockDir);
+    fs.mkdirSync(lockDir, { mode: 0o700 });
   }
   fs.writeFileSync(path.join(lockDir, 'owner.json'), `${JSON.stringify({ pid: process.pid, startedAt: new Date().toISOString() })}\n`, { mode: 0o600 });
+}
+
+function writeResultMarker(payload) {
+  try {
+    fs.mkdirSync(path.dirname(resultMarker), { recursive: true, mode: 0o700 });
+    fs.writeFileSync(resultMarker, `${JSON.stringify({ ...payload, at: new Date().toISOString() }, null, 2)}\n`, { mode: 0o600 });
+  } catch (error) {
+    console.error(`[daily-release] result marker write failed: ${error.message}`);
+  }
 }
 
 function releaseLock() {
@@ -95,8 +123,8 @@ async function main() {
   acquireLock();
   try {
     assertMainExact();
-    run(reviewUpdater, []);
-    run(priceUpdater, []);
+    run(process.execPath, [reviewUpdater]);
+    run(process.execPath, [priceUpdater]);
     run(process.execPath, ['--check', 'inject.js']);
     const date = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
     const snapshotChanged = commitSnapshotIfChanged(date);
@@ -112,7 +140,11 @@ async function main() {
       '--env-file=/Users/appsilon/repos/jaden/billyjo_admin2/admin2_backend/.env',
       path.join(__dirname, 'deploy-fix.js'),
     ], { env: { ...process.env, BILLYJO_INJECT_HASH: pin.hash } });
+    writeResultMarker({ ok: true, release: pin.hash, commit: local.commit, sourceSha256: local.sourceSha256, snapshotChanged, pinCommitCreated: pin.changed });
     console.log(JSON.stringify({ ok: true, snapshotChanged, pinCommitCreated: pin.changed, release: pin.hash, local: { commit: local.commit, sourceSha256: local.sourceSha256 }, cdn }, null, 2));
+  } catch (error) {
+    writeResultMarker({ ok: false, error: String(error && error.message || error).slice(0, 2000) });
+    throw error;
   } finally {
     releaseLock();
   }

@@ -141,15 +141,19 @@ test('variant bleed: 4-month visit Icon Pro never receives the self-management t
   assert.equal(R.bindReward(agree, 'X-100', 'self', 20000, 0)[2], 15000);
 });
 
-test('no generic floor for unregistered cards: native 0 shows regular only; native positive card is kept as native', () => {
+test('no generic floor and no site fee2 for unregistered cards: card line fails closed', () => {
   const snap = snapshot();
   const zero = R.resolve(card('55555', 'ABC-1234 자가관리', 36900, 0), snap, NOW);
   assert.equal(zero.card, null);
   assert.equal(zero.disc, 0);
+  assert.equal(zero.status, 'unregistered');
+  // A newly listed product ID with a positive site fee2 still gets no card line: fee2 carries no
+  // card programme or spend condition, so it cannot be shown with an honest condition.
   const native = R.resolve(card('55556', 'ABC-1234', 45400, 15400), snap, NOW);
-  assert.equal(native.card.price, 15400);
-  assert.equal(native.card.source, 'native');
-  assert.equal(native.cardPct, 66, 'discount rate is floored, never rounded up');
+  assert.equal(native.card, null);
+  assert.equal(native.disc, 0);
+  assert.equal(native.status, 'unregistered');
+  assert.equal(R.floorPct(45400, 15400), 66, 'discount rate is floored, never rounded up');
 });
 
 test('source freshness: stale or future snapshots and off-month card promotions fail closed', () => {
@@ -201,6 +205,7 @@ test('zero-price eligibility is presented with its conditions in the info modal'
   assert.match(reward, /월 26,910원/);
   assert.match(reward, /7년 의무약정 · 자가관리/);
   assert.match(reward, /기준월\(4월\)/);
+  assert.match(reward, /프로모션 표기는 4월 기준이며 현재 월 프로모션으로 표시하지 않습니다/);
   assert.doesNotMatch(reward, /16,910/);
 });
 
@@ -288,4 +293,44 @@ test('embedded snapshot is v2 and parseable', () => {
   assert.equal(snap.v, 2);
   assert.ok(snap.by_offer && snap.by_pid);
   assert.ok(!('by_model' in snap), 'model-only reward map removed');
+});
+
+test('mobile grid and home benefit list: unregistered RAW prices fail closed; verified card has an accessible condition button', () => {
+  const grid = block('function bjctVerifiedItem(item)', '(function exposeCurrentCardDiscountProducts()');
+  const g = vm.createContext({ window: {}, Date, Number, String, Object });
+  vm.runInContext(`var bjPriceResolver = this.R0; var PRELOADED_PRICE_SNAPSHOT = this.S0; var RAW = this.RAW0; ${grid}; this.out = RAW;`,
+    Object.assign(g, {
+      R0: R,
+      S0: snapshot({ generated_at: new Date(NOW).toISOString() }),
+      RAW0: { water: { items: [
+        { pid: '27062', name: '코웨이 아이콘 프로', brand: 'CHP-7212N_셀프', orig: 29900, final: 0, disc: 100, hasCard: true },
+        { pid: '77777', name: '임의 정수기', brand: 'ZZ-100', orig: 30000, final: 4900, disc: 83, hasCard: true },
+        { pid: '3061', name: '판매불가', brand: 'WPU-B610F', orig: 34900, final: 9900, disc: 71, hasCard: true },
+      ] } },
+    }));
+  // Date.now() inside the block is real time; pin freshness by checking statuses that do not depend on it.
+  const items = g.out.water.items;
+  const unreg = items.find((x) => x.pid === '77777');
+  assert.equal(unreg.final, 30000, 'hand-entered RAW final is never shown for an unregistered pid');
+  assert.equal(unreg.disc, 0);
+  assert.equal(unreg.hasCard, false);
+  assert.equal(items.some((x) => x.pid === '3061'), false, 'verified-unavailable product removed');
+  assert.match(source, /data-bj-cf-info="card" data-bj-price-pid="/);
+  assert.match(source, /class="bjct-info" role="button" tabindex="0" aria-haspopup="dialog"/);
+  assert.match(source, /offer = gp && window\.__bjPriceOffers \? window\.__bjPriceOffers\[gp\] : null;/);
+  assert.doesNotMatch(source, /nativeCard/);
+});
+
+test('snapshot updater: sheet errors drop all trade-in prices instead of carrying stale ones', () => {
+  const updater = fs.readFileSync(fileURLToPath(new URL('../scripts/update-price-snapshot.mjs', import.meta.url)), 'utf8');
+  assert.match(updater, /sheetMeta\.error = /);
+  assert.match(updater, /allOffers = \[\];/);
+  const snap = buildSnapshot({ byOffer: {}, pidFacts: { 1: { error: 'HTTP 500' } }, sheetMeta: { error: 'HTTP 500' }, nowMs: NOW });
+  assert.deepEqual(snap.by_offer, {});
+  assert.equal(snap.by_pid[1].status, 'unverified');
+  assert.equal(R.MAX_AGE_MS, 2 * 24 * 60 * 60 * 1000, 'one missed daily run tolerated, two hide the discount lines');
+  const registry = JSON.parse(fs.readFileSync(fileURLToPath(new URL('../data/price-offer-registry.json', import.meta.url)), 'utf8'));
+  for (const pid of ['32098', '18931', '15644', '33070', '10914', '27062', '3061', '20276', '24578']) {
+    assert.ok(registry.pids.includes(pid), `curated mobile water grid pid ${pid} is registered`);
+  }
 });

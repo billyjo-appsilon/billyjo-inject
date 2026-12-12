@@ -118,7 +118,7 @@ function fakeChrome({ tabs, setupValue, fields, loggedIn = true }) {
     }
     return '';
   };
-  return { scripts, state, session: lib.createChromeSession({ runOsa, guard: () => ({}), sleep: () => {} }) };
+  return { scripts, state, session: lib.createChromeSession({ runOsa, guard: () => ({}), sleep: () => {}, assertProfiles: () => true }) };
 }
 
 test('deploy reuses an existing admin tab, saves pin, verifies readback, keeps rollback', () => {
@@ -248,14 +248,25 @@ test('ascii transport escapes Korean so osascript encoding cannot corrupt it', (
   assert.equal(JSON.parse(s), '빌리조 "x"');
 });
 
-test('storefront verdict requires pinned hash, badges and both Icon rows', () => {
+test('storefront verdict requires pinned hash, badges and truthful price states on every card', () => {
   const probe = { scripts: ['3389689'], resources: [{ hash: '3389689' }], badges: 12,
-    cards: [{ name: '아이콘 프로 냉정', deal: true, reward: true }, { name: '아이콘3 냉온정', deal: true, reward: true }] };
-  assert.equal(live.evaluateStorefront(probe, '3389689').ok, true);
+    cards: [
+      { name: '아이콘 프로 냉정', status: 'verified', deal: true, reward: true, infoOk: true },
+      { name: '아이콘3 냉온정', status: 'verified', deal: true, reward: false, infoOk: true },
+      { name: '기타 정수기', status: 'unregistered', deal: false, reward: false, infoOk: true },
+    ] };
+  assert.equal(live.evaluateStorefront(probe, '3389689').ok, true, 'a missing numeric trade-in row is a truthful state, not a failure');
   assert.equal(live.evaluateStorefront({ ...probe, scripts: ['e067885'] }, '3389689').ok, false);
   assert.equal(live.evaluateStorefront({ ...probe, badges: 0 }, '3389689').ok, false);
-  assert.equal(live.evaluateStorefront({ ...probe, cards: [probe.cards[0]] }, '3389689').icon3Ok, false);
-  assert.equal(live.evaluateStorefront({ ...probe, cards: [{ ...probe.cards[0], reward: false }, probe.cards[1]] }, '3389689').iconProOk, false);
+  assert.equal(live.evaluateStorefront({ ...probe, cards: [probe.cards[0], probe.cards[2]] }, '3389689').icon3Ok, false);
+  const unavailable = { ...probe, cards: [{ ...probe.cards[0], status: 'unavailable', deal: false, reward: false }, probe.cards[1], probe.cards[2]] };
+  assert.equal(live.evaluateStorefront(unavailable, '3389689').ok, true, 'verified-unavailable Icon card is accepted');
+  const invented = { ...probe, cards: [probe.cards[0], probe.cards[1], { ...probe.cards[2], deal: true }] };
+  assert.equal(live.evaluateStorefront(invented, '3389689').ok, false, 'card line on an unregistered product is rejected');
+  const noInfo = { ...probe, cards: [{ ...probe.cards[0], infoOk: false }, probe.cards[1], probe.cards[2]] };
+  assert.equal(live.evaluateStorefront(noInfo, '3389689').ok, false, 'price line without its condition trigger is rejected');
+  const unstamped = { ...probe, cards: [probe.cards[0], probe.cards[1], { ...probe.cards[2], status: null }] };
+  assert.equal(live.evaluateStorefront(unstamped, '3389689').ok, false, 'card without resolver status is rejected');
 });
 
 test('CDN preflight requires exact source bytes, equal minified bytes, and release markers', async () => {
@@ -280,4 +291,24 @@ test('local release preflight proves the pin commit descends from the exact arti
   assert.equal(local.commit.startsWith('3389689'), true);
   assert.ok(local.sourceBytes > 100000);
   assert.deepEqual(local.requiredMarkers, release.REQUIRED_MARKERS);
+});
+
+test('new task tab is created only when the verified Default profile is the sole open profile', () => {
+  const ok = JSON.stringify({ profile: { last_active_profiles: ['Default'], info_cache: { Default: { user_name: 'ai.appsilon@gmail.com' } } } });
+  assert.equal(lib.assertOnlyVerifiedProfileOpen(() => ok), true);
+  const two = JSON.stringify({ profile: { last_active_profiles: ['Default', 'Profile 1'], info_cache: { Default: { user_name: 'ai.appsilon@gmail.com' } } } });
+  assert.throws(() => lib.assertOnlyVerifiedProfileOpen(() => two), /CHROME_MULTIPLE_OR_UNVERIFIED_PROFILES_OPEN/);
+  const other = JSON.stringify({ profile: { last_active_profiles: ['Default'], info_cache: { Default: { user_name: 'someone@example.com' } } } });
+  assert.throws(() => lib.assertOnlyVerifiedProfileOpen(() => other), /CHROME_DEFAULT_PROFILE_ACCOUNT_MISMATCH/);
+  assert.throws(() => lib.assertOnlyVerifiedProfileOpen(() => '{'), /CHROME_LOCAL_STATE_UNREADABLE/);
+});
+
+test('daily release runs updaters from its own checkout, reclaims dead locks and records a result marker', () => {
+  const s = fs.readFileSync(path.join(root, 'deploy/daily-release.js'), 'utf8');
+  assert.match(s, /path\.join\(repoDir, 'scripts', 'update-price-snapshot\.mjs'\)/);
+  assert.match(s, /path\.join\(repoDir, 'scripts', 'update-review-counts-snapshot\.mjs'\)/);
+  assert.doesNotMatch(s, /tools\/automation\/billyjo_update_/);
+  assert.match(s, /if \(owner && pidAlive\(owner\.pid\)\) throw new Error\(`DAILY_RELEASE_ALREADY_RUNNING/);
+  assert.match(s, /writeResultMarker\(\{ ok: false/);
+  assert.match(s, /'--execute'/);
 });

@@ -179,6 +179,24 @@ function assertChromeTargetSafe(deps = {}) {
   return owner;
 }
 
+const CHROME_LOCAL_STATE = '/Users/appsilon/Library/Application Support/Google/Chrome/Local State';
+
+// The new task tab is created in Chrome's front window. That is only safe when
+// the verified Default profile is the sole open profile, otherwise the front
+// window could belong to another signed-in person. Fail closed in that case.
+function assertOnlyVerifiedProfileOpen(readLocalState = () => fs.readFileSync(CHROME_LOCAL_STATE, 'utf8')) {
+  let state;
+  try { state = JSON.parse(readLocalState()); } catch (error) { throw new Error('CHROME_LOCAL_STATE_UNREADABLE'); }
+  const profile = state && state.profile || {};
+  const active = Array.isArray(profile.last_active_profiles) ? profile.last_active_profiles : null;
+  if (!active || active.length !== 1 || active[0] !== 'Default') {
+    throw new Error(`CHROME_MULTIPLE_OR_UNVERIFIED_PROFILES_OPEN: ${JSON.stringify(active)}`);
+  }
+  const info = profile.info_cache && profile.info_cache.Default || {};
+  if (info.user_name !== 'ai.appsilon@gmail.com') throw new Error('CHROME_DEFAULT_PROFILE_ACCOUNT_MISMATCH');
+  return true;
+}
+
 function createChromeSession(deps = {}) {
   const runOsa = deps.runOsa || ((script) => {
     const result = spawnSync('/usr/bin/osascript', [], {
@@ -270,9 +288,11 @@ function createChromeSession(deps = {}) {
       state.taskOwned = true;
       return { ...state };
     }
+    (deps.assertProfiles || assertOnlyVerifiedProfileOpen)();
     const made = osa([
       'if (count of windows) is 0 then error "REAL_CHROME_WINDOW_REQUIRED"',
       'set w to front window',
+      'if mode of w is not "normal" then error "REAL_CHROME_FRONT_WINDOW_NOT_NORMAL"',
       `set t to make new tab at end of tabs of w with properties {URL:"${appleQuote(url)}"}`,
       'return ((id of w) as text) & "," & ((id of t) as text)',
     ]);
@@ -495,7 +515,7 @@ function deployPin(options) {
 
 module.exports = {
   ADMIN_HOST, SETUP_URL, ROLLBACK_DIR, TASK_TAB_OWNER,
-  appleQuote, asciiJson, assertChromeTargetSafe, createChromeSession, deployPin,
+  appleQuote, asciiJson, assertChromeTargetSafe, assertOnlyVerifiedProfileOpen, createChromeSession, deployPin,
   diffFieldNames, fingerprintFields, invariantCounts, loaderHashes, loginJs,
   planLogscriptPin, resolveReleaseHash, setAndSubmitJs, READ_SETUP_JS, sha256, writeRollback,
 };

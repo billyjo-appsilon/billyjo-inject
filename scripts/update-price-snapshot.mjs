@@ -52,17 +52,40 @@ async function discoverGids() {
   return Array.from(new Set(Array.from(html.matchAll(/gid=(\d+)/g)).map((m) => Number(m[1]))));
 }
 
-const gids = await discoverGids();
-const allOffers = [];
+async function fetchTextRetry(url) {
+  try {
+    return await fetchText(url);
+  } catch (first) {
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    return fetchText(url);
+  }
+}
+
+// Sheet: all-or-nothing. If any tab cannot be fetched the whole trade-in index is
+// dropped (by_offer = {}), so yesterday's trade-in prices are never carried forward
+// and a partial sheet can never hide a cross-tab conflict.
+let gids = [];
+let allOffers = [];
 const sheetMeta = { gids: [], malformed: 0, promo_month: {} };
-for (const gid of gids) {
-  const rows = parseCsv(await fetchText(`${sheetBase}?gid=${gid}&single=true&output=csv`));
-  const parsed = parseSheetOffers(rows, { gid });
-  if (!parsed) continue;
-  sheetMeta.gids.push(String(gid));
-  sheetMeta.malformed += parsed.malformed;
-  if (parsed.header.promoMonth) sheetMeta.promo_month[gid] = parsed.header.promoMonth;
-  allOffers.push(...parsed.offers);
+try {
+  gids = await discoverGids();
+  if (!gids.length) throw new Error('no sheet tabs discovered');
+  for (const gid of gids) {
+    const rows = parseCsv(await fetchTextRetry(`${sheetBase}?gid=${gid}&single=true&output=csv`));
+    const parsed = parseSheetOffers(rows, { gid });
+    if (!parsed) continue;
+    sheetMeta.gids.push(String(gid));
+    sheetMeta.malformed += parsed.malformed;
+    if (parsed.header.promoMonth) sheetMeta.promo_month[gid] = parsed.header.promoMonth;
+    allOffers.push(...parsed.offers);
+  }
+} catch (err) {
+  allOffers = [];
+  sheetMeta.gids = [];
+  sheetMeta.malformed = 0;
+  sheetMeta.promo_month = {};
+  sheetMeta.error = String(err && err.message || err).slice(0, 120);
+  console.log(`sheet unavailable, trade-in lines disabled: ${sheetMeta.error}`);
 }
 const { byOffer, conflicts } = indexOffers(allOffers);
 sheetMeta.conflicts = conflicts.length;
@@ -72,7 +95,7 @@ const pidFacts = {};
 for (const pid of registry.pids) {
   const url = registry.detail_url.replace('{pid}', encodeURIComponent(pid));
   try {
-    const facts = parseDetailPage(await fetchText(url));
+    const facts = parseDetailPage(await fetchTextRetry(url));
     // Model / management may be missing on some pages; the card price only needs
     // the term table, and the trade-in binding then fails closed on its own.
     if (!facts.unavailable && !facts.terms.length) {
