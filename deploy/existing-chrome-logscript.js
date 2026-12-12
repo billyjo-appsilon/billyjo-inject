@@ -424,9 +424,11 @@ const SESSION_PROBE_JS = `(function(){
   if(location.origin!==${JSON.stringify(ADMIN_ORIGIN)}) return JSON.stringify({ok:false,error:'origin',origin:location.origin});
   var x=new XMLHttpRequest();x.open('GET','/html/basic/setup',false);x.send();
   var t=x.responseText||'';
-  // Logged-out answer (verified 2026-12-12): Korean 'id/password incorrect' alert + meta refresh to /html/dhadm/.
-  var loggedOut=/\\uC62C\\uBC14\\uB974\\uC9C0\\s*\\uC54A\\uC2B5\\uB2C8\\uB2E4|URL=\\/html\\/dhadm/i.test(t)||/name=["']?admin_userid/.test(t);
-  return JSON.stringify({ok:true,status:x.status,length:t.length,hasLogscript:/logscript_base/.test(t),loggedIn:x.status===200&&!loggedOut&&t.length>2000});
+  // Verified 2026-12-12: logged out -> Korean 'id/password incorrect' alert + refresh to /html/dhadm/;
+  // logged in -> refresh to /html/dhadm/admin_user (the page holding the logscript form).
+  var loggedOut=/\\uC62C\\uBC14\\uB974\\uC9C0\\s*\\uC54A\\uC2B5\\uB2C8\\uB2E4|URL=\\/html\\/dhadm\\/?['"]/i.test(t)||/name=["']?admin_userid/.test(t);
+  var toSetupForm=/URL=\\/html\\/dhadm\\/admin_user/i.test(t);
+  return JSON.stringify({ok:true,status:x.status,length:t.length,hasLogscript:/logscript_base/.test(t),loggedIn:x.status===200&&!loggedOut&&(toSetupForm||t.length>2000)});
 })()`;
 
 function xhrLoginJs(user, pass) {
@@ -460,6 +462,18 @@ function writeRollback(content, meta, dir = ROLLBACK_DIR) {
   fs.writeFileSync(file, content, { mode: 0o600 });
   fs.writeFileSync(`${file}.json`, `${JSON.stringify(meta, null, 2)}\n`, { mode: 0o600 });
   return file;
+}
+
+// Setup navigation lands via a meta refresh, so poll briefly for the logscript form.
+function readSetupWait(session, attempts = 20) {
+  let r = null;
+  for (let i = 0; i < attempts; i += 1) {
+    try { r = readSetup(session); } catch (error) { if (!/SETUP_READ_UNPARSEABLE/.test(error.message)) throw error; r = { ok: false }; }
+    if (r.ok) return r;
+    if (r.login) throw new Error('ADMIN_SESSION_LOST_ON_SETUP');
+    sleepMs(500);
+  }
+  return r;
 }
 
 function readSetup(session) {
@@ -504,7 +518,7 @@ function ensureLoggedInSetup(session, creds, log) {
     if (!probeSession(session)) throw new Error(`ADMIN_LOGIN_FAILED: session still not authenticated ${JSON.stringify({ probe: lastProbe, url: String(session.url() || '').split('?')[0] })}`);
   }
   navigateSetup(session);
-  const setup = readSetup(session);
+  const setup = readSetupWait(session);
   if (!setup.ok) throw new Error(`ADMIN_SETUP_READ_FAILED: ${setup.href}`);
   return setup;
 }
@@ -514,7 +528,7 @@ function saveLogscript(session, before, after, log) {
   if (!set || !set.ok) throw new Error(`SAVE_SET_FAILED: ${JSON.stringify(set)}`);
   log(`saved via same-origin POST ${JSON.stringify(set.posted)}`);
   navigateSetup(session);
-  const readback = readSetup(session);
+  const readback = readSetupWait(session);
   if (!readback.ok) throw new Error('SAVE_READBACK_NOT_AUTHENTICATED');
   log(`readback length=${readback.value.length}`);
   return readback;
@@ -532,7 +546,7 @@ function deployPin(options) {
   // that legitimately change per page load (tokens), so they are not mistaken
   // for collateral edits after saving.
   navigateSetup(session);
-  const live2 = readSetup(session);
+  const live2 = readSetupWait(session);
   if (!live2.ok || live2.value !== before) throw new Error('LIVE_LOGSCRIPT_UNSTABLE_BETWEEN_READS');
   const volatileFields = diffFieldNames(live.fields, live2.fields);
   let plan;

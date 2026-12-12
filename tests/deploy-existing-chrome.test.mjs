@@ -418,6 +418,8 @@ test('session probe recognises the real logged-out setup answer and a rendered s
   assert.equal(run('<form name="login_form"><input name="admin_userid"></form>' + 'x'.repeat(5000)).loggedIn, false);
   assert.equal(run('<html>' + 'x'.repeat(5000) + '<script>editor("logscript_base")</script></html>').loggedIn, true);
   assert.equal(run('x'.repeat(5000), 500).loggedIn, false);
+  // Verbatim logged-in response of /html/basic/setup (2026-12-12): refresh to the form page.
+  assert.equal(run("<meta http-equiv='refresh' content='0; URL=/html/dhadm/admin_user'>").loggedIn, true);
   assert.equal(run('x', 200, 'https://evil.example').ok, false);
   assert.doesNotMatch(lib.SESSION_PROBE_JS, /[^\x00-\x7e]/, 'ASCII-only transport through osascript');
 });
