@@ -438,6 +438,7 @@ function xhrLoginJs(user, pass) {
 
 function loginJs(user, pass) {
   return `(function(){
+  if(location.origin!==${JSON.stringify(ADMIN_ORIGIN)}) return JSON.stringify({ok:false,error:'origin'});
   var u=document.querySelector('input[name="admin_userid"]'),p=document.querySelector('input[name="admin_passwd"]');
   if(!u||!p) return JSON.stringify({ok:false,error:'login form not found'});
   u.value=${asciiJson(user)};p.value=${asciiJson(pass)};
@@ -485,9 +486,16 @@ function ensureLoggedInSetup(session, creds, log) {
     if (!creds || !creds.user || !creds.pass) {
       throw new Error('ADMIN_SESSION_EXPIRED_AND_NO_CREDENTIALS: Chrome tab is not logged in and env credentials are absent');
     }
-    log('admin session not authenticated; signing in with a same-origin request in the task tab');
-    const r = session.evaluate(xhrLoginJs(creds.user, creds.pass));
-    if (!r || !r.ok) throw new Error(`ADMIN_LOGIN_REQUEST_FAILED: ${JSON.stringify(r && { ok: r.ok, status: r.status, error: r.error })}`);
+    log('admin session not authenticated; submitting the login form in the task tab (same flow as admin2 backend)');
+    // The login page must be loaded (it is alert-free); the server only establishes the
+    // session through the real form navigation (a background POST does not).
+    if (!String(session.url() || '').startsWith(LOGIN_URL.replace(/\/$/, ''))) session.navigate(LOGIN_URL);
+    const r = session.evaluate(loginJs(creds.user, creds.pass));
+    if (!r || !r.ok) throw new Error(`ADMIN_LOGIN_FORM_FAILED: ${JSON.stringify(r && { ok: r.ok, via: r.via, error: r.error })}`);
+    sleepMs(3500);
+    // A wrong password answers with alert(); JS then hangs and osascript times out -> the
+    // run fails closed and the created task tab is closed by its stable id. Never retried.
+    session.waitForLoad();
     if (!probeSession(session)) throw new Error('ADMIN_LOGIN_FAILED: session still not authenticated');
   }
   navigateSetup(session);

@@ -349,12 +349,13 @@ test('task tab created by this process is closed by stable id even after window.
 
 test('credentials are filled only on the admin origin', () => {
   const s = fs.readFileSync(path.join(root, 'deploy/existing-chrome-logscript.js'), 'utf8');
-  assert.ok(s.indexOf('ADMIN_LOGIN_ORIGIN_MISMATCH') < s.indexOf('session.evaluate(xhrLoginJs(creds.user, creds.pass))'));
+  assert.ok(s.indexOf('ADMIN_LOGIN_ORIGIN_MISMATCH') < s.indexOf('session.evaluate(loginJs(creds.user, creds.pass))'));
+  assert.match(lib.loginJs('u', 'p'), /location\.origin!=="https:\/\/adminnew\.rental-shop\.net"/);
   assert.match(lib.xhrLoginJs('u', 'p'), /location\.origin!=="https:\/\/adminnew\.rental-shop\.net"/);
   assert.match(lib.SESSION_PROBE_JS, /location\.origin!=="https:\/\/adminnew\.rental-shop\.net"/);
 });
 
-test('logged-out admin: session is probed and established by XHR before the setup page is ever navigated', () => {
+test('logged-out admin: session is probed by XHR and established by the real login form before setup is navigated', () => {
   const navigations = [];
   const evaluated = [];
   let loggedIn = false;
@@ -363,6 +364,7 @@ test('logged-out admin: session is probed and established by XHR before the setu
   const session = {
     acquireTab: (host, target) => { navigations.push(['acquire', target]); },
     url: () => url,
+    waitForLoad: () => url,
     navigate: (target) => {
       if (target === lib.SETUP_URL) assert.equal(loggedIn, true, 'setup page opened only after the session is authenticated');
       navigations.push(['nav', target]); url = target; return url;
@@ -370,7 +372,8 @@ test('logged-out admin: session is probed and established by XHR before the setu
     evaluate: (js) => {
       evaluated.push(js);
       if (js === lib.SESSION_PROBE_JS) return { ok: true, status: 200, loggedIn };
-      if (js.includes("open('POST','/html/dhadm/'")) { loggedIn = true; return { ok: true, status: 200 }; }
+      if (js.includes('admin_userid')) { loggedIn = true; return { ok: true, via: 'sendit' }; }
+      if (js === 'document.readyState') return 'complete';
       if (js === lib.READ_SETUP_JS) return setupRead;
       throw new Error('unexpected script');
     },
@@ -378,7 +381,7 @@ test('logged-out admin: session is probed and established by XHR before the setu
   const res = lib.deployPin({ releaseHash: '3389689', creds: { user: 'u', pass: 'p' }, session, dryRun: true, rollbackDir: fs.mkdtempSync(path.join(os.tmpdir(), 'bj-rb-')) });
   assert.equal(res.status, 'already-pinned');
   assert.equal(navigations[0][1], lib.LOGIN_URL, 'task tab opens on the alert-free login page');
-  assert.ok(evaluated.some((js) => js.includes("open('POST','/html/dhadm/'")));
+  assert.ok(evaluated.some((js) => js.includes('admin_userid')), 'real login form submitted');
 });
 
 test('tab created by this process is closed even when acquisition failed before ownership was marked', () => {
