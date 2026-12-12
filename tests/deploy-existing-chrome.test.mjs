@@ -405,3 +405,19 @@ test('tab created by this process is closed even when acquisition failed before 
   assert.equal(session.closeIfCreated(), true);
   assert.ok(calls.some((c) => /close tab id 23 of window id 11/.test(c)));
 });
+
+test('session probe recognises the real logged-out setup answer and a rendered setup page', () => {
+  const vm = require('node:vm');
+  const run = (body, status = 200, origin = 'https://adminnew.rental-shop.net') => JSON.parse(vm.runInNewContext(lib.SESSION_PROBE_JS, {
+    location: { origin }, JSON,
+    XMLHttpRequest: function () { this.open = () => {}; this.send = () => { this.status = status; this.responseText = body; }; },
+  }));
+  // Verbatim logged-out response of /html/basic/setup (2026-12-12).
+  const loggedOut = "\n\t\t\t<script language='javascript'>\n\t\t\twindow.alert('관리자의 아이디와 패스워드가 올바르지 않습니다.');\n\t\t\t</script>\n\t\t<meta http-equiv='refresh' content='0; URL=/html/dhadm/'>";
+  assert.equal(run(loggedOut).loggedIn, false);
+  assert.equal(run('<form name="login_form"><input name="admin_userid"></form>' + 'x'.repeat(5000)).loggedIn, false);
+  assert.equal(run('<html>' + 'x'.repeat(5000) + '<script>editor("logscript_base")</script></html>').loggedIn, true);
+  assert.equal(run('x'.repeat(5000), 500).loggedIn, false);
+  assert.equal(run('x', 200, 'https://evil.example').ok, false);
+  assert.doesNotMatch(lib.SESSION_PROBE_JS, /[^\x00-\x7e]/, 'ASCII-only transport through osascript');
+});

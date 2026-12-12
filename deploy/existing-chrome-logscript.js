@@ -423,7 +423,10 @@ function setAndSubmitJs(expectedBeforeSha, content, submit) {
 const SESSION_PROBE_JS = `(function(){
   if(location.origin!==${JSON.stringify(ADMIN_ORIGIN)}) return JSON.stringify({ok:false,error:'origin',origin:location.origin});
   var x=new XMLHttpRequest();x.open('GET','/html/basic/setup',false);x.send();
-  return JSON.stringify({ok:true,status:x.status,loggedIn:/name=["']logscript_base["']/.test(x.responseText||'')});
+  var t=x.responseText||'';
+  // Logged-out answer (verified 2026-12-12): Korean 'id/password incorrect' alert + meta refresh to /html/dhadm/.
+  var loggedOut=/\\uC62C\\uBC14\\uB974\\uC9C0\\s*\\uC54A\\uC2B5\\uB2C8\\uB2E4|URL=\\/html\\/dhadm/i.test(t)||/name=["']?admin_userid/.test(t);
+  return JSON.stringify({ok:true,status:x.status,length:t.length,hasLogscript:/logscript_base/.test(t),loggedIn:x.status===200&&!loggedOut&&t.length>2000});
 })()`;
 
 function xhrLoginJs(user, pass) {
@@ -472,9 +475,11 @@ function navigateSetup(session) {
   return session.navigate(SETUP_URL);
 }
 
+let lastProbe = null;
 function probeSession(session) {
   const r = session.evaluate(SESSION_PROBE_JS);
   if (!r || typeof r !== 'object' || !r.ok) throw new Error(`ADMIN_SESSION_PROBE_FAILED: ${JSON.stringify(r)}`);
+  lastProbe = { status: r.status, length: r.length, hasLogscript: r.hasLogscript };
   return r.loggedIn === true;
 }
 
@@ -496,7 +501,7 @@ function ensureLoggedInSetup(session, creds, log) {
     // A wrong password answers with alert(); JS then hangs and osascript times out -> the
     // run fails closed and the created task tab is closed by its stable id. Never retried.
     session.waitForLoad();
-    if (!probeSession(session)) throw new Error('ADMIN_LOGIN_FAILED: session still not authenticated');
+    if (!probeSession(session)) throw new Error(`ADMIN_LOGIN_FAILED: session still not authenticated ${JSON.stringify({ probe: lastProbe, url: String(session.url() || '').split('?')[0] })}`);
   }
   navigateSetup(session);
   const setup = readSetup(session);
