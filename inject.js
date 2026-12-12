@@ -6558,10 +6558,15 @@ function bjHeaderMainInit() {
         '.bj-pz .bj-cf-normal .bj-cf-chip{min-width:26px}' +
         '.bj-pz .bj-cf-info{width:13px;height:13px;font-size:8.5px}' +
         '.bj-pz .bj-cf-disc{font-size:9px;padding:3px 4px}}' +
+        // ⓘ 추가 후 390px(타사보상 줄 3px)·320px(제휴 줄 14px)에서 금액이 잘림(2026-12-12 실측) →
+        // ≤400px 칩·할인율 패딩 축소, ≤360px는 할인율 배지를 숨겨 금액을 항상 온전히 보이게 한다.
+        '@media all and (max-width:400px){' +
+        '.bj-pz .bj-cf-chip{padding:3px 4px}' +
+        '.bj-pz .bj-cf-disc{padding:2px 3px}}' +
         '@media all and (max-width:360px){' +
         '.bj-pz .bj-cf-normal,.bj-pz .bj-cf-deal,.bj-pz .bj-cf-reward{font-size:10.5px}' +
         '.bj-pz .bj-cf-chip{font-size:8.5px}' +
-        '.bj-pz .bj-cf-disc{font-size:8.5px}}';
+        '.bj-pz .bj-cf-disc{display:none}}';
       (document.head || document.documentElement).appendChild(bjcfStyle);
     }
     var bjpParse = function(el) {

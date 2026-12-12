@@ -355,3 +355,8 @@ test('inject-built cards are verified before insertion so a sort loop cannot re-
   const icon3 = source.slice(source.indexOf('var bjIcon3SearchFix = function()'), source.indexOf('bjIcon3SearchFix();'));
   assert.ok(icon3.indexOf("status !== 'verified') continue;") < icon3.indexOf('list.insertBefore(bjIcon3Card(d)'));
 });
+
+test('narrow phones keep the full price amount visible next to the condition trigger', () => {
+  assert.match(source, /'@media all and \(max-width:400px\)\{' \+\s*'\.bj-pz \.bj-cf-chip\{padding:3px 4px\}'/);
+  assert.match(source, /'\.bj-pz \.bj-cf-disc\{display:none\}\}';/);
+});
