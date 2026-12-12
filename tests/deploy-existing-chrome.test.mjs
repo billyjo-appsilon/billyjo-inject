@@ -372,16 +372,16 @@ test('logged-out admin: session is probed by XHR and established by the real log
     evaluate: (js) => {
       evaluated.push(js);
       if (js === lib.SESSION_PROBE_JS) return { ok: true, status: 200, loggedIn };
-      if (js.includes('admin_userid')) { loggedIn = true; return { ok: true, via: 'sendit' }; }
-      if (js === 'document.readyState') return 'complete';
       if (js === lib.READ_SETUP_JS) return setupRead;
+      if (js === 'document.readyState') return 'complete';
+      if (js.includes('admin_passwd')) { loggedIn = true; return { ok: true, via: 'sendit' }; }
       throw new Error('unexpected script');
     },
   };
   const res = lib.deployPin({ releaseHash: '3389689', creds: { user: 'u', pass: 'p' }, session, dryRun: true, rollbackDir: fs.mkdtempSync(path.join(os.tmpdir(), 'bj-rb-')) });
   assert.equal(res.status, 'already-pinned');
   assert.equal(navigations[0][1], lib.LOGIN_URL, 'task tab opens on the alert-free login page');
-  assert.ok(evaluated.some((js) => js.includes('admin_userid')), 'real login form submitted');
+  assert.ok(evaluated.some((js) => js !== lib.READ_SETUP_JS && js.includes('admin_passwd')), 'real login form submitted');
 });
 
 test('tab created by this process is closed even when acquisition failed before ownership was marked', () => {
