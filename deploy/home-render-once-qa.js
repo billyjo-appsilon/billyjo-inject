@@ -1,4 +1,5 @@
 'use strict';
+require('./browser-launch-safety').forbidLegacyBrowserLaunch(__filename);
 
 const fs = require('fs');
 const path = require('path');

@@ -1,3 +1,4 @@
+require('./browser-launch-safety').forbidLegacyBrowserLaunch(__filename);
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');

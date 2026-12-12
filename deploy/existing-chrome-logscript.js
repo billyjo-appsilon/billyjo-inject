@@ -25,6 +25,7 @@ const ADMIN_ORIGIN = 'https://adminnew.rental-shop.net';
 const SETUP_URL = `${ADMIN_ORIGIN}/html/basic/setup`;
 const ADMIN_HOST = 'adminnew.rental-shop.net';
 const ROLLBACK_DIR = '/Users/appsilon/.openclaw/state/billyjo-logscript-rollback';
+const TASK_TAB_OWNER = 'billyjo-inject-deploy-v1';
 const HASH_RE = /^[0-9a-f]{7,40}$/i;
 const LOADER_RE = /billyjo-inject@([0-9a-f]{7,40})\/inject(?:\.min)?\.js/gi;
 
@@ -190,7 +191,7 @@ function createChromeSession(deps = {}) {
   });
   const guard = deps.guard || (() => assertChromeTargetSafe(deps));
   const sleep = deps.sleep || sleepMs;
-  const state = { windowId: null, tabId: null, created: false };
+  const state = { windowId: null, tabId: null, created: false, taskOwned: false, owner: TASK_TAB_OWNER, ownershipVerified: false };
 
   function osa(lines) {
     guard();
@@ -202,21 +203,71 @@ function createChromeSession(deps = {}) {
     return `tab id ${state.tabId} of window id ${state.windowId}`;
   }
 
-  // Reuse an existing tab on hostSuffix; otherwise open exactly one tab in the
-  // existing front window. Never creates a window.
-  function acquireTab(host, url) {
-    const found = osa([
+  function directTabRef(windowId, tabId) {
+    if (!/^\d+$/.test(String(windowId)) || !/^\d+$/.test(String(tabId))) {
+      throw new Error('INVALID_STABLE_TAB_ID');
+    }
+    return `tab id ${tabId} of window id ${windowId}`;
+  }
+
+  function parseTabInventory(raw) {
+    return String(raw || '').split(/\r?\n/).filter(Boolean).map((line) => {
+      const [windowId, tabId, ...url] = line.split('\t');
+      return { windowId, tabId, url: url.join('\t') };
+    }).filter((tab) => /^\d+$/.test(tab.windowId) && /^\d+$/.test(tab.tabId));
+  }
+
+  function inventoryTabs(host) {
+    const raw = osa([
       'if (count of windows) is 0 then error "REAL_CHROME_WINDOW_REQUIRED"',
+      'set foundTabs to ""',
       'repeat with w in windows',
       'repeat with t in tabs of w',
-      `if URL of t contains "://${appleQuote(host)}/" then return ((id of w) as text) & "," & ((id of t) as text)`,
+      `if URL of t contains "://${appleQuote(host)}/" then set foundTabs to foundTabs & ((id of w) as text) & tab & ((id of t) as text) & tab & (URL of t) & linefeed`,
       'end repeat',
       'end repeat',
-      'return ""',
+      'return foundTabs',
     ]);
-    if (found) {
-      [state.windowId, state.tabId] = found.split(',').map((v) => v.trim());
+    return parseTabInventory(raw);
+  }
+
+  function probeOwnership(tab) {
+    const ref = directTabRef(tab.windowId, tab.tabId);
+    const javascript = `(function(){
+      var dirty=false;
+      Array.prototype.some.call(document.querySelectorAll('input,textarea,select'),function(el){
+        if(el.type==='checkbox'||el.type==='radio') dirty=dirty||(el.checked!==el.defaultChecked);
+        else if(el.tagName==='SELECT') dirty=dirty||Array.prototype.some.call(el.options,function(o){return o.selected!==o.defaultSelected;});
+        else dirty=dirty||(String(el.value)!==String(el.defaultValue));
+        return dirty;
+      });
+      if(!dirty) dirty=Array.prototype.some.call(document.querySelectorAll('[contenteditable="true"]'),function(el){return (el.textContent||'').trim()!=='';});
+      return JSON.stringify({owner:window.name||'',dirty:dirty,href:location.href});
+    })()`;
+    const raw = osa([`return execute ${ref} javascript "${appleQuote(javascript)}"`]);
+    try { return JSON.parse(raw); } catch { return { owner: '', dirty: true, unparseable: true }; }
+  }
+
+  function markOwned() {
+    const result = evaluate(`(function(){window.name=${JSON.stringify(TASK_TAB_OWNER)};return JSON.stringify({owner:window.name});})()`);
+    if (!result || result.owner !== TASK_TAB_OWNER) throw new Error('TASK_TAB_OWNERSHIP_MARK_FAILED');
+    state.ownershipVerified = true;
+  }
+
+  // Reuse only a clean tab carrying our explicit ownership marker. A random
+  // pre-existing admin tab may contain human input, so host matching alone is
+  // never permission to navigate it. Otherwise create exactly one task-owned
+  // tab in the existing verified window. Never creates a window.
+  function acquireTab(host, url) {
+    const candidates = inventoryTabs(host);
+    const reusable = candidates.map((tab) => ({ tab, probe: probeOwnership(tab) }))
+      .find(({ probe }) => probe.owner === TASK_TAB_OWNER && probe.dirty === false);
+    if (reusable) {
+      state.windowId = reusable.tab.windowId;
+      state.tabId = reusable.tab.tabId;
       state.created = false;
+      state.ownershipVerified = true;
+      state.taskOwned = true;
       return { ...state };
     }
     const made = osa([
@@ -227,7 +278,9 @@ function createChromeSession(deps = {}) {
     ]);
     [state.windowId, state.tabId] = made.split(',').map((v) => v.trim());
     state.created = true;
-    sleep(3000);
+    waitForLoad();
+    markOwned();
+    state.taskOwned = true;
     return { ...state };
   }
 
@@ -241,6 +294,7 @@ function createChromeSession(deps = {}) {
   }
 
   function navigate(target) {
+    if (!state.ownershipVerified) throw new Error('TASK_TAB_OWNERSHIP_NOT_VERIFIED');
     osa([`set URL of ${tabRef()} to "${appleQuote(target)}"`]);
     return waitForLoad();
   }
@@ -260,9 +314,15 @@ function createChromeSession(deps = {}) {
   }
 
   function closeIfCreated() {
-    if (!state.created || !state.tabId) return false;
+    if (!state.taskOwned || !state.tabId) return false;
+    const probe = probeOwnership({ windowId: state.windowId, tabId: state.tabId });
+    if (probe.owner !== TASK_TAB_OWNER) throw new Error('TASK_TAB_OWNERSHIP_LOST: refusing to close');
     osa([`close ${tabRef()}`]);
     state.created = false;
+    state.taskOwned = false;
+    state.ownershipVerified = false;
+    state.tabId = null;
+    state.windowId = null;
     return true;
   }
 
@@ -391,7 +451,7 @@ function saveLogscript(session, before, after, log) {
 function deployPin(options) {
   const {
     releaseHash, gateMode = '', creds, dryRun = false, session, log = () => {},
-    rollbackDir = ROLLBACK_DIR, rollbackContent = null, forceResave = false,
+    rollbackDir = ROLLBACK_DIR, rollbackContent = null, forceResave = false, rollbackAuthorization = null,
   } = options;
   session.acquireTab(ADMIN_HOST, SETUP_URL);
   const live = ensureLoggedInSetup(session, creds, log);
@@ -405,6 +465,7 @@ function deployPin(options) {
   const volatileFields = diffFieldNames(live.fields, live2.fields);
   let plan;
   if (rollbackContent != null) {
+    if (sha256(before) !== rollbackAuthorization) throw new Error('ROLLBACK_LIVE_SHA_AUTHORIZATION_MISMATCH');
     if (!String(rollbackContent).includes('GTM-W32HD9CG')) throw new Error('ROLLBACK_CONTENT_INVALID');
     plan = { after: String(rollbackContent), changed: String(rollbackContent) !== before, hashesBefore: loaderHashes(before), hashesAfter: loaderHashes(rollbackContent), sha256Before: sha256(before), sha256After: sha256(rollbackContent) };
   } else {
@@ -433,7 +494,7 @@ function deployPin(options) {
 }
 
 module.exports = {
-  ADMIN_HOST, SETUP_URL, ROLLBACK_DIR,
+  ADMIN_HOST, SETUP_URL, ROLLBACK_DIR, TASK_TAB_OWNER,
   appleQuote, asciiJson, assertChromeTargetSafe, createChromeSession, deployPin,
   diffFieldNames, fingerprintFields, invariantCounts, loaderHashes, loginJs,
   planLogscriptPin, resolveReleaseHash, setAndSubmitJs, READ_SETUP_JS, sha256, writeRollback,

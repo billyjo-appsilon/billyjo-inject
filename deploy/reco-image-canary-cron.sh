@@ -9,6 +9,8 @@
 #
 # cron: 30 5 * * 0 .../deploy/reco-image-canary-cron.sh >> .../deploy/.logs/reco-image-canary.log 2>&1
 set -u
+echo "LEGACY_BROWSER_ENTRYPOINT_BLOCKED: migrate this canary to the verified existing Chrome session" >&2
+exit 64
 export PATH="/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin"
 export HOME="${HOME:-/Users/appsilon}"
 

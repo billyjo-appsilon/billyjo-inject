@@ -1,3 +1,4 @@
+require('./browser-launch-safety').forbidLegacyBrowserLaunch(__filename);
 // Probe the vertical gaps between v5 homepage sections (flex order children of pageEl).
 const { chromium } = require('playwright');
 const fs = require('fs');

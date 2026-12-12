@@ -1,3 +1,4 @@
+require('./browser-launch-safety').forbidLegacyBrowserLaunch(__filename);
 /**
  * 빌리조 전제품(2544) 배치 스크레이퍼.
  * 4 병렬 페이지 + 증분 저장 (에러 시 재개 가능).

@@ -1,3 +1,4 @@
+require('./browser-launch-safety').forbidLegacyBrowserLaunch(__filename);
 // Focused element screenshots of the stacked-line captions (after state).
 const { chromium } = require('playwright');
 const fs = require('fs');
