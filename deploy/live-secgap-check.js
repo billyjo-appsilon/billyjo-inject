@@ -1,3 +1,4 @@
+require('./browser-launch-safety').forbidLegacyBrowserLaunch(__filename);
 const { chromium } = require('playwright');
 (async () => {
   const b = await chromium.launch();

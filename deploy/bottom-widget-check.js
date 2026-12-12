@@ -1,3 +1,4 @@
+require('./browser-launch-safety').forbidLegacyBrowserLaunch(__filename);
 /* 상세페이지 하단 고정 위젯 회귀 검사.
  *
  * 검사 항목:

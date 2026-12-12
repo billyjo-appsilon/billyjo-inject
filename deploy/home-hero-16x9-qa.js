@@ -1,3 +1,4 @@
+require('./browser-launch-safety').forbidLegacyBrowserLaunch(__filename);
 const fs = require('node:fs');
 const path = require('node:path');
 const { chromium } = require('playwright');

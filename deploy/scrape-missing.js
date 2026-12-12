@@ -1,3 +1,4 @@
+require('./browser-launch-safety').forbidLegacyBrowserLaunch(__filename);
 const { chromium } = require('playwright');
 const fs = require('fs');
 const missing = JSON.parse(fs.readFileSync('/tmp/missing-prods.json', 'utf-8'));

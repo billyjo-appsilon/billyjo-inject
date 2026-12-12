@@ -4,6 +4,8 @@
 # cron 예시:
 #   45 5 * * * .../deploy/bottom-widget-canary-cron.sh >> .../deploy/.logs/bottom-widget-canary.log 2>&1
 set -u
+echo "LEGACY_BROWSER_ENTRYPOINT_BLOCKED: migrate this canary to the verified existing Chrome session" >&2
+exit 64
 export PATH="/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin"
 export HOME="${HOME:-/Users/appsilon}"
 

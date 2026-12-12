@@ -1,3 +1,4 @@
+require('./browser-launch-safety').forbidLegacyBrowserLaunch(__filename);
 // Verify section gaps after change + crop the 신청방법 heading region Jun circled.
 const { chromium } = require('playwright');
 const fs = require('fs');

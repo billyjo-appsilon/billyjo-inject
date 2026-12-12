@@ -4,22 +4,6 @@
 // the verified existing Chrome session (no new browser, window or profile).
 
 const LIST_URL = 'https://www.billyjo.co.kr/html/dh_prod/prod_list/1-8';
-const CDN_HOSTS = ['https://cdn.jsdelivr.net', 'https://fastly.jsdelivr.net'];
-
-async function checkCdn(hash, fetchImpl = globalThis.fetch) {
-  const results = [];
-  for (const host of CDN_HOSTS) {
-    const url = `${host}/gh/billyjo-appsilon/billyjo-inject@${hash}/inject.min.js`;
-    try {
-      const res = await fetchImpl(url, { redirect: 'follow' });
-      const body = res.status === 200 ? await res.text() : '';
-      results.push({ host, status: res.status, bytes: body.length });
-    } catch (error) {
-      results.push({ host, status: 0, error: String(error && error.message || error).slice(0, 120) });
-    }
-  }
-  return { ok: results.every((r) => r.status === 200 && r.bytes > 100000), results };
-}
 
 const PROBE_JS = `(function(){
   var re=/billyjo-inject@([0-9a-f]{7,40})\\/inject(?:\\.min)?\\.js/i;
@@ -78,4 +62,4 @@ function verifyStorefront(session, hash, log = () => {}, { url = LIST_URL, timeo
     badgeSeenAtMs: probe.badgeSeenAt, domContentLoadedMs: probe.domContentLoaded, cards: probe.cards };
 }
 
-module.exports = { LIST_URL, PROBE_JS, checkCdn, evaluateStorefront, verifyStorefront };
+module.exports = { LIST_URL, PROBE_JS, evaluateStorefront, verifyStorefront };

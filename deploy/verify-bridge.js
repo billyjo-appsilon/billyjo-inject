@@ -1,3 +1,4 @@
+require('./browser-launch-safety').forbidLegacyBrowserLaunch(__filename);
 // Verify all stacked-line caption texts on the redesigned homepage.
 // Serves LOCAL inject.js on live billyjo.kr via route interception.
 // Usage: node verify-bridge.js <tag>   (tag = "before" | "after")

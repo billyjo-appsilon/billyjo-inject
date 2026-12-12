@@ -1,3 +1,4 @@
+require('./browser-launch-safety').forbidLegacyBrowserLaunch(__filename);
 /* 후기 섹션(#bj-reviews-root) 삽입 위치 회귀 검사.
  *
  * 배경: AI 카드(billyjo-cards)는 별도 저장소의 외부 마크업이라 구조가 예고 없이 바뀐다.

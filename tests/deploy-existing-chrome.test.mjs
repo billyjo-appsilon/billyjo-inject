@@ -10,6 +10,7 @@ const require = createRequire(import.meta.url);
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const lib = require(path.join(root, 'deploy/existing-chrome-logscript.js'));
 const live = require(path.join(root, 'deploy/existing-chrome-live-verify.js'));
+const release = require(path.join(root, 'deploy/release-preflight.js'));
 
 const GTM = "<script>window.BILLYJO_GTM_ID='GTM-W32HD9CG';</script>";
 const LIVE = [
@@ -82,13 +83,13 @@ test('Chrome guard fails closed on AppleScript target conflict and never restart
 
 function fakeChrome({ tabs, setupValue, fields, loggedIn = true }) {
   const scripts = [];
-  const state = { url: null, value: setupValue, closed: [], made: 0, loggedIn };
+  const state = { url: null, value: setupValue, closed: [], made: 0, loggedIn, newOwner: '' };
   const runOsa = (script) => {
     scripts.push(script);
     if (script.includes('make new window')) throw new Error('window creation forbidden');
     if (script.includes('repeat with t in tabs of w')) {
-      const hit = tabs.find((t) => t.url.includes('://adminnew.rental-shop.net/'));
-      return hit ? `${hit.win},${hit.id}` : '';
+      return tabs.filter((t) => t.url.includes('://adminnew.rental-shop.net/'))
+        .map((t) => `${t.win}\t${t.id}\t${t.url}`).join('\n');
     }
     if (script.includes('make new tab')) { state.made += 1; return '1,777'; }
     if (script.includes('return loading of')) return 'false';
@@ -96,6 +97,15 @@ function fakeChrome({ tabs, setupValue, fields, loggedIn = true }) {
     if (script.includes('return URL of')) return state.url || '';
     if (script.match(/close tab id (\d+)/)) { state.closed.push(script.match(/close tab id (\d+)/)[1]); return ''; }
     if (script.includes('execute tab id')) {
+      if (script.includes('window.name=')) {
+        state.newOwner = lib.TASK_TAB_OWNER;
+        return JSON.stringify({ owner: state.newOwner });
+      }
+      if (script.includes('owner:window.name')) {
+        const id = script.match(/execute tab id (\d+)/)?.[1];
+        const tab = tabs.find((item) => String(item.id) === id);
+        return JSON.stringify({ owner: tab ? (tab.owner || '') : state.newOwner, dirty: tab ? Boolean(tab.dirty) : false });
+      }
       if (script.includes('document.readyState')) return 'complete';
       if (script.includes('var next=')) {
         const js = script.slice(script.indexOf('javascript "') + 12, script.lastIndexOf('"')).replace(/\\(["\\])/g, '$1');
@@ -113,7 +123,7 @@ function fakeChrome({ tabs, setupValue, fields, loggedIn = true }) {
 
 test('deploy reuses an existing admin tab, saves pin, verifies readback, keeps rollback', () => {
   const fields = [{ name: 'google_webmaster', type: 'text', value: 'keep', checked: false }];
-  const fake = fakeChrome({ tabs: [{ win: 5, id: 42, url: 'https://adminnew.rental-shop.net/html/basic/setup' }], setupValue: LIVE, fields });
+  const fake = fakeChrome({ tabs: [{ win: 5, id: 42, url: 'https://adminnew.rental-shop.net/html/basic/setup', owner: lib.TASK_TAB_OWNER }], setupValue: LIVE, fields });
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bj-rb-'));
   const result = lib.deployPin({ releaseHash: '3389689', session: fake.session, rollbackDir: dir });
   assert.equal(result.status, 'deployed');
@@ -123,7 +133,30 @@ test('deploy reuses an existing admin tab, saves pin, verifies readback, keeps r
   assert.equal(fs.readFileSync(result.rollbackFile, 'utf8'), LIVE);
   assert.equal(fs.statSync(result.rollbackFile).mode & 0o777, 0o600);
   assert.ok(fake.scripts.every((s) => !/tab \d+ of window/.test(s) || /tab id 42 of window id 5/.test(s)));
-  assert.equal(fake.session.closeIfCreated(), false, 'pre-existing tab is never closed');
+  assert.equal(fake.session.closeIfCreated(), true, 'explicitly task-owned one-off tab is closed');
+  assert.deepEqual(fake.state.closed, ['42']);
+});
+
+
+test('unowned or dirty pre-existing admin tabs are never commandeered', () => {
+  for (const tab of [
+    { win: 5, id: 42, url: 'https://adminnew.rental-shop.net/html/basic/setup' },
+    { win: 5, id: 43, url: 'https://adminnew.rental-shop.net/html/basic/setup', owner: lib.TASK_TAB_OWNER, dirty: true },
+  ]) {
+    const fake = fakeChrome({ tabs: [tab], setupValue: lib.planLogscriptPin(LIVE, '3389689').after, fields: [] });
+    assert.equal(lib.deployPin({ releaseHash: '3389689', session: fake.session }).status, 'already-pinned');
+    assert.equal(fake.state.made, 1);
+  }
+});
+
+test('rollback requires the exact current live SHA authorization', () => {
+  const pinned = lib.planLogscriptPin(LIVE, '3389689').after;
+  const wrong = fakeChrome({ tabs: [], setupValue: pinned, fields: [] });
+  assert.throws(() => lib.deployPin({ session: wrong.session, rollbackContent: LIVE, rollbackAuthorization: '0'.repeat(64), dryRun: true }), /ROLLBACK_LIVE_SHA/);
+  const allowed = fakeChrome({ tabs: [], setupValue: pinned, fields: [] });
+  const result = lib.deployPin({ session: allowed.session, rollbackContent: LIVE, rollbackAuthorization: lib.sha256(pinned), dryRun: true, rollbackDir: fs.mkdtempSync(path.join(os.tmpdir(), 'bj-rb-')) });
+  assert.equal(result.status, 'dry-run');
+  assert.deepEqual(result.hashesAfter, ['e067885', 'e067885', 'e067885']);
 });
 
 test('deploy opens one tab in the existing window when needed, closes only that tab, and stops on no-op', () => {
@@ -225,9 +258,26 @@ test('storefront verdict requires pinned hash, badges and both Icon rows', () =>
   assert.equal(live.evaluateStorefront({ ...probe, cards: [{ ...probe.cards[0], reward: false }, probe.cards[1]] }, '3389689').iconProOk, false);
 });
 
-test('checkCdn requires both jsDelivr hosts to serve the bundle', async () => {
-  const ok = await live.checkCdn('3389689', async () => ({ status: 200, text: async () => 'x'.repeat(200000) }));
+test('CDN preflight requires exact source bytes, equal minified bytes, and release markers', async () => {
+  const source = Buffer.from(`/* ${release.REQUIRED_MARKERS.join(' ')} */\nsource`);
+  const minified = Buffer.from(`/* ${release.REQUIRED_MARKERS.join(' ')} */${'x'.repeat(200000)}`);
+  const local = { hash: '3389689', sourceSha256: release.sha256Buffer(source), requiredMarkers: release.REQUIRED_MARKERS };
+  const ok = await release.preflightCdnRelease(local, async (url) => {
+    const body = url.endsWith('/inject.js') ? source : minified;
+    return { status: 200, arrayBuffer: async () => body };
+  });
   assert.equal(ok.ok, true);
-  const bad = await live.checkCdn('3389689', async (u) => ({ status: u.includes('fastly') ? 404 : 200, text: async () => 'x'.repeat(200000) }));
+  const bad = await release.preflightCdnRelease(local, async (url) => {
+    if (url.includes('fastly') && url.endsWith('/inject.min.js')) return { status: 404, arrayBuffer: async () => Buffer.alloc(0) };
+    const body = url.endsWith('/inject.js') ? source : minified;
+    return { status: 200, arrayBuffer: async () => body };
+  });
   assert.equal(bad.ok, false);
+});
+
+test('local release preflight proves the pin commit descends from the exact artifact commit', () => {
+  const local = release.preflightLocalRelease({ repoDir: root, hash: '3389689', logscriptPath: path.join(root, 'deploy/current-logscript.html') });
+  assert.equal(local.commit.startsWith('3389689'), true);
+  assert.ok(local.sourceBytes > 100000);
+  assert.deepEqual(local.requiredMarkers, release.REQUIRED_MARKERS);
 });

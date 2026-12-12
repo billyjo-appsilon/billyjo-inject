@@ -1,3 +1,4 @@
+require('./browser-launch-safety').forbidLegacyBrowserLaunch(__filename);
 // Regression check for the desktop home product grids.
 // It serves the local inject.js over the live page, so it can run before release.
 const { chromium } = require('playwright');

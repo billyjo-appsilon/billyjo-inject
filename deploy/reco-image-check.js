@@ -1,3 +1,4 @@
+require('./browser-launch-safety').forbidLegacyBrowserLaunch(__filename);
 /* 라이브 상세페이지의 '비슷한 분들이 함께 본 제품' 카드 이미지 회귀 검사.
  *
  * 배경: 2026-07-28 — 목록에서 내려간 상품이 추천에 남아 빈 회색 박스로 노출됐다.
