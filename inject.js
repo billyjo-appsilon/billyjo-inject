@@ -6920,18 +6920,25 @@ function bjHeaderMainInit() {
         '</a></div>';
       return item;
     };
+    // 보강 카드는 삽입 전에 검증한다(삽입 후 제거하면 정렬 루프가 다시 넣어 손입력 가격이 남을 수 있음).
+    var bjSyntheticVerified = function(d) {
+      if (typeof bjPriceResolver === 'undefined' || typeof PRELOADED_PRICE_SNAPSHOT === 'undefined') return false;
+      var reg = parseInt(String(d.fee).replace(/[^0-9]/g, ''), 10);
+      return bjPriceResolver.resolve({ pid: d.no, brandText: d.brand, nameText: d.name, reg: reg }, PRELOADED_PRICE_SNAPSHOT, Date.now()).status === 'verified';
+    };
     var bjEnsureWaterPriorityCards = function() {
       var list = document.querySelector('.prod_list'); if (!list) return;
       if (!bjIsNativePopular()) return;
-      if (!bjWaterHasProd(list, ['32099','32098','32097','32096'])) {
-        list.appendChild(bjWaterCard({
-          no:'32099',
-          brand:'CHP-7220N 반값할인',
-          name:'코웨이 아이콘3 아이콘 3.0 냉온정수기',
-          img:'https://rentalshop.site/_data/file/goodsImages/ab9345e2cea9608a46ad0538a6370329.png',
-          fee:'31,900', // 상세 7년 약정 최저가 (2026-12-12 확인)
-          cardFee:'1,900'
-        }));
+      var bjWaterPriority = {
+        no:'32099',
+        brand:'CHP-7220N 반값할인',
+        name:'코웨이 아이콘3 아이콘 3.0 냉온정수기',
+        img:'https://rentalshop.site/_data/file/goodsImages/ab9345e2cea9608a46ad0538a6370329.png',
+        fee:'31,900', // 상세 7년 약정 최저가 (2026-12-12 확인)
+        cardFee:'1,900'
+      };
+      if (!bjWaterHasProd(list, ['32099','32098','32097','32096']) && bjSyntheticVerified(bjWaterPriority)) {
+        list.appendChild(bjWaterCard(bjWaterPriority));
       }
     };
     var bjIsNativePopular = function() {
@@ -7056,6 +7063,8 @@ function bjHeaderMainInit() {
       for (var i = bjIcon3Products.length - 1; i >= 0; i--) {
         var d = bjIcon3Products[i];
         if (list.querySelector('a[href*="/prod_view/'+d.no+'"]')) continue;
+        if (typeof bjPriceResolver === 'undefined' || typeof PRELOADED_PRICE_SNAPSHOT === 'undefined') continue;
+        if (bjPriceResolver.resolve({ pid: d.no, brandText: d.brand, nameText: d.name, reg: parseInt(String(d.fee).replace(/[^0-9]/g, ''), 10) }, PRELOADED_PRICE_SNAPSHOT, Date.now()).status !== 'verified') continue;
         list.insertBefore(bjIcon3Card(d), list.firstChild);
         inserted = true;
       }

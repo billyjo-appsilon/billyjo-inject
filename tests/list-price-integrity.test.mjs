@@ -349,3 +349,9 @@ test('list fee must be the lowest detail term to be labelled 최저; otherwise n
   assert.equal(r.card, null);
   assert.equal(r.reward, null);
 });
+
+test('inject-built cards are verified before insertion so a sort loop cannot re-add a stale hand price', () => {
+  assert.match(source, /if \(!bjWaterHasProd\(list, \['32099','32098','32097','32096'\]\) && bjSyntheticVerified\(bjWaterPriority\)\)/);
+  const icon3 = source.slice(source.indexOf('var bjIcon3SearchFix = function()'), source.indexOf('bjIcon3SearchFix();'));
+  assert.ok(icon3.indexOf("status !== 'verified') continue;") < icon3.indexOf('list.insertBefore(bjIcon3Card(d)'));
+});
