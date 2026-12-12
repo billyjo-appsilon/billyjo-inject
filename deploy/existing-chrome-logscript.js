@@ -464,6 +464,13 @@ function readSetup(session) {
   return r;
 }
 
+// Every navigation to the setup page is preceded by a session probe: a logged-out
+// setup page raises a blocking alert() in a real Chrome tab.
+function navigateSetup(session) {
+  if (!probeSession(session)) throw new Error('ADMIN_SESSION_LOST: refusing to open setup while logged out');
+  return session.navigate(SETUP_URL);
+}
+
 function probeSession(session) {
   const r = session.evaluate(SESSION_PROBE_JS);
   if (!r || typeof r !== 'object' || !r.ok) throw new Error(`ADMIN_SESSION_PROBE_FAILED: ${JSON.stringify(r)}`);
@@ -483,7 +490,7 @@ function ensureLoggedInSetup(session, creds, log) {
     if (!r || !r.ok) throw new Error(`ADMIN_LOGIN_REQUEST_FAILED: ${JSON.stringify(r && { ok: r.ok, status: r.status, error: r.error })}`);
     if (!probeSession(session)) throw new Error('ADMIN_LOGIN_FAILED: session still not authenticated');
   }
-  session.navigate(SETUP_URL);
+  navigateSetup(session);
   const setup = readSetup(session);
   if (!setup.ok) throw new Error(`ADMIN_SETUP_READ_FAILED: ${setup.href}`);
   return setup;
@@ -493,7 +500,7 @@ function saveLogscript(session, before, after, log) {
   const set = session.evaluate(setAndSubmitJs(sha256(before), after, true));
   if (!set || !set.ok) throw new Error(`SAVE_SET_FAILED: ${JSON.stringify(set)}`);
   log(`saved via same-origin POST ${JSON.stringify(set.posted)}`);
-  session.navigate(SETUP_URL);
+  navigateSetup(session);
   const readback = readSetup(session);
   if (!readback.ok) throw new Error('SAVE_READBACK_NOT_AUTHENTICATED');
   log(`readback length=${readback.value.length}`);
@@ -511,7 +518,7 @@ function deployPin(options) {
   // Second fresh read: proves the live value is stable and identifies fields
   // that legitimately change per page load (tokens), so they are not mistaken
   // for collateral edits after saving.
-  session.navigate(SETUP_URL);
+  navigateSetup(session);
   const live2 = readSetup(session);
   if (!live2.ok || live2.value !== before) throw new Error('LIVE_LOGSCRIPT_UNSTABLE_BETWEEN_READS');
   const volatileFields = diffFieldNames(live.fields, live2.fields);

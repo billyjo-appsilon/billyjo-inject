@@ -87,7 +87,7 @@ function arg(name) {
   } finally {
     try {
       if (session.state.tabId && !session.closeIfCreated()) {
-        // Reused pre-existing admin tab: leave it on the admin setup page.
+        // Reused pre-existing admin tab: leave it on the admin site (login page if it moved away).
         if (!String(session.url()).includes('adminnew.rental-shop.net')) session.navigate(LOGIN_URL);
       }
     } catch (error) {
