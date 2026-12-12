@@ -1,0 +1,9 @@
+{
+  "note": "Product IDs whose list-card affiliate-card price is verified daily from their own detail page (prod_view/<pid>) by scripts/update-price-snapshot.mjs. A pid listed here never falls back to a hand-entered or generic price: if its detail page cannot be fetched it is marked unverified and the card line is hidden; if the page shows no terms and a 0원 fee it is marked unavailable and is excluded from discount ordering. Add a pid only after confirming the list card and detail page describe the same product, management method and term set.",
+  "detail_url": "https://billyjo.co.kr/html/dh_prod/prod_view/{pid}",
+  "pids": [
+    "1792", "3061", "11303", "15644", "16116", "18055", "18056", "18639", "18931",
+    "20276", "23849", "23856", "24578", "27061", "27062", "32096", "32097", "32098",
+    "32099", "33070", "35200"
+  ]
+}

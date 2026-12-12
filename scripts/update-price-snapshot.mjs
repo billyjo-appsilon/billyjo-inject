@@ -1,153 +1,109 @@
 #!/usr/bin/env node
+// Daily list-card price snapshot (embedded into inject.js as PRELOADED_PRICE_SNAPSHOT).
+//
+// Sources
+//   1. Published Google price sheet (all tabs discovered from pubhtml):
+//      타사보상 렌탈료 per exact model + 점검주기(management) + 약정기간(term),
+//      bound later to a list card only when the card's displayed fee equals that
+//      tuple's 약정할인가.
+//   2. Product detail pages listed in data/price-offer-registry.json:
+//      term table, management method and affiliate-card programmes (spend tiers,
+//      promotion month) of that exact product ID.
+//
+// Semantics: see docs/price-integrity.md. Nothing is estimated; rows that do not
+// parse strictly are skipped and counted.
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import {
+  buildSnapshot,
+  indexOffers,
+  parseCsv,
+  parseDetailPage,
+  parseSheetOffers,
+} from './lib/price-offers.mjs';
 
-const root = path.resolve(new URL('..', import.meta.url).pathname);
+const root = path.resolve(fileURLToPath(new URL('..', import.meta.url)));
 const injectPath = path.join(root, 'inject.js');
+const registryPath = path.join(root, 'data', 'price-offer-registry.json');
 const sheetBase = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSkILMb-8t9BG6u4HWbJ9yeVTxhFU-puHsoiJi2tGEJUMZt7ddmXvwDXnM7HC0UGQ/pub';
 const pubHtml = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSkILMb-8t9BG6u4HWbJ9yeVTxhFU-puHsoiJi2tGEJUMZt7ddmXvwDXnM7HC0UGQ/pubhtml';
+const dryRun = process.argv.includes('--dry-run');
 
 function kstDate() {
   return new Date(Date.now() + 9 * 60 * 60 * 1000).toISOString().slice(0, 10);
 }
 
-function parseCsv(text) {
-  const rows = [];
-  let row = [];
-  let field = '';
-  let quoted = false;
-  for (let i = 0; i < text.length; i += 1) {
-    const c = text[i];
-    if (c === '"') {
-      if (quoted && text[i + 1] === '"') {
-        field += '"';
-        i += 1;
-      } else {
-        quoted = !quoted;
-      }
-    } else if (c === ',' && !quoted) {
-      row.push(field.trim());
-      field = '';
-    } else if (c === '\n' && !quoted) {
-      row.push(field.trim());
-      rows.push(row);
-      row = [];
-      field = '';
-    } else if (c !== '\r') {
-      field += c;
-    }
+async function fetchText(url, timeoutMs = 20000) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+  try {
+    const res = await fetch(url, { cache: 'no-store', signal: ctrl.signal, headers: { 'user-agent': 'Mozilla/5.0 (billyjo-price-snapshot)' } });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return await res.text();
+  } finally {
+    clearTimeout(timer);
   }
-  if (field || row.length) {
-    row.push(field.trim());
-    rows.push(row);
-  }
-  return rows;
-}
-
-function num(value) {
-  return parseInt(String(value || '').replace(/[^0-9]/g, ''), 10) || 0;
-}
-
-function modelKey(value) {
-  return String(value || '')
-    .toUpperCase()
-    .replace(/\s+/g, ' ')
-    .replace(/["']/g, '')
-    .replace(/_[^ ]*$/g, '')
-    .replace(/[(/].*$/g, '')
-    .trim();
-}
-
-function findHeader(rows) {
-  for (let i = 0; i < rows.length; i += 1) {
-    const row = rows[i] || [];
-    const normalized = row.map((cell) => String(cell || '').replace(/\s+/g, ''));
-    const modelIdx = normalized.findIndex((cell) => cell === '제품명');
-    const rewardIdx = normalized.findIndex((cell) => cell === '타사보상렌탈료');
-    if (modelIdx !== -1 && rewardIdx !== -1) {
-      return {
-        rowIndex: i,
-        nameIdx: normalized.findIndex((cell) => cell === '마케팅네임'),
-        modelIdx,
-        termIdx: normalized.findIndex((cell) => cell === '약정기간'),
-        rewardIdx,
-      };
-    }
-  }
-  return null;
-}
-
-function addModel(entryMap, key, reward, name) {
-  if (!key || reward <= 0 || !/[0-9]/.test(key)) return;
-  if (!entryMap[key] || reward < entryMap[key].reward) {
-    entryMap[key] = { reward, name };
-  }
-}
-
-function aliasKeys(key) {
-  const out = [];
-  const compact = key.replace(/\s+/g, '');
-  if (compact !== key) out.push(compact);
-  const oneLetterSuffix = compact.match(/^(.+[0-9])[A-Z]$/);
-  if (oneLetterSuffix && oneLetterSuffix[1].length >= 5) out.push(oneLetterSuffix[1]);
-  return Array.from(new Set(out)).filter((alias) => alias && alias !== key);
 }
 
 async function discoverGids() {
-  const res = await fetch(pubHtml, { cache: 'no-store' });
-  if (!res.ok) throw new Error(`published sheet html HTTP ${res.status}`);
-  const html = await res.text();
+  const html = await fetchText(pubHtml);
   return Array.from(new Set(Array.from(html.matchAll(/gid=(\d+)/g)).map((m) => Number(m[1]))));
 }
 
-const byModel = {};
 const gids = await discoverGids();
-let parsedSheets = 0;
-let parsedRows = 0;
-
+const allOffers = [];
+const sheetMeta = { gids: [], malformed: 0, promo_month: {} };
 for (const gid of gids) {
-  const url = `${sheetBase}?gid=${gid}&single=true&output=csv`;
-  const res = await fetch(url, { cache: 'no-store' });
-  if (!res.ok) throw new Error(`price sheet ${gid} HTTP ${res.status}`);
-  const rows = parseCsv(await res.text());
-  const header = findHeader(rows);
-  if (!header) continue;
-  parsedSheets += 1;
-  let model = '';
-  let marketingName = '';
+  const rows = parseCsv(await fetchText(`${sheetBase}?gid=${gid}&single=true&output=csv`));
+  const parsed = parseSheetOffers(rows, { gid });
+  if (!parsed) continue;
+  sheetMeta.gids.push(String(gid));
+  sheetMeta.malformed += parsed.malformed;
+  if (parsed.header.promoMonth) sheetMeta.promo_month[gid] = parsed.header.promoMonth;
+  allOffers.push(...parsed.offers);
+}
+const { byOffer, conflicts } = indexOffers(allOffers);
+sheetMeta.conflicts = conflicts.length;
 
-  for (let rowIndex = header.rowIndex + 1; rowIndex < rows.length; rowIndex += 1) {
-    const row = rows[rowIndex];
-    if (!row) continue;
-    if (row[header.modelIdx]) model = row[header.modelIdx];
-    if (header.nameIdx !== -1 && row[header.nameIdx]) marketingName = row[header.nameIdx];
-    if (!model || (header.termIdx !== -1 && !row[header.termIdx])) continue;
-
-    const warrantyTransfer = num(row[header.rewardIdx]);
-    if (!warrantyTransfer) continue;
-
-    const key = modelKey(model);
-    const reward = Math.max(warrantyTransfer - 10000, 0);
-    const name = marketingName || model;
-    addModel(byModel, key, reward, name);
-    aliasKeys(key).forEach((alias) => addModel(byModel, alias, reward, name));
-    parsedRows += 1;
+const registry = JSON.parse(fs.readFileSync(registryPath, 'utf8'));
+const pidFacts = {};
+for (const pid of registry.pids) {
+  const url = registry.detail_url.replace('{pid}', encodeURIComponent(pid));
+  try {
+    const facts = parseDetailPage(await fetchText(url));
+    // Model / management may be missing on some pages; the card price only needs
+    // the term table, and the trade-in binding then fails closed on its own.
+    if (!facts.unavailable && !facts.terms.length) {
+      pidFacts[pid] = { error: 'incomplete-detail' };
+    } else {
+      pidFacts[pid] = facts;
+    }
+  } catch (err) {
+    pidFacts[pid] = { error: String(err && err.message || err) };
   }
 }
 
-const payload = { ok: true, by_model: byModel };
+const payload = buildSnapshot({ byOffer, pidFacts, sheetMeta });
 const compact = JSON.stringify(payload);
-let src = fs.readFileSync(injectPath, 'utf8');
-src = src.replace(
-  /var PRELOADED_PRICE_SNAPSHOT_DATE = '[^']*';/,
-  `var PRELOADED_PRICE_SNAPSHOT_DATE = '${kstDate()}';`,
-);
-src = src.replace(
-  /var PRELOADED_PRICE_SNAPSHOT = (?:null|\{[\s\S]*?\}); \/\/ scripts\/update-price-snapshot\.mjs가 매일 최신값으로 채운다\./,
-  `var PRELOADED_PRICE_SNAPSHOT = ${compact}; // scripts/update-price-snapshot.mjs가 매일 최신값으로 채운다.`,
-);
-fs.writeFileSync(injectPath, src);
+if (compact.includes('</script')) throw new Error('snapshot contains a closing script tag');
 
+const statusCounts = Object.values(payload.by_pid).reduce((acc, p) => { acc[p.status] = (acc[p.status] || 0) + 1; return acc; }, {});
+console.log(`gids=${gids.length} parsed_sheets=${sheetMeta.gids.length} reward_offers=${allOffers.length} tuples=${Object.keys(byOffer).length} malformed_rows=${sheetMeta.malformed} conflicts=${conflicts.length} bytes=${compact.length}`);
+console.log(`detail pids: ${JSON.stringify(statusCounts)}`);
+for (const [pid, f] of Object.entries(pidFacts)) if (f.error) console.log(`  unverified ${pid}: ${f.error}`);
+
+if (dryRun) {
+  console.log(compact);
+  process.exit(0);
+}
+
+let src = fs.readFileSync(injectPath, 'utf8');
+const dateRe = /var PRELOADED_PRICE_SNAPSHOT_DATE = '[^']*';/;
+const snapRe = /var PRELOADED_PRICE_SNAPSHOT = (?:null|\{.*?\}); \/\/ scripts\/update-price-snapshot\.mjs가 매일 최신값으로 채운다\./;
+if (!dateRe.test(src) || !snapRe.test(src)) throw new Error('inject.js snapshot markers not found');
+src = src.replace(dateRe, `var PRELOADED_PRICE_SNAPSHOT_DATE = '${kstDate()}';`);
+src = src.replace(snapRe, () => `var PRELOADED_PRICE_SNAPSHOT = ${compact}; // scripts/update-price-snapshot.mjs가 매일 최신값으로 채운다.`);
+fs.writeFileSync(injectPath, src);
 console.log(`updated ${injectPath}`);
-console.log(`gids=${gids.length} parsed_sheets=${parsedSheets} rows=${parsedRows} models=${Object.keys(byModel).length} bytes=${compact.length}`);
