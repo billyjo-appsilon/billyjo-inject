@@ -1,10 +1,78 @@
 {
  "schema": "billyjo-detail-terms/v1",
- "generated_at": "2026-12-17T23:17:24Z",
+ "generated_at": "2026-12-18T08:26:01Z",
  "max_age_hours": 72,
  "products": {
+  "20655": {
+   "collected_at": "2026-12-18T08:25:10Z",
+   "terms": [
+    {
+     "months": 60,
+     "obligationMonths": 60,
+     "rentalCompany": "스마트렌탈",
+     "monthlyFee": 70900,
+     "cardFee": 45900
+    },
+    {
+     "months": 48,
+     "obligationMonths": 48,
+     "rentalCompany": "스마트렌탈",
+     "monthlyFee": 83500,
+     "cardFee": 58500
+    },
+    {
+     "months": 36,
+     "obligationMonths": 36,
+     "rentalCompany": "스마트렌탈",
+     "monthlyFee": 104900,
+     "cardFee": 79900
+    },
+    {
+     "months": 60,
+     "obligationMonths": 60,
+     "rentalCompany": "BS ON",
+     "monthlyFee": 76100,
+     "cardFee": 51100
+    },
+    {
+     "months": 48,
+     "obligationMonths": 48,
+     "rentalCompany": "BS ON",
+     "monthlyFee": 89100,
+     "cardFee": 64100
+    },
+    {
+     "months": 36,
+     "obligationMonths": 36,
+     "rentalCompany": "BS ON",
+     "monthlyFee": 111500,
+     "cardFee": 86500
+    },
+    {
+     "months": 60,
+     "obligationMonths": 60,
+     "rentalCompany": "현대렌탈서비스(유버스)",
+     "monthlyFee": 75400,
+     "cardFee": 50400
+    },
+    {
+     "months": 48,
+     "obligationMonths": 48,
+     "rentalCompany": "현대렌탈서비스(유버스)",
+     "monthlyFee": 89200,
+     "cardFee": 64200
+    },
+    {
+     "months": 36,
+     "obligationMonths": 36,
+     "rentalCompany": "현대렌탈서비스(유버스)",
+     "monthlyFee": 112700,
+     "cardFee": 87700
+    }
+   ]
+  },
   "24578": {
-   "collected_at": "2026-12-18T08:16:28Z",
+   "collected_at": "2026-12-18T08:25:31Z",
    "terms": [
     {
      "months": 84,
@@ -37,7 +105,7 @@
    ]
   },
   "24579": {
-   "collected_at": "2026-12-18T08:16:35Z",
+   "collected_at": "2026-12-18T08:25:40Z",
    "terms": [
     {
      "months": 84,
@@ -69,8 +137,76 @@
     }
    ]
   },
+  "265": {
+   "collected_at": "2026-12-18T08:25:03Z",
+   "terms": [
+    {
+     "months": 60,
+     "obligationMonths": 60,
+     "rentalCompany": "BS ON",
+     "monthlyFee": 29100,
+     "cardFee": 4100
+    },
+    {
+     "months": 48,
+     "obligationMonths": 48,
+     "rentalCompany": "BS ON",
+     "monthlyFee": 34100,
+     "cardFee": 9100
+    },
+    {
+     "months": 36,
+     "obligationMonths": 36,
+     "rentalCompany": "BS ON",
+     "monthlyFee": 42600,
+     "cardFee": 17600
+    },
+    {
+     "months": 60,
+     "obligationMonths": 60,
+     "rentalCompany": "현대렌탈서비스(유버스)",
+     "monthlyFee": 25200,
+     "cardFee": 200
+    },
+    {
+     "months": 48,
+     "obligationMonths": 48,
+     "rentalCompany": "현대렌탈서비스(유버스)",
+     "monthlyFee": 29800,
+     "cardFee": 4800
+    },
+    {
+     "months": 36,
+     "obligationMonths": 36,
+     "rentalCompany": "현대렌탈서비스(유버스)",
+     "monthlyFee": 37600,
+     "cardFee": 12600
+    },
+    {
+     "months": 60,
+     "obligationMonths": 60,
+     "rentalCompany": "스마트렌탈",
+     "monthlyFee": 22300,
+     "cardFee": null
+    },
+    {
+     "months": 48,
+     "obligationMonths": 48,
+     "rentalCompany": "스마트렌탈",
+     "monthlyFee": 26500,
+     "cardFee": 1500
+    },
+    {
+     "months": 36,
+     "obligationMonths": 36,
+     "rentalCompany": "스마트렌탈",
+     "monthlyFee": 33500,
+     "cardFee": 8500
+    }
+   ]
+  },
   "28927": {
-   "collected_at": "2026-12-18T08:17:02Z",
+   "collected_at": "2026-12-18T08:25:54Z",
    "terms": [
     {
      "months": 60,
@@ -81,8 +217,20 @@
     }
    ]
   },
+  "31192": {
+   "collected_at": "2026-12-18T08:25:24Z",
+   "terms": [
+    {
+     "months": 36,
+     "obligationMonths": 36,
+     "rentalCompany": "위더스렌탈",
+     "monthlyFee": 112000,
+     "cardFee": null
+    }
+   ]
+  },
   "32099": {
-   "collected_at": "2026-12-18T08:16:55Z",
+   "collected_at": "2026-12-18T08:25:46Z",
    "terms": [
     {
      "months": 84,
@@ -114,8 +262,20 @@
     }
    ]
   },
+  "32128": {
+   "collected_at": "2026-12-18T08:25:17Z",
+   "terms": [
+    {
+     "months": 36,
+     "obligationMonths": 36,
+     "rentalCompany": "위더스렌탈",
+     "monthlyFee": 187000,
+     "cardFee": null
+    }
+   ]
+  },
   "33907": {
-   "collected_at": "2026-12-18T08:17:17Z",
+   "collected_at": "2026-12-18T08:26:00Z",
    "terms": [
     {
      "months": 84,
