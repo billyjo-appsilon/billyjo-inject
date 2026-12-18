@@ -1,32 +1,11 @@
 {
  "schema": "billyjo-detail-terms/v1",
- "generated_at": "2026-12-18T08:26:01Z",
+ "generated_at": "2026-12-18T09:01:05Z",
  "max_age_hours": 72,
  "products": {
   "20655": {
-   "collected_at": "2026-12-18T08:25:10Z",
+   "collected_at": "2026-12-18T09:00:12Z",
    "terms": [
-    {
-     "months": 60,
-     "obligationMonths": 60,
-     "rentalCompany": "스마트렌탈",
-     "monthlyFee": 70900,
-     "cardFee": 45900
-    },
-    {
-     "months": 48,
-     "obligationMonths": 48,
-     "rentalCompany": "스마트렌탈",
-     "monthlyFee": 83500,
-     "cardFee": 58500
-    },
-    {
-     "months": 36,
-     "obligationMonths": 36,
-     "rentalCompany": "스마트렌탈",
-     "monthlyFee": 104900,
-     "cardFee": 79900
-    },
     {
      "months": 60,
      "obligationMonths": 60,
@@ -68,11 +47,32 @@
      "rentalCompany": "현대렌탈서비스(유버스)",
      "monthlyFee": 112700,
      "cardFee": 87700
+    },
+    {
+     "months": 60,
+     "obligationMonths": 60,
+     "rentalCompany": "스마트렌탈",
+     "monthlyFee": 70900,
+     "cardFee": 45900
+    },
+    {
+     "months": 48,
+     "obligationMonths": 48,
+     "rentalCompany": "스마트렌탈",
+     "monthlyFee": 83500,
+     "cardFee": 58500
+    },
+    {
+     "months": 36,
+     "obligationMonths": 36,
+     "rentalCompany": "스마트렌탈",
+     "monthlyFee": 104900,
+     "cardFee": 79900
     }
    ]
   },
   "24578": {
-   "collected_at": "2026-12-18T08:25:31Z",
+   "collected_at": "2026-12-18T09:00:34Z",
    "terms": [
     {
      "months": 84,
@@ -105,7 +105,7 @@
    ]
   },
   "24579": {
-   "collected_at": "2026-12-18T08:25:40Z",
+   "collected_at": "2026-12-18T09:00:41Z",
    "terms": [
     {
      "months": 84,
@@ -138,7 +138,7 @@
    ]
   },
   "265": {
-   "collected_at": "2026-12-18T08:25:03Z",
+   "collected_at": "2026-12-18T09:00:06Z",
    "terms": [
     {
      "months": 60,
@@ -206,7 +206,7 @@
    ]
   },
   "28927": {
-   "collected_at": "2026-12-18T08:25:54Z",
+   "collected_at": "2026-12-18T09:00:56Z",
    "terms": [
     {
      "months": 60,
@@ -218,7 +218,7 @@
    ]
   },
   "31192": {
-   "collected_at": "2026-12-18T08:25:24Z",
+   "collected_at": "2026-12-18T09:00:27Z",
    "terms": [
     {
      "months": 36,
@@ -230,7 +230,7 @@
    ]
   },
   "32099": {
-   "collected_at": "2026-12-18T08:25:46Z",
+   "collected_at": "2026-12-18T09:00:49Z",
    "terms": [
     {
      "months": 84,
@@ -263,7 +263,7 @@
    ]
   },
   "32128": {
-   "collected_at": "2026-12-18T08:25:17Z",
+   "collected_at": "2026-12-18T09:00:19Z",
    "terms": [
     {
      "months": 36,
@@ -275,7 +275,7 @@
    ]
   },
   "33907": {
-   "collected_at": "2026-12-18T08:26:00Z",
+   "collected_at": "2026-12-18T09:01:03Z",
    "terms": [
     {
      "months": 84,
