@@ -1,8 +1,34 @@
 {
  "schema": "billyjo-detail-terms/v1",
- "generated_at": "2026-12-18T09:01:05Z",
- "max_age_hours": 72,
+ "generated_at": "2026-12-18T12:57:06Z",
+ "max_age_hours": 840,
  "products": {
+  "1792": {
+   "collected_at": "2026-12-18T12:55:19Z",
+   "terms": [
+    {
+     "months": 72,
+     "obligationMonths": 72,
+     "rentalCompany": "코웨이",
+     "monthlyFee": 48900,
+     "cardFee": 18900
+    },
+    {
+     "months": 60,
+     "obligationMonths": 60,
+     "rentalCompany": "코웨이",
+     "monthlyFee": 50400,
+     "cardFee": 20400
+    },
+    {
+     "months": 60,
+     "obligationMonths": 36,
+     "rentalCompany": "코웨이",
+     "monthlyFee": 52900,
+     "cardFee": 22900
+    }
+   ]
+  },
   "20655": {
    "collected_at": "2026-12-18T09:00:12Z",
    "terms": [
@@ -137,6 +163,39 @@
     }
    ]
   },
+  "2623": {
+   "collected_at": "2026-12-18T12:55:46Z",
+   "terms": [
+    {
+     "months": 72,
+     "obligationMonths": 72,
+     "rentalCompany": "현대렌탈서비스(유버스)",
+     "monthlyFee": 19900,
+     "cardFee": null
+    },
+    {
+     "months": 60,
+     "obligationMonths": 60,
+     "rentalCompany": "현대렌탈서비스(유버스)",
+     "monthlyFee": 21900,
+     "cardFee": null
+    },
+    {
+     "months": 48,
+     "obligationMonths": 48,
+     "rentalCompany": "현대렌탈서비스(유버스)",
+     "monthlyFee": 24900,
+     "cardFee": null
+    },
+    {
+     "months": 36,
+     "obligationMonths": 36,
+     "rentalCompany": "현대렌탈서비스(유버스)",
+     "monthlyFee": 27900,
+     "cardFee": 2900
+    }
+   ]
+  },
   "265": {
    "collected_at": "2026-12-18T09:00:06Z",
    "terms": [
@@ -229,6 +288,32 @@
     }
    ]
   },
+  "3209": {
+   "collected_at": "2026-12-18T12:56:12Z",
+   "terms": [
+    {
+     "months": 72,
+     "obligationMonths": 72,
+     "rentalCompany": "코웨이",
+     "monthlyFee": 55900,
+     "cardFee": 25900
+    },
+    {
+     "months": 60,
+     "obligationMonths": 60,
+     "rentalCompany": "코웨이",
+     "monthlyFee": 57400,
+     "cardFee": 27400
+    },
+    {
+     "months": 60,
+     "obligationMonths": 36,
+     "rentalCompany": "코웨이",
+     "monthlyFee": 59900,
+     "cardFee": 29900
+    }
+   ]
+  },
   "32099": {
    "collected_at": "2026-12-18T09:00:49Z",
    "terms": [
@@ -304,6 +389,39 @@
      "rentalCompany": "코웨이",
      "monthlyFee": 34900,
      "cardFee": 4900
+    }
+   ]
+  },
+  "4358": {
+   "collected_at": "2026-12-18T12:56:39Z",
+   "terms": [
+    {
+     "months": 84,
+     "obligationMonths": 84,
+     "rentalCompany": "코웨이",
+     "monthlyFee": 20900,
+     "cardFee": null
+    },
+    {
+     "months": 72,
+     "obligationMonths": 72,
+     "rentalCompany": "코웨이",
+     "monthlyFee": 21900,
+     "cardFee": null
+    },
+    {
+     "months": 60,
+     "obligationMonths": 60,
+     "rentalCompany": "코웨이",
+     "monthlyFee": 22900,
+     "cardFee": null
+    },
+    {
+     "months": 60,
+     "obligationMonths": 36,
+     "rentalCompany": "코웨이",
+     "monthlyFee": 23900,
+     "cardFee": null
     }
    ]
   }
