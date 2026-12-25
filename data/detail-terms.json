@@ -1,6 +1,6 @@
 {
  "schema": "billyjo-detail-terms/v1",
- "generated_at": "2026-12-18T12:57:06Z",
+ "generated_at": "2026-12-25T18:02:11Z",
  "max_age_hours": 840,
  "products": {
   "1792": {
@@ -26,6 +26,98 @@
      "rentalCompany": "코웨이",
      "monthlyFee": 52900,
      "cardFee": 22900
+    }
+   ]
+  },
+  "18930": {
+   "collected_at": "2026-12-25T17:45:10Z",
+   "terms": [
+    {
+     "months": 60,
+     "obligationMonths": 60,
+     "rentalCompany": "쿠쿠",
+     "monthlyFee": 20900,
+     "cardFee": null
+    },
+    {
+     "months": 60,
+     "obligationMonths": 48,
+     "rentalCompany": "쿠쿠",
+     "monthlyFee": 22900,
+     "cardFee": null
+    },
+    {
+     "months": 60,
+     "obligationMonths": 36,
+     "rentalCompany": "쿠쿠",
+     "monthlyFee": 24900,
+     "cardFee": null
+    }
+   ]
+  },
+  "20179": {
+   "collected_at": "2026-12-25T17:45:37Z",
+   "terms": [
+    {
+     "months": 72,
+     "obligationMonths": 72,
+     "rentalCompany": "현대렌탈서비스(유버스)",
+     "monthlyFee": 26900,
+     "cardFee": 1900
+    },
+    {
+     "months": 60,
+     "obligationMonths": 60,
+     "rentalCompany": "현대렌탈서비스(유버스)",
+     "monthlyFee": 28900,
+     "cardFee": 3900
+    },
+    {
+     "months": 48,
+     "obligationMonths": 48,
+     "rentalCompany": "현대렌탈서비스(유버스)",
+     "monthlyFee": 32900,
+     "cardFee": 7900
+    },
+    {
+     "months": 36,
+     "obligationMonths": 36,
+     "rentalCompany": "현대렌탈서비스(유버스)",
+     "monthlyFee": 37900,
+     "cardFee": 12900
+    }
+   ]
+  },
+  "20277": {
+   "collected_at": "2026-12-25T17:46:04Z",
+   "terms": [
+    {
+     "months": 84,
+     "obligationMonths": 84,
+     "rentalCompany": "쿠쿠",
+     "monthlyFee": 40900,
+     "cardFee": 10900
+    },
+    {
+     "months": 72,
+     "obligationMonths": 72,
+     "rentalCompany": "쿠쿠",
+     "monthlyFee": 42900,
+     "cardFee": 12900
+    },
+    {
+     "months": 60,
+     "obligationMonths": 60,
+     "rentalCompany": "쿠쿠",
+     "monthlyFee": 44900,
+     "cardFee": 14900
+    },
+    {
+     "months": 60,
+     "obligationMonths": 36,
+     "rentalCompany": "쿠쿠",
+     "monthlyFee": 50900,
+     "cardFee": 20900
     }
    ]
   },
@@ -97,6 +189,254 @@
     }
    ]
   },
+  "22062": {
+   "collected_at": "2026-12-25T17:46:30Z",
+   "terms": [
+    {
+     "months": 84,
+     "obligationMonths": 84,
+     "rentalCompany": "쿠쿠",
+     "monthlyFee": 43900,
+     "cardFee": 13900
+    },
+    {
+     "months": 72,
+     "obligationMonths": 72,
+     "rentalCompany": "쿠쿠",
+     "monthlyFee": 45900,
+     "cardFee": 15900
+    },
+    {
+     "months": 60,
+     "obligationMonths": 60,
+     "rentalCompany": "쿠쿠",
+     "monthlyFee": 47900,
+     "cardFee": 17900
+    },
+    {
+     "months": 60,
+     "obligationMonths": 36,
+     "rentalCompany": "쿠쿠",
+     "monthlyFee": 54900,
+     "cardFee": 24900
+    }
+   ]
+  },
+  "22063": {
+   "collected_at": "2026-12-25T17:46:56Z",
+   "terms": [
+    {
+     "months": 84,
+     "obligationMonths": 84,
+     "rentalCompany": "쿠쿠",
+     "monthlyFee": 41900,
+     "cardFee": 11900
+    },
+    {
+     "months": 72,
+     "obligationMonths": 72,
+     "rentalCompany": "쿠쿠",
+     "monthlyFee": 43900,
+     "cardFee": 13900
+    },
+    {
+     "months": 60,
+     "obligationMonths": 60,
+     "rentalCompany": "쿠쿠",
+     "monthlyFee": 45900,
+     "cardFee": 15900
+    },
+    {
+     "months": 60,
+     "obligationMonths": 36,
+     "rentalCompany": "쿠쿠",
+     "monthlyFee": 51900,
+     "cardFee": 21900
+    }
+   ]
+  },
+  "22064": {
+   "collected_at": "2026-12-25T17:47:22Z",
+   "terms": [
+    {
+     "months": 72,
+     "obligationMonths": 72,
+     "rentalCompany": "세스코",
+     "monthlyFee": 41900,
+     "cardFee": 16900
+    },
+    {
+     "months": 60,
+     "obligationMonths": 60,
+     "rentalCompany": "세스코",
+     "monthlyFee": 43900,
+     "cardFee": 18900
+    },
+    {
+     "months": 36,
+     "obligationMonths": 36,
+     "rentalCompany": "세스코",
+     "monthlyFee": 47900,
+     "cardFee": 22900
+    }
+   ]
+  },
+  "22722": {
+   "collected_at": "2026-12-25T17:47:49Z",
+   "terms": [
+    {
+     "months": 60,
+     "obligationMonths": 60,
+     "rentalCompany": "청호나이스",
+     "monthlyFee": 23900,
+     "cardFee": null
+    },
+    {
+     "months": 60,
+     "obligationMonths": 36,
+     "rentalCompany": "청호나이스",
+     "monthlyFee": 23900,
+     "cardFee": null
+    }
+   ]
+  },
+  "22730": {
+   "collected_at": "2026-12-25T17:48:15Z",
+   "terms": [
+    {
+     "months": 60,
+     "obligationMonths": 60,
+     "rentalCompany": "청호나이스",
+     "monthlyFee": 44900,
+     "cardFee": 14900
+    },
+    {
+     "months": 60,
+     "obligationMonths": 36,
+     "rentalCompany": "청호나이스",
+     "monthlyFee": 47900,
+     "cardFee": 17900
+    }
+   ]
+  },
+  "24308": {
+   "collected_at": "2026-12-25T17:48:42Z",
+   "terms": [
+    {
+     "months": 84,
+     "obligationMonths": 84,
+     "rentalCompany": "SK매직",
+     "monthlyFee": 15900,
+     "cardFee": null
+    },
+    {
+     "months": 72,
+     "obligationMonths": 72,
+     "rentalCompany": "SK매직",
+     "monthlyFee": 16900,
+     "cardFee": null
+    },
+    {
+     "months": 60,
+     "obligationMonths": 60,
+     "rentalCompany": "SK매직",
+     "monthlyFee": 17900,
+     "cardFee": null
+    },
+    {
+     "months": 60,
+     "obligationMonths": 36,
+     "rentalCompany": "SK매직",
+     "monthlyFee": 20900,
+     "cardFee": null
+    }
+   ]
+  },
+  "24309": {
+   "collected_at": "2026-12-25T17:49:08Z",
+   "terms": [
+    {
+     "months": 84,
+     "obligationMonths": 84,
+     "rentalCompany": "SK매직",
+     "monthlyFee": 18900,
+     "cardFee": null
+    },
+    {
+     "months": 72,
+     "obligationMonths": 72,
+     "rentalCompany": "SK매직",
+     "monthlyFee": 19900,
+     "cardFee": null
+    },
+    {
+     "months": 60,
+     "obligationMonths": 60,
+     "rentalCompany": "SK매직",
+     "monthlyFee": 20900,
+     "cardFee": null
+    },
+    {
+     "months": 60,
+     "obligationMonths": 36,
+     "rentalCompany": "SK매직",
+     "monthlyFee": 23900,
+     "cardFee": null
+    }
+   ]
+  },
+  "24311": {
+   "collected_at": "2026-12-25T17:49:34Z",
+   "terms": [
+    {
+     "months": 72,
+     "obligationMonths": 72,
+     "rentalCompany": "청호나이스",
+     "monthlyFee": 33900,
+     "cardFee": 3900
+    },
+    {
+     "months": 60,
+     "obligationMonths": 60,
+     "rentalCompany": "청호나이스",
+     "monthlyFee": 36900,
+     "cardFee": 6900
+    },
+    {
+     "months": 60,
+     "obligationMonths": 36,
+     "rentalCompany": "청호나이스",
+     "monthlyFee": 39900,
+     "cardFee": 9900
+    }
+   ]
+  },
+  "24312": {
+   "collected_at": "2026-12-25T17:50:01Z",
+   "terms": [
+    {
+     "months": 72,
+     "obligationMonths": 72,
+     "rentalCompany": "청호나이스",
+     "monthlyFee": 31900,
+     "cardFee": 1900
+    },
+    {
+     "months": 60,
+     "obligationMonths": 60,
+     "rentalCompany": "청호나이스",
+     "monthlyFee": 34900,
+     "cardFee": 4900
+    },
+    {
+     "months": 60,
+     "obligationMonths": 36,
+     "rentalCompany": "청호나이스",
+     "monthlyFee": 37900,
+     "cardFee": 7900
+    }
+   ]
+  },
   "24578": {
    "collected_at": "2026-12-18T09:00:34Z",
    "terms": [
@@ -163,6 +503,58 @@
     }
    ]
   },
+  "24580": {
+   "collected_at": "2026-12-25T17:50:28Z",
+   "terms": [
+    {
+     "months": 84,
+     "obligationMonths": 84,
+     "rentalCompany": "코웨이",
+     "monthlyFee": 41400,
+     "cardFee": 11400
+    },
+    {
+     "months": 72,
+     "obligationMonths": 72,
+     "rentalCompany": "코웨이",
+     "monthlyFee": 42900,
+     "cardFee": 12900
+    },
+    {
+     "months": 60,
+     "obligationMonths": 60,
+     "rentalCompany": "코웨이",
+     "monthlyFee": 44400,
+     "cardFee": 14400
+    },
+    {
+     "months": 60,
+     "obligationMonths": 36,
+     "rentalCompany": "코웨이",
+     "monthlyFee": 47900,
+     "cardFee": 17900
+    }
+   ]
+  },
+  "25258": {
+   "collected_at": "2026-12-25T17:50:54Z",
+   "terms": [
+    {
+     "months": 60,
+     "obligationMonths": 60,
+     "rentalCompany": "쿠쿠",
+     "monthlyFee": 29900,
+     "cardFee": null
+    },
+    {
+     "months": 60,
+     "obligationMonths": 36,
+     "rentalCompany": "쿠쿠",
+     "monthlyFee": 33900,
+     "cardFee": 3900
+    }
+   ]
+  },
   "2623": {
    "collected_at": "2026-12-18T12:55:46Z",
    "terms": [
@@ -193,6 +585,39 @@
      "rentalCompany": "현대렌탈서비스(유버스)",
      "monthlyFee": 27900,
      "cardFee": 2900
+    }
+   ]
+  },
+  "26456": {
+   "collected_at": "2026-12-25T17:51:21Z",
+   "terms": [
+    {
+     "months": 72,
+     "obligationMonths": 72,
+     "rentalCompany": "현대렌탈서비스(유버스)",
+     "monthlyFee": 20900,
+     "cardFee": null
+    },
+    {
+     "months": 60,
+     "obligationMonths": 60,
+     "rentalCompany": "현대렌탈서비스(유버스)",
+     "monthlyFee": 22900,
+     "cardFee": null
+    },
+    {
+     "months": 48,
+     "obligationMonths": 48,
+     "rentalCompany": "현대렌탈서비스(유버스)",
+     "monthlyFee": 25900,
+     "cardFee": 900
+    },
+    {
+     "months": 36,
+     "obligationMonths": 36,
+     "rentalCompany": "현대렌탈서비스(유버스)",
+     "monthlyFee": 29900,
+     "cardFee": 4900
     }
    ]
   },
@@ -264,6 +689,143 @@
     }
    ]
   },
+  "27062": {
+   "collected_at": "2026-12-25T17:51:48Z",
+   "terms": [
+    {
+     "months": 84,
+     "obligationMonths": 84,
+     "rentalCompany": "코웨이",
+     "monthlyFee": 29900,
+     "cardFee": null
+    },
+    {
+     "months": 72,
+     "obligationMonths": 72,
+     "rentalCompany": "코웨이",
+     "monthlyFee": 31900,
+     "cardFee": 1900
+    },
+    {
+     "months": 60,
+     "obligationMonths": 60,
+     "rentalCompany": "코웨이",
+     "monthlyFee": 33900,
+     "cardFee": 3900
+    },
+    {
+     "months": 60,
+     "obligationMonths": 36,
+     "rentalCompany": "코웨이",
+     "monthlyFee": 36900,
+     "cardFee": 6900
+    }
+   ]
+  },
+  "27100": {
+   "collected_at": "2026-12-25T17:52:14Z",
+   "terms": [
+    {
+     "months": 84,
+     "obligationMonths": 84,
+     "rentalCompany": "SK매직",
+     "monthlyFee": 29900,
+     "cardFee": 4900
+    },
+    {
+     "months": 72,
+     "obligationMonths": 72,
+     "rentalCompany": "SK매직",
+     "monthlyFee": 30900,
+     "cardFee": 5900
+    },
+    {
+     "months": 60,
+     "obligationMonths": 60,
+     "rentalCompany": "SK매직",
+     "monthlyFee": 32400,
+     "cardFee": 7400
+    },
+    {
+     "months": 60,
+     "obligationMonths": 36,
+     "rentalCompany": "SK매직",
+     "monthlyFee": 38900,
+     "cardFee": 13900
+    }
+   ]
+  },
+  "27936": {
+   "collected_at": "2026-12-25T17:52:41Z",
+   "terms": [
+    {
+     "months": 72,
+     "obligationMonths": 72,
+     "rentalCompany": "SK매직",
+     "monthlyFee": 26900,
+     "cardFee": 1900
+    },
+    {
+     "months": 60,
+     "obligationMonths": 60,
+     "rentalCompany": "SK매직",
+     "monthlyFee": 27900,
+     "cardFee": 2900
+    },
+    {
+     "months": 60,
+     "obligationMonths": 36,
+     "rentalCompany": "SK매직",
+     "monthlyFee": 31900,
+     "cardFee": 6900
+    }
+   ]
+  },
+  "27937": {
+   "collected_at": "2026-12-25T17:53:06Z",
+   "terms": [
+    {
+     "months": 72,
+     "obligationMonths": 72,
+     "rentalCompany": "SK매직",
+     "monthlyFee": 28900,
+     "cardFee": 3900
+    },
+    {
+     "months": 60,
+     "obligationMonths": 60,
+     "rentalCompany": "SK매직",
+     "monthlyFee": 29900,
+     "cardFee": 4900
+    },
+    {
+     "months": 60,
+     "obligationMonths": 36,
+     "rentalCompany": "SK매직",
+     "monthlyFee": 33900,
+     "cardFee": 8900
+    }
+   ]
+  },
+  "27973": {
+   "collected_at": "2026-12-25T17:53:32Z",
+   "terms": [
+    {
+     "months": 72,
+     "obligationMonths": 72,
+     "rentalCompany": "LG구독",
+     "monthlyFee": 28900,
+     "cardFee": null
+    },
+    {
+     "months": 60,
+     "obligationMonths": 60,
+     "rentalCompany": "LG구독",
+     "monthlyFee": 31900,
+     "cardFee": null
+    }
+   ]
+  },
   "28927": {
    "collected_at": "2026-12-18T09:00:56Z",
    "terms": [
@@ -273,6 +835,367 @@
      "rentalCompany": "청호나이스",
      "monthlyFee": 39900,
      "cardFee": 9900
+    }
+   ]
+  },
+  "29015": {
+   "collected_at": "2026-12-25T17:53:59Z",
+   "terms": [
+    {
+     "months": 60,
+     "obligationMonths": 60,
+     "rentalCompany": "세스코",
+     "monthlyFee": 14900,
+     "cardFee": null
+    },
+    {
+     "months": 36,
+     "obligationMonths": 36,
+     "rentalCompany": "세스코",
+     "monthlyFee": 17900,
+     "cardFee": null
+    }
+   ]
+  },
+  "29084": {
+   "collected_at": "2026-12-25T17:54:25Z",
+   "terms": [
+    {
+     "months": 60,
+     "obligationMonths": 60,
+     "rentalCompany": "KT 가전구독",
+     "monthlyFee": 34900,
+     "cardFee": null
+    },
+    {
+     "months": 48,
+     "obligationMonths": 48,
+     "rentalCompany": "KT 가전구독",
+     "monthlyFee": 43100,
+     "cardFee": null
+    },
+    {
+     "months": 36,
+     "obligationMonths": 36,
+     "rentalCompany": "KT 가전구독",
+     "monthlyFee": 56800,
+     "cardFee": null
+    },
+    {
+     "months": 60,
+     "obligationMonths": 60,
+     "rentalCompany": "LG헬로비전",
+     "monthlyFee": 39900,
+     "cardFee": 19900
+    },
+    {
+     "months": 48,
+     "obligationMonths": 48,
+     "rentalCompany": "LG헬로비전",
+     "monthlyFee": 48900,
+     "cardFee": 28900
+    },
+    {
+     "months": 36,
+     "obligationMonths": 36,
+     "rentalCompany": "LG헬로비전",
+     "monthlyFee": 63900,
+     "cardFee": 43900
+    },
+    {
+     "months": 60,
+     "obligationMonths": 60,
+     "rentalCompany": "BS ON",
+     "monthlyFee": 40800,
+     "cardFee": 15800
+    },
+    {
+     "months": 48,
+     "obligationMonths": 48,
+     "rentalCompany": "BS ON",
+     "monthlyFee": 48100,
+     "cardFee": 23100
+    },
+    {
+     "months": 36,
+     "obligationMonths": 36,
+     "rentalCompany": "BS ON",
+     "monthlyFee": 60400,
+     "cardFee": 35400
+    },
+    {
+     "months": 60,
+     "obligationMonths": 60,
+     "rentalCompany": "스마트렌탈",
+     "monthlyFee": 45900,
+     "cardFee": 20900
+    },
+    {
+     "months": 48,
+     "obligationMonths": 48,
+     "rentalCompany": "스마트렌탈",
+     "monthlyFee": 53900,
+     "cardFee": 28900
+    },
+    {
+     "months": 36,
+     "obligationMonths": 36,
+     "rentalCompany": "스마트렌탈",
+     "monthlyFee": 68500,
+     "cardFee": 43500
+    }
+   ]
+  },
+  "29809": {
+   "collected_at": "2026-12-25T17:54:51Z",
+   "terms": [
+    {
+     "months": 72,
+     "obligationMonths": 72,
+     "rentalCompany": "LG구독",
+     "monthlyFee": 27900,
+     "cardFee": null
+    },
+    {
+     "months": 60,
+     "obligationMonths": 60,
+     "rentalCompany": "LG구독",
+     "monthlyFee": 30900,
+     "cardFee": null
+    }
+   ]
+  },
+  "30077": {
+   "collected_at": "2026-12-25T17:55:17Z",
+   "terms": [
+    {
+     "months": 84,
+     "obligationMonths": 84,
+     "rentalCompany": "SK매직",
+     "monthlyFee": 29400,
+     "cardFee": 4400
+    },
+    {
+     "months": 72,
+     "obligationMonths": 72,
+     "rentalCompany": "SK매직",
+     "monthlyFee": 30900,
+     "cardFee": 5900
+    },
+    {
+     "months": 60,
+     "obligationMonths": 60,
+     "rentalCompany": "SK매직",
+     "monthlyFee": 32400,
+     "cardFee": 7400
+    },
+    {
+     "months": 60,
+     "obligationMonths": 36,
+     "rentalCompany": "SK매직",
+     "monthlyFee": 37900,
+     "cardFee": 12900
+    }
+   ]
+  },
+  "30078": {
+   "collected_at": "2026-12-25T17:55:42Z",
+   "terms": [
+    {
+     "months": 84,
+     "obligationMonths": 84,
+     "rentalCompany": "SK매직",
+     "monthlyFee": 26400,
+     "cardFee": 1400
+    },
+    {
+     "months": 72,
+     "obligationMonths": 72,
+     "rentalCompany": "SK매직",
+     "monthlyFee": 27900,
+     "cardFee": 2900
+    },
+    {
+     "months": 60,
+     "obligationMonths": 60,
+     "rentalCompany": "SK매직",
+     "monthlyFee": 29400,
+     "cardFee": 4400
+    },
+    {
+     "months": 60,
+     "obligationMonths": 36,
+     "rentalCompany": "SK매직",
+     "monthlyFee": 34900,
+     "cardFee": 9900
+    }
+   ]
+  },
+  "30618": {
+   "collected_at": "2026-12-25T17:56:07Z",
+   "terms": [
+    {
+     "months": 72,
+     "obligationMonths": 72,
+     "rentalCompany": "세스코",
+     "monthlyFee": 10900,
+     "cardFee": null
+    },
+    {
+     "months": 60,
+     "obligationMonths": 60,
+     "rentalCompany": "세스코",
+     "monthlyFee": 11900,
+     "cardFee": null
+    },
+    {
+     "months": 36,
+     "obligationMonths": 36,
+     "rentalCompany": "세스코",
+     "monthlyFee": 15900,
+     "cardFee": null
+    }
+   ]
+  },
+  "30619": {
+   "collected_at": "2026-12-25T17:56:33Z",
+   "terms": [
+    {
+     "months": 72,
+     "obligationMonths": 72,
+     "rentalCompany": "세스코",
+     "monthlyFee": 13900,
+     "cardFee": null
+    },
+    {
+     "months": 60,
+     "obligationMonths": 60,
+     "rentalCompany": "세스코",
+     "monthlyFee": 14900,
+     "cardFee": null
+    },
+    {
+     "months": 36,
+     "obligationMonths": 36,
+     "rentalCompany": "세스코",
+     "monthlyFee": 18900,
+     "cardFee": null
+    }
+   ]
+  },
+  "30620": {
+   "collected_at": "2026-12-25T17:56:59Z",
+   "terms": [
+    {
+     "months": 72,
+     "obligationMonths": 72,
+     "rentalCompany": "세스코",
+     "monthlyFee": 27900,
+     "cardFee": 2900
+    },
+    {
+     "months": 60,
+     "obligationMonths": 60,
+     "rentalCompany": "세스코",
+     "monthlyFee": 29900,
+     "cardFee": 4900
+    },
+    {
+     "months": 36,
+     "obligationMonths": 36,
+     "rentalCompany": "세스코",
+     "monthlyFee": 33900,
+     "cardFee": 8900
+    }
+   ]
+  },
+  "30621": {
+   "collected_at": "2026-12-25T17:57:24Z",
+   "terms": [
+    {
+     "months": 72,
+     "obligationMonths": 72,
+     "rentalCompany": "세스코",
+     "monthlyFee": 30900,
+     "cardFee": 5900
+    },
+    {
+     "months": 60,
+     "obligationMonths": 60,
+     "rentalCompany": "세스코",
+     "monthlyFee": 32900,
+     "cardFee": 7900
+    },
+    {
+     "months": 36,
+     "obligationMonths": 36,
+     "rentalCompany": "세스코",
+     "monthlyFee": 36900,
+     "cardFee": 11900
+    }
+   ]
+  },
+  "30622": {
+   "collected_at": "2026-12-25T17:57:51Z",
+   "terms": [
+    {
+     "months": 72,
+     "obligationMonths": 72,
+     "rentalCompany": "세스코",
+     "monthlyFee": 26900,
+     "cardFee": 1900
+    },
+    {
+     "months": 60,
+     "obligationMonths": 60,
+     "rentalCompany": "세스코",
+     "monthlyFee": 28900,
+     "cardFee": 3900
+    },
+    {
+     "months": 36,
+     "obligationMonths": 36,
+     "rentalCompany": "세스코",
+     "monthlyFee": 32900,
+     "cardFee": 7900
+    }
+   ]
+  },
+  "31187": {
+   "collected_at": "2026-12-25T17:58:16Z",
+   "terms": [
+    {
+     "months": 60,
+     "obligationMonths": 60,
+     "rentalCompany": "청호나이스",
+     "monthlyFee": 37900,
+     "cardFee": 7900
+    },
+    {
+     "months": 60,
+     "obligationMonths": 36,
+     "rentalCompany": "청호나이스",
+     "monthlyFee": 40900,
+     "cardFee": 10900
+    }
+   ]
+  },
+  "31188": {
+   "collected_at": "2026-12-25T17:58:41Z",
+   "terms": [
+    {
+     "months": 60,
+     "obligationMonths": 60,
+     "rentalCompany": "청호나이스",
+     "monthlyFee": 34900,
+     "cardFee": 4900
+    },
+    {
+     "months": 60,
+     "obligationMonths": 36,
+     "rentalCompany": "청호나이스",
+     "monthlyFee": 37900,
+     "cardFee": 7900
     }
    ]
   },
@@ -356,6 +1279,270 @@
      "rentalCompany": "위더스렌탈",
      "monthlyFee": 187000,
      "cardFee": null
+    }
+   ]
+  },
+  "32138": {
+   "collected_at": "2026-12-25T17:59:08Z",
+   "terms": [
+    {
+     "months": 60,
+     "obligationMonths": 60,
+     "rentalCompany": "현대렌탈서비스(유버스)",
+     "monthlyFee": 28900,
+     "cardFee": 3900
+    }
+   ]
+  },
+  "32139": {
+   "collected_at": "2026-12-25T17:59:33Z",
+   "terms": [
+    {
+     "months": 72,
+     "obligationMonths": 72,
+     "rentalCompany": "현대렌탈서비스(유버스)",
+     "monthlyFee": 27900,
+     "cardFee": 2900
+    },
+    {
+     "months": 60,
+     "obligationMonths": 60,
+     "rentalCompany": "현대렌탈서비스(유버스)",
+     "monthlyFee": 29900,
+     "cardFee": 4900
+    },
+    {
+     "months": 60,
+     "obligationMonths": 36,
+     "rentalCompany": "현대렌탈서비스(유버스)",
+     "monthlyFee": 33900,
+     "cardFee": 8900
+    }
+   ]
+  },
+  "32739": {
+   "collected_at": "2026-12-25T18:00:00Z",
+   "terms": [
+    {
+     "months": 60,
+     "obligationMonths": 60,
+     "rentalCompany": "KT 가전구독",
+     "monthlyFee": 59300,
+     "cardFee": null
+    },
+    {
+     "months": 48,
+     "obligationMonths": 48,
+     "rentalCompany": "KT 가전구독",
+     "monthlyFee": 73200,
+     "cardFee": null
+    },
+    {
+     "months": 36,
+     "obligationMonths": 36,
+     "rentalCompany": "KT 가전구독",
+     "monthlyFee": 96400,
+     "cardFee": null
+    },
+    {
+     "months": 60,
+     "obligationMonths": 60,
+     "rentalCompany": "BS ON",
+     "monthlyFee": 64000,
+     "cardFee": 39000
+    },
+    {
+     "months": 48,
+     "obligationMonths": 48,
+     "rentalCompany": "BS ON",
+     "monthlyFee": 75200,
+     "cardFee": 50200
+    },
+    {
+     "months": 36,
+     "obligationMonths": 36,
+     "rentalCompany": "BS ON",
+     "monthlyFee": 94300,
+     "cardFee": 69300
+    }
+   ]
+  },
+  "32740": {
+   "collected_at": "2026-12-25T18:00:26Z",
+   "terms": [
+    {
+     "months": 60,
+     "obligationMonths": 60,
+     "rentalCompany": "KT 가전구독",
+     "monthlyFee": 59300,
+     "cardFee": null
+    },
+    {
+     "months": 48,
+     "obligationMonths": 48,
+     "rentalCompany": "KT 가전구독",
+     "monthlyFee": 73200,
+     "cardFee": null
+    },
+    {
+     "months": 36,
+     "obligationMonths": 36,
+     "rentalCompany": "KT 가전구독",
+     "monthlyFee": 96400,
+     "cardFee": null
+    },
+    {
+     "months": 60,
+     "obligationMonths": 60,
+     "rentalCompany": "BS ON",
+     "monthlyFee": 64000,
+     "cardFee": 39000
+    },
+    {
+     "months": 48,
+     "obligationMonths": 48,
+     "rentalCompany": "BS ON",
+     "monthlyFee": 75200,
+     "cardFee": 50200
+    },
+    {
+     "months": 36,
+     "obligationMonths": 36,
+     "rentalCompany": "BS ON",
+     "monthlyFee": 94300,
+     "cardFee": 69300
+    }
+   ]
+  },
+  "32741": {
+   "collected_at": "2026-12-25T18:00:52Z",
+   "terms": [
+    {
+     "months": 60,
+     "obligationMonths": 60,
+     "rentalCompany": "KT 가전구독",
+     "monthlyFee": 59300,
+     "cardFee": null
+    },
+    {
+     "months": 48,
+     "obligationMonths": 48,
+     "rentalCompany": "KT 가전구독",
+     "monthlyFee": 73200,
+     "cardFee": null
+    },
+    {
+     "months": 36,
+     "obligationMonths": 36,
+     "rentalCompany": "KT 가전구독",
+     "monthlyFee": 96400,
+     "cardFee": null
+    },
+    {
+     "months": 60,
+     "obligationMonths": 60,
+     "rentalCompany": "BS ON",
+     "monthlyFee": 64000,
+     "cardFee": 39000
+    },
+    {
+     "months": 48,
+     "obligationMonths": 48,
+     "rentalCompany": "BS ON",
+     "monthlyFee": 75200,
+     "cardFee": 50200
+    },
+    {
+     "months": 36,
+     "obligationMonths": 36,
+     "rentalCompany": "BS ON",
+     "monthlyFee": 94300,
+     "cardFee": 69300
+    }
+   ]
+  },
+  "32913": {
+   "collected_at": "2026-12-25T18:01:18Z",
+   "terms": [
+    {
+     "months": 72,
+     "obligationMonths": 72,
+     "rentalCompany": "SK매직",
+     "monthlyFee": 35900,
+     "cardFee": 10900
+    },
+    {
+     "months": 60,
+     "obligationMonths": 60,
+     "rentalCompany": "SK매직",
+     "monthlyFee": 37900,
+     "cardFee": 12900
+    },
+    {
+     "months": 60,
+     "obligationMonths": 36,
+     "rentalCompany": "SK매직",
+     "monthlyFee": 41900,
+     "cardFee": 16900
+    }
+   ]
+  },
+  "32914": {
+   "collected_at": "2026-12-25T18:01:44Z",
+   "terms": [
+    {
+     "months": 72,
+     "obligationMonths": 72,
+     "rentalCompany": "SK매직",
+     "monthlyFee": 38900,
+     "cardFee": 13900
+    },
+    {
+     "months": 60,
+     "obligationMonths": 60,
+     "rentalCompany": "SK매직",
+     "monthlyFee": 40900,
+     "cardFee": 15900
+    },
+    {
+     "months": 60,
+     "obligationMonths": 36,
+     "rentalCompany": "SK매직",
+     "monthlyFee": 44900,
+     "cardFee": 19900
+    }
+   ]
+  },
+  "33059": {
+   "collected_at": "2026-12-25T18:02:10Z",
+   "terms": [
+    {
+     "months": 84,
+     "obligationMonths": 84,
+     "rentalCompany": "SK매직",
+     "monthlyFee": 51900,
+     "cardFee": 26900
+    },
+    {
+     "months": 72,
+     "obligationMonths": 72,
+     "rentalCompany": "SK매직",
+     "monthlyFee": 52900,
+     "cardFee": 27900
+    },
+    {
+     "months": 60,
+     "obligationMonths": 60,
+     "rentalCompany": "SK매직",
+     "monthlyFee": 53900,
+     "cardFee": 28900
+    },
+    {
+     "months": 60,
+     "obligationMonths": 36,
+     "rentalCompany": "SK매직",
+     "monthlyFee": 56900,
+     "cardFee": 31900
     }
    ]
   },
