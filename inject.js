@@ -3119,158 +3119,158 @@
   var LIVE1_HALF_BANNER_MASCOT = 'https://live.billyjo.co.kr/images/toss-banner-mascot.webp';
   var PRODUCTS = [
     {
-      tier: '1만원 언더', productId: '24129', brand: '웰스',
+      tier: '1만 원 이하', productId: '24129', brand: '웰스',
       model: 'WP610NWA', name: '미미 직수 무전원 정수기', price: 8900,
       rating: 4.9, reviewCount: 23,
-      gift: '추가 사은품 증정',
+      gift: '추가 사은품 지원',
       image: 'images/products/cutout-20261121/WP610NWA6.png'
     },
     {
-      tier: '1만원 언더', productId: '11327', brand: 'LG전자',
+      tier: '1만 원 이하', productId: '11327', brand: 'LG전자',
       model: 'HW300BBB', name: '퓨리케어 자연기화 가습기 3.6L', price: 9900,
       rating: 4.9, reviewCount: 58,
-      gift: '추가 사은품 증정',
+      gift: '추가 사은품 지원',
       image: 'images/products/cutout-20261121/HW300BBB.png'
     },
     {
-      tier: '1만원 언더', productId: '3657', brand: '쿠쿠',
+      tier: '1만 원 이하', productId: '3657', brand: '쿠쿠',
       model: 'CBT-G1031W', name: 'EASY 인스퓨어 비데', price: 8900,
-      gift: '추가 사은품 증정',
+      gift: '추가 사은품 지원',
       image: 'images/products/cutout-20261121/CBTG1031W.png'
     },
     {
-      tier: '1만원 언더', productId: '35287', brand: '현대렌탈케어',
+      tier: '1만 원 이하', productId: '35287', brand: '현대렌탈케어',
       model: 'HQBA300WBG', name: '더클린 멀티케어 비데', price: 8600,
-      gift: '추가 사은품 증정',
+      gift: '추가 사은품 지원',
       image: 'images/products/cutout-20261121/HQBA300WBG.png'
     },
     {
       tier: '1만원대', productId: '34614', brand: '청호나이스',
       model: 'WP-50C90621N', name: '뉴 러블리트리 정수기', regularPrice: 26900, price: 13450, discount: 64,
       rating: 4.8, reviewCount: 149,
-      gift: '공기청정기 1대 증정 대상',
+      gift: '공기청정기 1대 증정',
       benefitLine: '뉴 러블리트리 정수기 64% 할인 월 13,450원~',
       image: 'images/products/cutout-20261121/WP50C90621N12.png'
     },
     {
       tier: '1만원대', productId: '32596', brand: '청호나이스',
       model: 'BS-65D70', name: 'B700 살균 리모컨 비데', regularPrice: 20900, price: 10450, discount: 56,
-      gift: '추가 사은품 증정',
+      gift: '추가 사은품 지원',
       benefitLine: 'B700 살균 리모컨 비데 56% 할인 월 10,450원~',
       image: 'images/products/cutout-20261121/BS65D708.png'
     },
     {
       tier: '1만원대', productId: '10914', brand: '세스코',
       model: 'EWBD351', name: '스마트핏 THE슬림 냉온정수기', price: 17900,
-      gift: '추가 사은품 증정',
+      gift: '추가 사은품 지원',
       image: 'images/products/cutout-20261121/EWBD351.png'
     },
     {
       tier: '1만원대', productId: '23052', brand: '삼성',
       model: 'RT25DARAHS9', name: '일반냉장고', price: 19900,
-      gift: '추가 사은품 증정',
+      gift: '추가 사은품 지원',
       image: 'images/products/cutout-20261121/RT25DARAHS9.png'
     },
     {
       tier: '2만원대', productId: '32586', brand: '청호나이스',
       model: 'WI-37C90720N', name: 'The M 얼음정수기', regularPrice: 39900, price: 20950, discount: 54,
       rating: 4.8, reviewCount: 173,
-      gift: '공기청정기 1대 증정 대상',
+      gift: '공기청정기 1대 증정',
       benefitLine: 'The M 얼음정수기 54% 할인 월 20,950원~',
       image: 'images/products/cutout-20261121/WI37C90720N4.png'
     },
     {
       tier: '2만원대', productId: '32100', brand: '쿠쿠',
       model: 'CP-AMS100', name: '미니 100 초고온 직수 정수기', price: 28900,
-      gift: '추가 사은품 증정',
+      gift: '추가 사은품 지원',
       image: 'images/products/cutout-20261121/CPAMS100.webp'
     },
     {
       tier: '2만원대', productId: '28918', brand: '코웨이',
       model: 'AP-1125G', name: '스퀘어핏 공기청정기 11평형', price: 20400,
-      gift: '추가 사은품 증정',
+      gift: '추가 사은품 지원',
       image: 'images/products/cutout-20261121/AP1125G.webp'
     },
     {
       tier: '2만원대', productId: '27223', brand: 'LG전자',
       model: 'D502MEE53', name: '디오스 하냉장 냉장고 507L', price: 22900,
-      gift: '추가 사은품 증정',
+      gift: '추가 사은품 지원',
       image: 'images/products/cutout-20261121/D502MEE53.png'
     },
     {
       tier: '3만원대', productId: '32918', brand: '쿠쿠',
       model: 'CP-AQS100EWH', name: '제로 100 미니 얼음정수기', price: 38900,
-      gift: '추가 사은품 증정',
+      gift: '추가 사은품 지원',
       image: 'images/products/cutout-20261121/CPAQS100EWH.png'
     },
     {
       tier: '3만원대', productId: '33000', brand: '루헨스',
       model: 'WHA-440', name: '대용량 공기청정기 메가', price: 34900,
-      gift: '추가 사은품 증정',
+      gift: '추가 사은품 지원',
       image: 'images/products/cutout-20261121/WHA440.png'
     },
     {
       tier: '3만원대', productId: '22764', brand: '삼성',
       model: 'RS84DB5002CW', name: '양문형 냉장고 852L', price: 32700,
-      gift: '추가 사은품 증정',
+      gift: '추가 사은품 지원',
       image: 'images/products/cutout-20261121/RS84DB5002CW.png'
     },
     {
       tier: '3만원대', productId: '10428', brand: 'LG전자',
       model: 'AS192DSFAM', name: '퓨리케어 360˚ 알파 공기청정기', price: 33900,
-      gift: '추가 사은품 증정',
+      gift: '추가 사은품 지원',
       image: 'images/products/cutout-20261121/AS192DSFAM6.png'
     },
     {
       tier: '4만원대', productId: '35730', brand: '쿠쿠',
       model: 'CRM-D01HEMLK/HLK', name: '레스티노 매트리스 라지킹', price: 48900,
-      gift: '추가 사은품 증정',
+      gift: '추가 사은품 지원',
       image: 'images/products/cutout-20261121/CRMD01HEMLKHLK6.png'
     },
     {
       tier: '4만원대', productId: '32592', brand: '쿠쿠',
       model: 'CP-AHS101HEW', name: '제로백 슬림 플러스 얼음정수기', price: 40900,
-      gift: '추가 사은품 증정',
+      gift: '추가 사은품 지원',
       image: 'images/products/cutout-20261121/CPAHS101HEW.png'
     },
     {
       tier: '4만원대', productId: '27476', brand: '삼성',
       model: 'RS70F65Q2F', name: '양문형 냉장고 651L', price: 40500,
-      gift: '추가 사은품 증정',
+      gift: '추가 사은품 지원',
       image: 'images/products/cutout-20261121/RS70F65Q2F.png'
     },
     {
       tier: '4만원대', productId: '27503', brand: 'LG전자',
       model: 'T25PX9', name: '통돌이 세탁기 25kg', price: 40900,
-      gift: '추가 사은품 증정',
+      gift: '추가 사은품 지원',
       image: 'images/products/cutout-20261121/T25PX9.png'
     },
     {
       tier: '5만원대', productId: '29036', brand: '코웨이',
       model: 'CHPI-7420N', name: '아이콘 얼음정수기 맥스', price: 51900,
-      gift: '추가 사은품 증정',
+      gift: '추가 사은품 지원',
       image: 'images/products/cutout-20261121/CHPI7420N2.png'
     },
     {
       tier: '5만원대', productId: '33632', brand: 'LG전자',
       model: 'T876MQQ041', name: '디오스 오브제컬렉션 STEM 냉장고', price: 59900,
-      gift: '추가 사은품 증정',
+      gift: '추가 사은품 지원',
       image: 'images/products/cutout-20261121/T876MQQ041.png'
     },
     {
       tier: '5만원대', productId: '31903', brand: 'LG전자',
       model: 'SC5MBR43S', name: '스타일러 오브제컬렉션 5벌', price: 50400,
-      gift: '추가 사은품 증정',
+      gift: '추가 사은품 지원',
       image: 'images/products/cutout-20261121/SC5MBR43S.png'
     },
     {
       tier: '5만원대', productId: '32406', brand: '삼성',
       model: 'VR90F01SAG', name: '비스포크 AI 로봇청소기', price: 50600,
-      gift: '추가 사은품 증정',
+      gift: '추가 사은품 지원',
       image: 'images/products/cutout-20261121/VR90F01SAG.png'
     }
   ];
-  var TIERS = ['1만원 언더', '1만원대', '2만원대', '3만원대', '4만원대', '5만원대'];
+  var TIERS = ['1만 원 이하', '1만원대', '2만원대', '3만원대', '4만원대', '5만원대'];
   var OFFICIAL_GIFT = '정수기 렌탈 시 공기청정기 1대 증정';
   var HOME_ASSET_BASE = (function () {
     try {
@@ -3335,11 +3335,12 @@
       '.bj-hgp-flip-unit{color:#fff;font-size:12px;font-weight:800}' +
       '.bj-hgp-band{margin-top:24px}' +
       '.bj-hgp-band:first-of-type{margin-top:0}' +
-      '.bj-hgp-band-title{display:flex;align-items:center;gap:8px;margin:0 0 9px;font-size:15px;font-weight:900;color:#1e293b}' +
+      '.bj-hgp-band-title{position:relative;display:flex;align-items:center;gap:8px;margin:0 0 13px;padding:0 0 8px;font-size:15px;font-weight:900;color:#1e293b}' +
       '.bj-hgp-band-title:before{content:"";width:4px;height:15px;border-radius:99px;background:#0838f8}' +
+      '.bj-hgp-band-title:after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;border-radius:99px;background:linear-gradient(90deg,#0838f8 0%,rgba(8,56,248,.42) 42%,rgba(8,56,248,0) 100%)}' +
       '.bj-hgp-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}' +
       '.bj-hgp-card{display:flex;min-width:0;height:100%;padding:16px;flex-direction:column;border:1px solid #dbe4ff;border-radius:18px;background:#fff;color:inherit;box-shadow:0 7px 22px rgba(8,56,248,.07)}' +
-      '.bj-hgp-main{display:grid;grid-template-columns:180px minmax(0,1fr);gap:16px;min-width:0;flex:1 1 auto;color:inherit;text-decoration:none}' +
+      '.bj-hgp-main{display:grid;grid-template-columns:216px minmax(0,1fr);gap:16px;min-width:0;flex:1 1 auto;color:inherit;text-decoration:none}' +
       '.bj-hgp-image{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:1/1;border-radius:12px;background:radial-gradient(circle at 72% 24%,#fff 0%,#f8fbff 38%,#eaf2ff 70%,#dce8ff 100%);overflow:hidden;box-shadow:inset 0 0 0 1px rgba(120,155,224,.14)}' +
       '.bj-hgp-image:before{content:"";position:absolute;z-index:0;left:-14%;right:-10%;top:-28%;height:68%;border-radius:0 0 50% 50%;background:linear-gradient(145deg,rgba(255,255,255,.9),rgba(210,226,255,.42));pointer-events:none}' +
       '.bj-hgp-image:after{content:"";position:absolute;z-index:2;inset:0;background:linear-gradient(145deg,rgba(238,246,255,.04),rgba(170,202,255,.14));pointer-events:none}' +
@@ -3359,8 +3360,10 @@
       '.bj-hgp-name:hover .bj-hgp-name-track,.bj-hgp-main:focus-visible .bj-hgp-name-track{animation-play-state:paused}' +
       '@keyframes bj-hgp-name-roll{0%,14%{transform:translate3d(0,0,0)}86%,100%{transform:translate3d(calc(-1 * var(--bj-hgp-roll-distance)),0,0)}}' +
       '@media(prefers-reduced-motion:reduce){.bj-hgp-name.is-rolling .bj-hgp-name-track{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;animation:none}.bj-hgp-name.is-rolling .bj-hgp-name-copy:first-child{width:100%;overflow:hidden;text-overflow:ellipsis}.bj-hgp-name.is-rolling .bj-hgp-name-copy[aria-hidden="true"]{display:none}}' +
-      '.bj-hgp-model{position:absolute;z-index:3;right:8px;bottom:7px;width:max-content;max-width:calc(100% - 16px);padding:3px 6px;border:1px solid rgba(148,163,184,.2);border-radius:6px;background:rgba(255,255,255,.9);box-shadow:0 2px 8px rgba(15,23,42,.07);color:#64748b;font-size:10px;font-weight:700;line-height:1.2;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;backdrop-filter:blur(4px)}' +
-      '.bj-hgp-model-prefix{margin-right:3px;color:#0838f8;font-weight:900}' +
+      '.bj-hgp-model-trigger{appearance:none;position:absolute;z-index:4;right:4px;bottom:4px;display:flex;width:22px;height:22px;align-items:center;justify-content:center;padding:0;border:1px solid rgba(100,116,139,.14);border-radius:50%;background:rgba(255,255,255,.72);box-shadow:0 2px 6px rgba(15,23,42,.08);color:#64748b;font:800 15px/1 Arial,sans-serif;cursor:pointer;backdrop-filter:blur(5px)}' +
+      '.bj-hgp-model-trigger:focus-visible{outline:3px solid rgba(8,56,248,.28);outline-offset:2px}' +
+      '.bj-hgp-model-popover{position:absolute;z-index:5;right:4px;bottom:32px;width:max-content;max-width:calc(100% - 8px);padding:6px 9px;border:1px solid #cdd8f5;border-radius:8px;background:#fff;box-shadow:0 7px 20px rgba(15,23,42,.16);color:#334155;font-size:11px;font-weight:800;line-height:1.3;letter-spacing:-.01em;white-space:normal;word-break:break-all}' +
+      '.bj-hgp-model-popover[hidden]{display:none!important}' +
       '.bj-hgp-pricebox{width:100%;margin-top:10px;padding:7px 10px;border:1px solid #dbe5ff;border-radius:11px;background:#eef3ff}' +
       '.bj-hgp-regular,.bj-hgp-price{display:flex;width:100%;align-items:baseline;justify-content:space-between;gap:6px}' +
       '.bj-hgp-regular{font-size:10px;font-weight:700;color:#7c8aa2}' +
@@ -3372,7 +3375,7 @@
       '.bj-hgp-meta{display:flex;width:100%;max-width:none;align-items:center;gap:6px;margin-top:8px;flex-wrap:wrap}' +
       '.bj-hgp-reviews{display:flex;margin-left:auto;align-items:center;gap:3px;flex:0 0 auto;color:#475569;font-size:10px;font-weight:800;white-space:nowrap}' +
       '.bj-hgp-reviews strong{color:#f59e0b;font-size:12px}' +
-      '.bj-hgp-gift{display:flex;width:100%;min-height:30px;align-items:center;justify-content:center;padding:6px 9px;border-radius:11px;background:linear-gradient(135deg,#ff8a00,#ff4d00);color:#fff;font-size:12px;font-weight:900;line-height:1.25;text-align:center;word-break:keep-all;box-shadow:0 4px 10px rgba(255,77,0,.2)}' +
+      '.bj-hgp-gift{display:flex;width:100%;min-height:30px;align-items:center;justify-content:center;padding:6px 9px;border:1px solid rgba(255,138,0,.58);border-radius:11px;background:linear-gradient(135deg,#ffd000 0%,#ffb400 52%,#ff8a00 100%);color:#3a2a00;font-size:12px;font-weight:900;line-height:1.25;text-align:center;word-break:keep-all;box-shadow:0 4px 12px rgba(255,180,0,.28),inset 0 1px 0 rgba(255,255,255,.38)}' +
       '.bj-hgp-actions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:12px;padding-top:10px;border-top:1px solid #e4e9f5}' +
       '.bj-hgp-detail,.bj-hgp-cart{display:flex;min-width:0;height:34px;align-items:center;justify-content:center;border-radius:10px;font:900 13px/1 Pretendard,sans-serif;text-decoration:none;cursor:pointer}' +
       '.bj-hgp-detail{border:1px solid #cdd8f5;background:#fff;color:#345078}' +
@@ -3384,7 +3387,8 @@
       '.bj-hgp-expand:after{content:"";width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-2px) rotate(45deg);transition:transform .2s ease}' +
       '.bj-hgp-expand[aria-expanded="true"]:after{transform:translateY(2px) rotate(-135deg)}' +
       '.bj-hgp-note{margin:14px 0 0;font-size:10px;line-height:1.5;color:#64748b}' +
-      '@media(max-width:780px){#bj-home-gift-promos{margin:8px -2px 0;padding:6px 6px 0}.bj-hgp-half-banner{grid-template-columns:minmax(0,63%) minmax(0,37%);min-height:146px;border-radius:18px;margin-bottom:12px}.bj-hgp-half-copy{padding:14px 4px 14px 16px}.bj-hgp-half-copy h2{font-size:28px}.bj-hgp-half-copy p{margin-top:6px;font-size:11.5px;line-height:1.45;letter-spacing:-.03em;white-space:nowrap}.bj-hgp-month-timer{margin-top:5px;gap:4px}.bj-hgp-flip-digit{width:18px;height:24px;border-radius:5px;font-size:13px}.bj-hgp-flip-unit{font-size:9.5px}.bj-hgp-band{margin-top:20px}.bj-hgp-band-title{margin-bottom:9px;font-size:13px}.bj-hgp-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.bj-hgp-card{display:flex;padding:8px;border-radius:14px}.bj-hgp-main{display:flex;gap:0;flex-direction:column}.bj-hgp-image{min-height:0;aspect-ratio:16/10;border-radius:10px}.bj-hgp-image>img:not(.bj-hgp-brand-logo){transform:scale(1.12)}.bj-hgp-discount{top:0;left:0;padding:5px 8px;border-radius:10px 0 8px 0;font-size:9.5px}.bj-hgp-info{min-width:0;padding:6px 1px 0}.bj-hgp-brandrow{gap:3px;margin-bottom:4px}.bj-hgp-brandmark{max-width:54px;height:17px}.bj-hgp-brand-logo{width:auto;height:14.4px;max-width:54px}.bj-hgp-brand-fallback{font-size:9px}.bj-hgp-name{font-size:11.5px;line-height:1.38}.bj-hgp-model{right:6px;bottom:6px;max-width:calc(100% - 12px);padding:3px 5px;font-size:8px}.bj-hgp-pricebox{margin-top:5px;padding:5px 7px;border-radius:8px}.bj-hgp-regular{font-size:7px;line-height:1.2}.bj-hgp-price{font-size:8px;line-height:1.2}.bj-hgp-price-label{font-size:7px}.bj-hgp-price b{font-size:16px}.bj-hgp-meta{gap:3px;margin-top:5px}.bj-hgp-reviews{gap:2px;font-size:9.5px;letter-spacing:-.04em}.bj-hgp-reviews strong{font-size:10px}.bj-hgp-gift{min-height:28px;padding:5px 6px;border-radius:8px;font-size:10px}.bj-hgp-actions{gap:5px;margin-top:6px;padding-top:6px}.bj-hgp-detail,.bj-hgp-cart{height:30px;border-radius:8px;font-size:11px}.bj-hgp-expand-wrap{margin-top:18px}.bj-hgp-expand{width:100%;min-width:0;height:42px;font-size:13px}}' +
+      '@media(min-width:781px) and (max-width:1100px){.bj-hgp-main{grid-template-columns:180px minmax(0,1fr)}}' +
+      '@media(max-width:780px){#bj-home-gift-promos{margin:8px -2px 0;padding:6px 6px 0}.bj-hgp-half-banner{grid-template-columns:minmax(0,63%) minmax(0,37%);min-height:146px;border-radius:18px;margin-bottom:12px}.bj-hgp-half-copy{padding:14px 4px 14px 16px}.bj-hgp-half-copy h2{font-size:28px}.bj-hgp-half-copy p{margin-top:6px;font-size:11.5px;line-height:1.45;letter-spacing:-.03em;white-space:nowrap}.bj-hgp-month-timer{margin-top:5px;gap:4px}.bj-hgp-flip-digit{width:18px;height:24px;border-radius:5px;font-size:13px}.bj-hgp-flip-unit{font-size:9.5px}.bj-hgp-band{margin-top:20px}.bj-hgp-band-title{margin-bottom:12px;padding-bottom:7px;font-size:13px}.bj-hgp-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.bj-hgp-card{display:flex;padding:8px;border-radius:14px}.bj-hgp-main{display:flex;gap:0;flex-direction:column}.bj-hgp-image{min-height:0;aspect-ratio:4/3;border-radius:10px}.bj-hgp-image>img:not(.bj-hgp-brand-logo){transform:scale(1.12)}.bj-hgp-discount{top:0;left:0;padding:5px 8px;border-radius:10px 0 8px 0;font-size:9.5px}.bj-hgp-info{min-width:0;padding:6px 1px 0}.bj-hgp-brandrow{gap:3px;margin-bottom:4px}.bj-hgp-brandmark{max-width:54px;height:17px}.bj-hgp-brand-logo{width:auto;height:14.4px;max-width:54px}.bj-hgp-brand-fallback{font-size:9px}.bj-hgp-name{font-size:11.5px;line-height:1.38}.bj-hgp-model-trigger{right:3px;bottom:3px;width:20px;height:20px;font-size:14px}.bj-hgp-model-popover{right:3px;bottom:29px;max-width:calc(100% - 6px);padding:5px 7px;font-size:9px}.bj-hgp-pricebox{margin-top:5px;padding:5px 7px;border-radius:8px}.bj-hgp-regular{font-size:7px;line-height:1.2}.bj-hgp-price{font-size:8px;line-height:1.2}.bj-hgp-price-label{font-size:7px}.bj-hgp-price b{font-size:16px}.bj-hgp-meta{gap:3px;margin-top:5px}.bj-hgp-reviews{gap:2px;font-size:9.5px;letter-spacing:-.04em}.bj-hgp-reviews strong{font-size:10px}.bj-hgp-gift{min-height:28px;padding:5px 6px;border-radius:8px;font-size:10px}.bj-hgp-actions{gap:5px;margin-top:6px;padding-top:6px}.bj-hgp-detail,.bj-hgp-cart{height:30px;border-radius:8px;font-size:11px}.bj-hgp-expand-wrap{margin-top:18px}.bj-hgp-expand{width:100%;min-width:0;height:42px;font-size:13px}}' +
       '@media(max-width:350px){.bj-hgp-brandmark{max-width:46px}.bj-hgp-brand-logo{max-width:46px;height:13px}.bj-hgp-reviews{font-size:9px}.bj-hgp-reviews strong{font-size:9.5px}}';
     (document.head || document.documentElement).appendChild(style);
   }
@@ -3537,6 +3541,41 @@
       } catch (_error) {}
     });
   }
+  function bindHomeModelPopovers(section) {
+    function closeAll(except) {
+      section.querySelectorAll('.bj-hgp-model-trigger[aria-expanded="true"]').forEach(function (trigger) {
+        if (trigger === except) return;
+        trigger.setAttribute('aria-expanded', 'false');
+        var popover = section.querySelector('#' + trigger.getAttribute('aria-controls'));
+        if (popover) popover.hidden = true;
+      });
+    }
+    section.addEventListener('click', function (event) {
+      var trigger = event.target.closest('.bj-hgp-model-trigger');
+      if (!trigger || !section.contains(trigger)) {
+        closeAll();
+        return;
+      }
+      event.preventDefault();
+      event.stopPropagation();
+      var popover = section.querySelector('#' + trigger.getAttribute('aria-controls'));
+      if (!popover) return;
+      var opening = trigger.getAttribute('aria-expanded') !== 'true';
+      closeAll(trigger);
+      trigger.setAttribute('aria-expanded', opening ? 'true' : 'false');
+      popover.hidden = !opening;
+    });
+    section.addEventListener('keydown', function (event) {
+      if (event.key !== 'Escape') return;
+      var open = section.querySelector('.bj-hgp-model-trigger[aria-expanded="true"]');
+      if (!open) return;
+      closeAll();
+      open.focus();
+    });
+    document.addEventListener('click', function (event) {
+      if (!section.contains(event.target)) closeAll();
+    });
+  }
   function bindHomeProductNameRoll(section) {
     var names = Array.prototype.slice.call(section.querySelectorAll('.bj-hgp-name'));
     function refresh(name) {
@@ -3589,13 +3628,13 @@
         ? '<div class="bj-hgp-reviews" aria-label="평점 ' + p.rating + '점, 후기 ' + p.reviewCount + '개"><strong aria-hidden="true">★</strong><span>' + p.rating + ' · 후기 ' + won(p.reviewCount) + '개</span></div>'
         : '';
       var logo = BRAND_LOGOS[p.brand];
-      var brand = '<div class="bj-hgp-brandmark">' + (logo && HOME_ASSET_BASE
-        ? '<img class="bj-hgp-brand-logo" src="' + HOME_ASSET_BASE + logo + '" alt="' + p.brand + ' 로고"><span class="bj-hgp-brand-fallback" hidden>' + p.brand + '</span>'
+      var brand = '<div class="bj-hgp-brandmark">' + (logo
+        ? '<img class="bj-hgp-brand-logo" src="' + homeAssetUrl(logo) + '" alt="' + p.brand + ' 로고"><span class="bj-hgp-brand-fallback" hidden>' + p.brand + '</span>'
         : '<span class="bj-hgp-brand-fallback">' + p.brand + '</span>') + '</div>';
       return '<article class="bj-hgp-card" data-bj-hgp-product="' + p.productId + '" data-bj-hgp-tier="' + p.tier + '"' +
         (isExtra ? ' data-bj-hgp-extra hidden' : '') + '>' +
         '<a class="bj-hgp-main" href="/html/dh_prod/prod_view/' + p.productId + '">' +
-        '<div class="bj-hgp-image" data-bj-product-cutout="true"><img src="' + homeAssetUrl(p.image) + '" alt="' + p.name + '" loading="lazy" decoding="async">' + badge + '<div class="bj-hgp-model" aria-label="모델명 ' + p.model + '"><span class="bj-hgp-model-prefix" aria-hidden="true">(i)</span>' + p.model + '</div></div>' +
+        '<div class="bj-hgp-image" data-bj-product-cutout="true"><img src="' + homeAssetUrl(p.image) + '" alt="' + p.name + '" loading="lazy" decoding="async">' + badge + '<button type="button" class="bj-hgp-model-trigger" aria-label="' + p.name + ' 모델명 보기" aria-expanded="false" aria-controls="bj-hgp-model-' + p.productId + '">ⓘ</button><span id="bj-hgp-model-' + p.productId + '" class="bj-hgp-model-popover" role="status" hidden>모델명 ' + p.model + '</span></div>' +
         '<div class="bj-hgp-info"><div class="bj-hgp-brandrow">' + brand + reviews + '</div><div class="bj-hgp-name" title="' + p.name + '"><span class="bj-hgp-name-track"><span class="bj-hgp-name-copy">' + p.name + '</span><span class="bj-hgp-name-copy" aria-hidden="true">' + p.name + '</span></span></div>' +
         price + '<div class="bj-hgp-meta"><div class="bj-hgp-gift">' + p.gift + '</div></div></div></a>' +
         '<div class="bj-hgp-actions"><a class="bj-hgp-detail" href="/html/dh_prod/prod_view/' + p.productId + '">상세보기</a>' +
@@ -3624,6 +3663,7 @@
     });
     bindHomeCartButtons(section);
     bindHomePromoToggle(section);
+    bindHomeModelPopovers(section);
     v5.appendChild(section);
     bindHomeProductNameRoll(section);
     startHomeMonthCountdown(section);

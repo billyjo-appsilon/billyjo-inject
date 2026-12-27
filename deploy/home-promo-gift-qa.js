@@ -31,7 +31,7 @@ const productAssetDir = path.join(__dirname, '..', 'images', 'products', 'cutout
   for (const testCase of cases) {
     const page = await browser.newPage({ viewport: testCase });
     let cartPostBody = '';
-    await page.route(/cdn\.jsdelivr\.net\/gh\/billyjo-appsilon\/billyjo-inject@[^/]+\/inject(?:\.min)?\.js/, async (route) => {
+    await page.route(/(?:cdn|fastly)\.jsdelivr\.net\/gh\/billyjo-appsilon\/billyjo-inject(?:@[^/]+)?\/inject(?:\.min)?\.js/, async (route) => {
       await route.fulfill({ status: 200, contentType: 'application/javascript; charset=utf-8', body: injectSource });
     });
     await page.route('**/images/brands/*-horizontal-20261119.png', async (route) => {
@@ -112,10 +112,21 @@ const productAssetDir = path.join(__dirname, '..', 'images', 'products', 'cutout
           products.concat(logos, [banner]).every((image) => image.complete && image.naturalWidth > 0);
       }, null, { timeout: 30000 });
     } catch (error) {
-      const failedImages = await page.evaluate(() => [...document.querySelectorAll('#bj-home-gift-promos img')]
-        .filter((image) => !image.complete || image.naturalWidth === 0)
-        .map((image) => image.src));
-      throw new Error(`${testCase.name}: image load timeout (${failedImages.join(', ')})`, { cause: error });
+      const imageState = await page.evaluate(() => {
+        const products = [...document.querySelectorAll('#bj-home-gift-promos .bj-hgp-image > img:not(.bj-hgp-brand-logo)')];
+        const logos = [...document.querySelectorAll('#bj-home-gift-promos .bj-hgp-brand-logo')];
+        const banner = document.querySelector('#bj-home-gift-promos .bj-hgp-half-visual img');
+        return {
+          productCount: products.length,
+          logoCount: logos.length,
+          bannerFound: Boolean(banner),
+          bannerLoaded: Boolean(banner && banner.complete && banner.naturalWidth > 0),
+          failedImages: [...document.querySelectorAll('#bj-home-gift-promos img')]
+            .filter((image) => !image.complete || image.naturalWidth === 0)
+            .map((image) => image.src),
+        };
+      });
+      throw new Error(`${testCase.name}: image load timeout (${JSON.stringify(imageState)})`, { cause: error });
     }
     const cutoutScreenshotDir = String(process.env.BILLYJO_CUTOUT_SCREENSHOT_DIR || '').trim();
     if (testCase.name === 'mobile' && cutoutScreenshotDir) {
@@ -170,6 +181,7 @@ const productAssetDir = path.join(__dirname, '..', 'images', 'products', 'cutout
           })(),
           cardWidth: card.getBoundingClientRect().width,
           imageWidth: card.querySelector('.bj-hgp-image').getBoundingClientRect().width,
+          imageHeight: card.querySelector('.bj-hgp-image').getBoundingClientRect().height,
           badgeTopOffset: (() => {
             const imageRect = card.querySelector('.bj-hgp-image').getBoundingClientRect();
             const badge = card.querySelector('.bj-hgp-discount');
@@ -239,16 +251,26 @@ const productAssetDir = path.join(__dirname, '..', 'images', 'products', 'cutout
           })(),
           modelPlacement: (() => {
             const image = card.querySelector('.bj-hgp-image').getBoundingClientRect();
-            const node = card.querySelector('.bj-hgp-model');
-            const model = node.getBoundingClientRect();
+            const trigger = card.querySelector('.bj-hgp-model-trigger');
+            const popover = card.querySelector('.bj-hgp-model-popover');
+            const model = trigger.getBoundingClientRect();
             return {
-              position: getComputedStyle(node).position,
-              parentIsImage: node.parentElement.classList.contains('bj-hgp-image'),
+              position: getComputedStyle(trigger).position,
+              parentIsImage: trigger.parentElement.classList.contains('bj-hgp-image'),
               insideImage: model.left >= image.left && model.right <= image.right && model.top >= image.top && model.bottom <= image.bottom,
               bottomGap: image.bottom - model.bottom,
               rightGap: image.right - model.right,
-              text: node.textContent.replace(/\s+/g, ' ').trim(),
-              ariaLabel: node.getAttribute('aria-label') || '',
+              width: model.width,
+              height: model.height,
+              backgroundColor: getComputedStyle(trigger).backgroundColor,
+              color: getComputedStyle(trigger).color,
+              text: trigger.textContent.trim(),
+              ariaLabel: trigger.getAttribute('aria-label') || '',
+              expanded: trigger.getAttribute('aria-expanded'),
+              controls: trigger.getAttribute('aria-controls'),
+              popoverId: popover.id,
+              popoverText: popover.textContent.replace(/\s+/g, ' ').trim(),
+              popoverHidden: popover.hidden,
             };
           })(),
           giftBackground: getComputedStyle(card.querySelector('.bj-hgp-gift')).backgroundImage,
@@ -333,6 +355,15 @@ const productAssetDir = path.join(__dirname, '..', 'images', 'products', 'cutout
           tier: band.getAttribute('data-bj-hgp-band'),
           cardCount: band.querySelectorAll('.bj-hgp-card').length,
           columnCount: getComputedStyle(band.querySelector('.bj-hgp-grid')).gridTemplateColumns.split(' ').length,
+          titleSeparator: (() => {
+            const title = band.querySelector('.bj-hgp-band-title');
+            const style = getComputedStyle(title, '::after');
+            return {
+              backgroundImage: style.backgroundImage,
+              height: parseFloat(style.height),
+              width: title.getBoundingClientRect().width,
+            };
+          })(),
         })),
         beforeNativeRecommendation: !!(section.compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_FOLLOWING),
         menuLabels,
@@ -362,7 +393,7 @@ const productAssetDir = path.join(__dirname, '..', 'images', 'products', 'cutout
       throw new Error(`${testCase.name}: live1 monthly countdown contract mismatch`);
     }
     if (result.removedWeeklyNodes !== 0) throw new Error(`${testCase.name}: removed weekly header/countdown remains`);
-    const expectedTiers = ['1만원 언더', '1만원대', '2만원대', '3만원대', '4만원대', '5만원대'];
+    const expectedTiers = ['1만 원 이하', '1만원대', '2만원대', '3만원대', '4만원대', '5만원대'];
     if (result.bands.map((band) => band.tier).join(',') !== expectedTiers.join(',')) {
       throw new Error(`${testCase.name}: price band order is wrong`);
     }
@@ -373,7 +404,11 @@ const productAssetDir = path.join(__dirname, '..', 'images', 'products', 'cutout
     if (!result.bands.every((band) => band.columnCount === expectedColumns)) {
       throw new Error(`${testCase.name}: price-band column count mismatch`);
     }
-    for (const expected of ['11월 특가', '4.9 · 후기 23개', '4.9 · 후기 58개', '4.8 · 후기 149개', '4.8 · 후기 173개', '공기청정기 1대 증정 대상', '추가 사은품 증정']) {
+    if (!result.bands.every((band) => band.titleSeparator.backgroundImage.includes('linear-gradient') &&
+        Math.abs(band.titleSeparator.height - 2) < 0.1 && band.titleSeparator.width > 0)) {
+      throw new Error(`${testCase.name}: every price section must have the blue gradient separator`);
+    }
+    for (const expected of ['11월 특가', '4.9 · 후기 23개', '4.9 · 후기 58개', '4.8 · 후기 149개', '4.8 · 후기 173개', '공기청정기 1대 증정', '추가 사은품 지원']) {
       if (!result.cards.some((card) => card.text.includes(expected))) {
         throw new Error(`${testCase.name}: missing ${expected}`);
       }
@@ -455,10 +490,49 @@ const productAssetDir = path.join(__dirname, '..', 'images', 'products', 'cutout
     }
     if (!result.cards.every((card) => card.modelPlacement.position === 'absolute' &&
         card.modelPlacement.parentIsImage && card.modelPlacement.insideImage &&
-        Math.abs(card.modelPlacement.bottomGap - (testCase.name === 'mobile' ? 6 : 7)) < 0.5 &&
-        Math.abs(card.modelPlacement.rightGap - (testCase.name === 'mobile' ? 6 : 8)) < 0.5 &&
-        /^\(i\)\S/.test(card.modelPlacement.text) && /^모델명 \S/.test(card.modelPlacement.ariaLabel))) {
-      throw new Error(`${testCase.name}: (i) model name must sit at the bottom-right of the product image`);
+        Math.abs(card.modelPlacement.bottomGap - (testCase.name === 'mobile' ? 3 : 4)) < 0.5 &&
+        Math.abs(card.modelPlacement.rightGap - (testCase.name === 'mobile' ? 3 : 4)) < 0.5 &&
+        Math.abs(card.modelPlacement.width - (testCase.name === 'mobile' ? 20 : 22)) < 0.5 &&
+        Math.abs(card.modelPlacement.height - (testCase.name === 'mobile' ? 20 : 22)) < 0.5 &&
+        card.modelPlacement.backgroundColor === 'rgba(255, 255, 255, 0.72)' &&
+        card.modelPlacement.color === 'rgb(100, 116, 139)' &&
+        card.modelPlacement.text === 'ⓘ' && / 모델명 보기$/.test(card.modelPlacement.ariaLabel) &&
+        card.modelPlacement.expanded === 'false' && card.modelPlacement.controls === card.modelPlacement.popoverId &&
+        /^모델명 \S/.test(card.modelPlacement.popoverText) && card.modelPlacement.popoverHidden)) {
+      throw new Error(`${testCase.name}: circled information control must sit at the bottom-right with a hidden model popover`);
+    }
+    const urlBeforeModelToggle = page.url();
+    const firstModelTrigger = page.locator('[data-bj-hgp-product="24129"] .bj-hgp-model-trigger');
+    const secondModelTrigger = page.locator('[data-bj-hgp-product="11327"] .bj-hgp-model-trigger');
+    if (testCase.name === 'mobile' && process.env.BJ_MODEL_COLLAPSED_SCREENSHOT) {
+      await page.locator('[data-bj-hgp-band="1만 원 이하"]').screenshot({ path: process.env.BJ_MODEL_COLLAPSED_SCREENSHOT });
+    }
+    if (testCase.name === 'mobile' && process.env.BJ_BENEFIT_COPY_SCREENSHOT) {
+      await page.locator('[data-bj-hgp-band="1만원대"]').screenshot({ path: process.env.BJ_BENEFIT_COPY_SCREENSHOT });
+    }
+    await firstModelTrigger.click();
+    const firstModelOpen = await page.locator('[data-bj-hgp-product="24129"]').evaluate((card) => ({
+      expanded: card.querySelector('.bj-hgp-model-trigger').getAttribute('aria-expanded'),
+      hidden: card.querySelector('.bj-hgp-model-popover').hidden,
+      text: card.querySelector('.bj-hgp-model-popover').textContent.trim(),
+    }));
+    if (page.url() !== urlBeforeModelToggle || firstModelOpen.expanded !== 'true' || firstModelOpen.hidden || firstModelOpen.text !== '모델명 WP610NWA') {
+      throw new Error(`${testCase.name}: model information control did not reveal the first model (${JSON.stringify(firstModelOpen)})`);
+    }
+    await secondModelTrigger.click();
+    const switchedModelState = await page.evaluate(() => ({
+      firstExpanded: document.querySelector('[data-bj-hgp-product="24129"] .bj-hgp-model-trigger').getAttribute('aria-expanded'),
+      firstHidden: document.querySelector('[data-bj-hgp-product="24129"] .bj-hgp-model-popover').hidden,
+      secondExpanded: document.querySelector('[data-bj-hgp-product="11327"] .bj-hgp-model-trigger').getAttribute('aria-expanded'),
+      secondHidden: document.querySelector('[data-bj-hgp-product="11327"] .bj-hgp-model-popover').hidden,
+    }));
+    if (switchedModelState.firstExpanded !== 'false' || !switchedModelState.firstHidden ||
+        switchedModelState.secondExpanded !== 'true' || switchedModelState.secondHidden) {
+      throw new Error(`${testCase.name}: opening another model must close the previous popover (${JSON.stringify(switchedModelState)})`);
+    }
+    await page.locator('.bj-hgp-band-title').first().click();
+    if (await secondModelTrigger.getAttribute('aria-expanded') !== 'false') {
+      throw new Error(`${testCase.name}: clicking elsewhere must close the model popover`);
     }
     const expectedProductTransform = testCase.name === 'mobile' ? 'matrix(1.12, 0, 0, 1.12, 0, 0)' : 'matrix(1.18, 0, 0, 1.18, 0, 0)';
     if (!result.cards.every((card) => card.productImageTransform === expectedProductTransform && card.productImageBlendMode === 'normal' && card.brandLogoTransform === 'none')) {
@@ -468,8 +542,10 @@ const productAssetDir = path.join(__dirname, '..', 'images', 'products', 'cutout
         /\/images\/products\/cutout-20261121\/.+\.(?:png|webp)(?:\?|$)/.test(card.productImageSrc))) {
       throw new Error(`${testCase.name}: transparent cutout product assets are not active`);
     }
-    if (!result.cards.every((card) => card.giftBackground.includes('linear-gradient') && card.giftColor === 'rgb(255, 255, 255)')) {
-      throw new Error(`${testCase.name}: gift badge must use the vivid orange treatment`);
+    if (!result.cards.every((card) => card.giftBackground.includes('linear-gradient') &&
+        card.giftBackground.includes('rgb(255, 208, 0)') && card.giftBackground.includes('rgb(255, 138, 0)') &&
+        card.giftColor === 'rgb(58, 42, 0)')) {
+      throw new Error(`${testCase.name}: gift badge must use the BillyJo yellow-to-orange treatment`);
     }
     const expectedGiftFontSize = testCase.name === 'mobile' ? 10 : 12;
     if (!result.cards.every((card) => Math.abs(card.giftLayout.width - card.giftLayout.priceWidth) < 1 &&
@@ -523,12 +599,18 @@ const productAssetDir = path.join(__dirname, '..', 'images', 'products', 'cutout
     if (testCase.name === 'desktop' && result.cards.some((card) => card.verticalLayout)) {
       throw new Error('desktop: promo cards must use the compact side-by-side layout');
     }
-    const maxCardHeight = testCase.name === 'mobile' ? 295 : 300;
+    const maxCardHeight = testCase.name === 'mobile' ? 325 : 340;
     if (!result.cards.every((card) => card.cardHeight <= maxCardHeight)) {
       throw new Error(`${testCase.name}: promo card is too tall (${Math.max(...result.cards.map((card) => card.cardHeight))}px)`);
     }
-    const minImageWidth = testCase.name === 'mobile' ? 140 : 175;
+    const minImageWidth = testCase.name === 'mobile' ? 140 : 215;
     if (!result.cards.every((card) => card.imageWidth >= minImageWidth)) throw new Error(`${testCase.name}: product thumbnail is too small`);
+    if (testCase.name === 'mobile' && !result.cards.every((card) => Math.abs(card.imageHeight / card.imageWidth - 0.75) < 0.01)) {
+      throw new Error('mobile: product image area must be exactly 20% taller than the former 16/10 layout');
+    }
+    if (testCase.name === 'desktop' && !result.cards.every((card) => Math.abs(card.imageHeight - 216) < 0.5 && Math.abs(card.imageWidth - 216) < 0.5)) {
+      throw new Error('desktop: product image area must be 216px, 20% larger than the former 180px area');
+    }
     if (!result.cards.filter((card) => card.badgeTopOffset !== null).every((card) =>
       Math.abs(card.badgeTopOffset) < 0.5 && Math.abs(card.badgeLeftOffset) < 0.5 &&
       card.badgeBorderRadius === (testCase.name === 'mobile' ? '10px 0px 8px' : '12px 0px 9px'))) {

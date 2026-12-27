@@ -23,12 +23,12 @@ if (mobileMatches.length !== 2) throw new Error(`expected two mobile/fallback la
 
 for (const required of [
   "var SNAPSHOT_MONTH = '2026-11'",
-  "var TIERS = ['1만원 언더', '1만원대', '2만원대', '3만원대', '4만원대', '5만원대']",
+  "var TIERS = ['1만 원 이하', '1만원대', '2만원대', '3만원대', '4만원대', '5만원대']",
   "var OFFICIAL_GIFT = '정수기 렌탈 시 공기청정기 1대 증정'",
-  "tier: '1만원 언더', productId: '24129'",
-  "tier: '1만원 언더', productId: '11327'",
-  "tier: '1만원 언더', productId: '3657'",
-  "tier: '1만원 언더', productId: '35287'",
+  "tier: '1만 원 이하', productId: '24129'",
+  "tier: '1만 원 이하', productId: '11327'",
+  "tier: '1만 원 이하', productId: '3657'",
+  "tier: '1만 원 이하', productId: '35287'",
   "tier: '1만원대', productId: '34614'",
   "tier: '1만원대', productId: '32596'",
   "tier: '1만원대', productId: '10914'",
@@ -63,6 +63,8 @@ for (const required of [
   "rating: 4.9, reviewCount: 58",
   "rating: 4.8, reviewCount: 149",
   "rating: 4.8, reviewCount: 173",
+  "gift: '공기청정기 1대 증정'",
+  "gift: '추가 사은품 지원'",
   "month !== SNAPSHOT_MONTH",
   "benefits.indexOf(OFFICIAL_GIFT) === -1",
   "officialProducts.every(function (p) { return benefits.indexOf(p.benefitLine) !== -1; })",
@@ -91,7 +93,9 @@ for (const required of [
   "'세스코': 'images/brands/cesco-horizontal-20261119.png'",
   "'삼성': 'images/brands/samsung-horizontal-20261119.png'",
   "class=\"bj-hgp-brand-logo\"",
-  "class=\"bj-hgp-image\" data-bj-product-cutout=\"true\"><img src=\"' + homeAssetUrl(p.image) + '\" alt=\"' + p.name + '\" loading=\"lazy\" decoding=\"async\">' + badge + '<div class=\"bj-hgp-model\" aria-label=\"모델명 ' + p.model + '\"><span class=\"bj-hgp-model-prefix\" aria-hidden=\"true\">(i)</span>' + p.model + '</div></div>'",
+  "homeAssetUrl(logo)",
+  "class=\"bj-hgp-model-trigger\" aria-label=\"' + p.name + ' 모델명 보기\" aria-expanded=\"false\" aria-controls=\"bj-hgp-model-' + p.productId + '\">ⓘ</button>",
+  "class=\"bj-hgp-model-popover\" role=\"status\" hidden>모델명 ' + p.model + '</span>",
   "class=\"bj-hgp-pricebox\"",
   "class=\"bj-hgp-price-value\"",
   "class=\"bj-hgp-meta\"",
@@ -109,9 +113,17 @@ for (const required of [
   ".bj-hgp-discount{position:absolute;z-index:3;top:0;left:0",
   "border-radius:12px 0 9px 0",
   ".bj-hgp-discount{top:0;left:0;padding:5px 8px;border-radius:10px 0 8px 0;font-size:9.5px}",
-  ".bj-hgp-model{position:absolute;z-index:3;right:8px;bottom:7px",
-  ".bj-hgp-model{right:6px;bottom:6px",
-  ".bj-hgp-model-prefix{margin-right:3px;color:#0838f8;font-weight:900}",
+  ".bj-hgp-band-title:after{content:\"\";position:absolute;left:0;right:0;bottom:0;height:2px",
+  "background:linear-gradient(90deg,#0838f8 0%,rgba(8,56,248,.42) 42%,rgba(8,56,248,0) 100%)",
+  ".bj-hgp-model-trigger{appearance:none;position:absolute;z-index:4;right:4px;bottom:4px",
+  "background:rgba(255,255,255,.72)",
+  "color:#64748b;font:800 15px/1 Arial,sans-serif",
+  ".bj-hgp-model-popover{position:absolute;z-index:5;right:4px;bottom:32px",
+  ".bj-hgp-model-trigger{right:3px;bottom:3px;width:20px;height:20px;font-size:14px}",
+  "function bindHomeModelPopovers(section)",
+  "bindHomeModelPopovers(section)",
+  "grid-template-columns:216px minmax(0,1fr)",
+  ".bj-hgp-image{min-height:0;aspect-ratio:4/3;border-radius:10px}",
   ".bj-hgp-image img{position:relative;z-index:1;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 5px 7px rgba(64,78,110,.18));transform:scale(1.18)}",
   ".bj-hgp-detail,.bj-hgp-cart{display:flex;min-width:0;height:34px",
   "font:900 13px/1 Pretendard,sans-serif",
@@ -120,6 +132,7 @@ for (const required of [
   ".bj-hgp-pricebox{margin-top:5px;padding:5px 7px",
   ".bj-hgp-meta{display:flex;width:100%;max-width:none",
   ".bj-hgp-gift{display:flex;width:100%;min-height:30px",
+  "background:linear-gradient(135deg,#ffd000 0%,#ffb400 52%,#ff8a00 100%);color:#3a2a00",
   ".bj-hgp-gift{min-height:28px;padding:5px 6px;border-radius:8px;font-size:10px}",
   "border-radius:18px;background:#fff;color:inherit",
   "aspect-ratio:1/1;border-radius:12px;background:radial-gradient",
@@ -170,6 +183,10 @@ for (const required of [
 
 if (source.includes('(VAT 별도)')) throw new Error('VAT label must stay hidden on home promo cards');
 if (source.includes('추가 사은품 상담 대상')) throw new Error('stale consultation-target gift copy remains');
+if (source.includes("gift: '추가 사은품 증정'")) throw new Error('generic additional-benefit copy must use the approved support wording');
+if (source.includes("gift: '추가 지원금 지급'")) throw new Error('rejected support-payment wording remains');
+if ((source.match(/gift: '공기청정기 1대 증정'/g) || []).length !== 2) throw new Error('official air-purifier gift must be limited to the two verified Chungho water purifiers');
+if ((source.match(/gift: '추가 사은품 지원'/g) || []).length !== 22) throw new Error('all generic additional benefits must use the approved additional-gift support label');
 if (source.includes('min-height:31px')) throw new Error('mobile product names must not reserve a blank second line');
 if (source.includes('.bj-hgp-name{display:-webkit-box')) throw new Error('mobile product names must not wrap to two lines');
 for (const removed of [
