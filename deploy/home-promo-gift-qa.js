@@ -97,7 +97,7 @@ const logoAssets = new Map(logoFiles.map((file) => [
     }
     try {
       await page.waitForFunction(() => {
-        const products = [...document.querySelectorAll('#bj-home-gift-promos .bj-hgp-image > img:not(.bj-hgp-brand-logo)')];
+        const products = [...document.querySelectorAll('#bj-home-gift-promos .bj-hgp-image-link > img')];
         const logos = [...document.querySelectorAll('#bj-home-gift-promos .bj-hgp-brand-logo')];
         const banner = document.querySelector('#bj-home-gift-promos .bj-hgp-half-visual img');
         return products.length === 24 && logos.length === 24 && banner &&
@@ -123,6 +123,66 @@ const logoAssets = new Map(logoFiles.map((file) => [
       throw new Error(`${testCase.name}: expanded promo contract mismatch (${JSON.stringify(expandedPromoState)})`);
     }
     await page.waitForTimeout(10000);
+    const firstModelToggle = page.locator('#bj-home-gift-promos .bj-hgp-model-toggle').first();
+    await firstModelToggle.click();
+    const openModelState = await firstModelToggle.evaluate((toggle) => {
+      const popover = document.getElementById(toggle.getAttribute('aria-controls'));
+      return { expanded: toggle.getAttribute('aria-expanded'), hidden: popover.hidden, text: popover.textContent.trim() };
+    });
+    if (openModelState.expanded !== 'true' || openModelState.hidden || !openModelState.text) {
+      throw new Error(`${testCase.name}: model info control did not reveal the model code`);
+    }
+    await firstModelToggle.click();
+    await page.waitForFunction(() => {
+      const toggle = document.querySelector('#bj-home-gift-promos .bj-hgp-model-toggle');
+      const popover = document.getElementById(toggle.getAttribute('aria-controls'));
+      return toggle.getAttribute('aria-expanded') === 'false' && popover.hidden;
+    });
+    if (process.env.BILLYJO_PROMO_PREVIEW_DIR) {
+      const previewState = await page.evaluate(() => {
+        const band = document.querySelector('[data-bj-hgp-band="1만원대"]');
+        const firstPromo = band?.querySelector('[data-bj-hgp-product="34614"] .bj-hgp-discount');
+        const secondPromo = band?.querySelector('[data-bj-hgp-product="32596"] .bj-hgp-discount');
+        if (!band || !firstPromo || !secondPromo) throw new Error('preview cards are missing');
+        const legend = document.createElement('p');
+        legend.setAttribute('data-bj-preview-legend', '');
+        legend.textContent = '디자인 검토용 · 빨강 = 50% 할인 / 주황 = 사은품 프로모션 / 배지 없음 = 일반 제품';
+        legend.style.cssText = 'margin:0 0 10px;padding:8px 10px;border:1px dashed #a9b9e8;border-radius:9px;background:#f7f9ff;color:#405174;font:800 11px/1.45 Pretendard,sans-serif;letter-spacing:-.02em';
+        band.querySelector('.bj-hgp-band-title').insertAdjacentElement('afterend', legend);
+        const secondStyle = secondPromo.getAttribute('style');
+        firstPromo.textContent = '50% 할인';
+        secondPromo.textContent = '사은품 프로모션';
+        secondPromo.style.background = 'linear-gradient(135deg,#ff7a00,#ff9a1f)';
+        secondPromo.style.boxShadow = '0 4px 10px rgba(255,122,0,.24)';
+        return {
+          firstText: '11월 특가',
+          secondText: '11월 특가',
+          secondStyle,
+        };
+      });
+      const previewBand = page.locator('[data-bj-hgp-band="1만원대"]');
+      await previewBand.scrollIntoViewIfNeeded();
+      await previewBand.screenshot({ path: path.join(process.env.BILLYJO_PROMO_PREVIEW_DIR, `${testCase.name}-card-variants.png`) });
+      if (testCase.name === 'mobile') {
+        const generalModelToggle = page.locator('[data-bj-hgp-product="10914"] .bj-hgp-model-toggle');
+        await generalModelToggle.click();
+        await previewBand.screenshot({ path: path.join(process.env.BILLYJO_PROMO_PREVIEW_DIR, 'mobile-model-open.png') });
+        await generalModelToggle.click();
+      }
+      await page.evaluate((state) => {
+        const band = document.querySelector('[data-bj-hgp-band="1만원대"]');
+        const firstPromo = band.querySelector('[data-bj-hgp-product="34614"] .bj-hgp-discount');
+        const secondPromo = band.querySelector('[data-bj-hgp-product="32596"] .bj-hgp-discount');
+        band.querySelector('[data-bj-preview-legend]')?.remove();
+        firstPromo.textContent = state.firstText;
+        secondPromo.textContent = state.secondText;
+        if (state.secondStyle === null) secondPromo.removeAttribute('style');
+        else secondPromo.setAttribute('style', state.secondStyle);
+      }, previewState);
+    }
+    if (testCase.name === 'mobile' && process.env.BILLYJO_PROMO_SCREENSHOT) {
+      await page.locator('#bj-home-gift-promos .bj-hgp-band').first().screenshot({ path: process.env.BILLYJO_PROMO_SCREENSHOT });
+    }
 
     const result = await page.evaluate(() => {
       const section = document.querySelector('#bj-home-gift-promos');
@@ -139,7 +199,7 @@ const logoAssets = new Map(logoFiles.map((file) => [
           text: card.textContent.replace(/\s+/g, ' ').trim(),
           regularText: card.querySelector('.bj-hgp-regular')?.textContent.replace(/\s+/g, ' ').trim() || '',
           priceText: card.querySelector('.bj-hgp-price')?.textContent.replace(/\s+/g, ' ').trim() || '',
-          href: card.querySelector('.bj-hgp-main')?.href || '',
+          href: card.querySelector('.bj-hgp-image-link')?.href || '',
           imageLoaded: card.querySelector('img').naturalWidth > 0,
           verticalLayout: (() => {
             const imageRect = card.querySelector('.bj-hgp-image').getBoundingClientRect();
@@ -196,8 +256,8 @@ const logoAssets = new Map(logoFiles.map((file) => [
           brandLogoHeight: card.querySelector('.bj-hgp-brand-logo').getBoundingClientRect().height,
           brandLogoWidth: card.querySelector('.bj-hgp-brand-logo').getBoundingClientRect().width,
           brandLogoTransform: getComputedStyle(card.querySelector('.bj-hgp-brand-logo')).transform,
-          productImageTransform: getComputedStyle(card.querySelector('.bj-hgp-image > img:not(.bj-hgp-brand-logo)')).transform,
-          productImageBlendMode: getComputedStyle(card.querySelector('.bj-hgp-image > img:not(.bj-hgp-brand-logo)')).mixBlendMode,
+          productImageTransform: getComputedStyle(card.querySelector('.bj-hgp-image-link > img')).transform,
+          productImageBlendMode: getComputedStyle(card.querySelector('.bj-hgp-image-link > img')).mixBlendMode,
           brandLogoWrapperHeight: card.querySelector('.bj-hgp-brandmark').getBoundingClientRect().height,
           brandPlacement: (() => {
             const mark = card.querySelector('.bj-hgp-brandmark').getBoundingClientRect();
@@ -209,14 +269,20 @@ const logoAssets = new Map(logoFiles.map((file) => [
               aboveName: mark.bottom <= name.top + 1,
             };
           })(),
-          modelPlacement: (() => {
+          modelControl: (() => {
             const image = card.querySelector('.bj-hgp-image').getBoundingClientRect();
-            const model = card.querySelector('.bj-hgp-model').getBoundingClientRect();
+            const toggle = card.querySelector('.bj-hgp-model-toggle');
+            const toggleRect = toggle.getBoundingClientRect();
+            const popover = card.querySelector('.bj-hgp-model-popover');
             return {
-              position: getComputedStyle(card.querySelector('.bj-hgp-model')).position,
-              parentIsImage: card.querySelector('.bj-hgp-model').parentElement.classList.contains('bj-hgp-image'),
-              insideImage: model.left >= image.left && model.right <= image.right && model.top >= image.top && model.bottom <= image.bottom,
-              bottomGap: image.bottom - model.bottom,
+              position: getComputedStyle(toggle).position,
+              parentIsImage: toggle.parentElement.classList.contains('bj-hgp-image'),
+              insideImage: toggleRect.left >= image.left && toggleRect.right <= image.right && toggleRect.top >= image.top && toggleRect.bottom <= image.bottom,
+              rightGap: image.right - toggleRect.right,
+              bottomGap: image.bottom - toggleRect.bottom,
+              expanded: toggle.getAttribute('aria-expanded'),
+              popoverHidden: popover.hidden,
+              popoverText: popover.textContent.trim(),
             };
           })(),
           giftBackground: getComputedStyle(card.querySelector('.bj-hgp-gift')).backgroundImage,
@@ -298,7 +364,7 @@ const logoAssets = new Map(logoFiles.map((file) => [
       throw new Error(`${testCase.name}: live1 monthly countdown contract mismatch`);
     }
     if (result.removedWeeklyNodes !== 0) throw new Error(`${testCase.name}: removed weekly header/countdown remains`);
-    const expectedTiers = ['1만원 언더', '1만원대', '2만원대', '3만원대', '4만원대', '5만원대'];
+    const expectedTiers = ['1만원 이하', '1만원대', '2만원대', '3만원대', '4만원대', '5만원대'];
     if (result.bands.map((band) => band.tier).join(',') !== expectedTiers.join(',')) {
       throw new Error(`${testCase.name}: price band order is wrong`);
     }
@@ -372,30 +438,32 @@ const logoAssets = new Map(logoFiles.map((file) => [
     if (!lgCard || !lgCard.brandLogoSrc.includes('lg-electronics-horizontal-20261119.png')) {
       throw new Error(`${testCase.name}: supplied LG Electronics logo is not active`);
     }
-    const expectedLogoHeight = testCase.name === 'mobile' ? 14.4 : 16;
-    const expectedWrapperHeight = testCase.name === 'mobile' ? 17 : 20;
+    const expectedLogoHeight = testCase.name === 'mobile' ? 16 : 16;
+    const expectedWrapperHeight = testCase.name === 'mobile' ? 19 : 20;
     if (!result.cards.every((card) => Math.abs(card.brandLogoHeight - expectedLogoHeight) < 0.5 &&
         Math.abs(card.brandLogoWrapperHeight - expectedWrapperHeight) < 0.5 &&
-        card.brandLogoWidth <= (testCase.name === 'mobile' ? 54.5 : 112.5) && card.brandLogoBlendMode === 'normal')) {
+        card.brandLogoWidth <= (testCase.name === 'mobile' ? 66.5 : 112.5) && card.brandLogoBlendMode === 'normal')) {
       throw new Error(`${testCase.name}: brand logo heights are not normalized`);
     }
     if (!result.cards.every((card) => card.brandPlacement.position === 'static' &&
         card.brandPlacement.parentIsBrandRow && card.brandPlacement.brandRowInInfo && card.brandPlacement.aboveName)) {
       throw new Error(`${testCase.name}: brand logo must sit in the row above the product name`);
     }
-    const reviewFontFloor = testCase.name === 'mobile' ? 9 : 10;
+    const reviewFontFloor = testCase.name === 'mobile' ? 11 : 10;
     if (!result.cards.filter((card) => card.hasReviews).every((card) => card.reviewPlacement?.parentIsBrandRow &&
         card.reviewPlacement.brandRowInInfo && card.reviewPlacement.sameRow && card.reviewPlacement.rightOfBrand &&
         card.reviewPlacement.insideRow && card.reviewPlacement.fontSize >= reviewFontFloor)) {
       throw new Error(`${testCase.name}: review summary must be readable at the right of the brand row`);
     }
-    if (!result.cards.every((card) => card.modelPlacement.position === 'absolute' &&
-        card.modelPlacement.parentIsImage && card.modelPlacement.insideImage &&
-        Math.abs(card.modelPlacement.bottomGap - (testCase.name === 'mobile' ? 6 : 7)) < 0.5)) {
-      throw new Error(`${testCase.name}: model name must sit at the bottom of the product image`);
+    if (!result.cards.every((card) => card.modelControl.position === 'absolute' &&
+        card.modelControl.parentIsImage && card.modelControl.insideImage && card.modelControl.expanded === 'false' &&
+        card.modelControl.popoverHidden && card.modelControl.popoverText &&
+        Math.abs(card.modelControl.rightGap - (testCase.name === 'mobile' ? 6 : 7)) < 0.5 &&
+        Math.abs(card.modelControl.bottomGap - (testCase.name === 'mobile' ? 6 : 7)) < 0.5)) {
+      throw new Error(`${testCase.name}: model code must be hidden behind the bottom-right info control`);
     }
     const expectedProductTransform = testCase.name === 'mobile' ? 'matrix(1.12, 0, 0, 1.12, 0, 0)' : 'matrix(1.18, 0, 0, 1.18, 0, 0)';
-    if (!result.cards.every((card) => card.productImageTransform === expectedProductTransform && card.productImageBlendMode === 'normal' && card.brandLogoTransform === 'none')) {
+    if (!result.cards.every((card) => card.productImageTransform === expectedProductTransform && card.productImageBlendMode === 'multiply' && card.brandLogoTransform === 'none')) {
       throw new Error(`${testCase.name}: product thumbnail scale mismatch`);
     }
     if (!result.cards.every((card) => card.giftBackground.includes('linear-gradient') && card.giftColor === 'rgb(255, 255, 255)')) {
@@ -410,18 +478,18 @@ const logoAssets = new Map(logoFiles.map((file) => [
         Math.abs(card.priceRowLayout.valueRight - card.priceRowLayout.rowRight) < 1)) {
       throw new Error(`${testCase.name}: monthly fee label/value must align to opposite edges`);
     }
-    if (testCase.name === 'mobile' && result.cards.some((card) => card.priceBoxHeight > 43)) {
+    if (testCase.name === 'mobile' && result.cards.some((card) => card.priceBoxHeight > 60)) {
       throw new Error(`mobile: price box is too tall (${Math.max(...result.cards.map((card) => card.priceBoxHeight))}px)`);
     }
     if (!result.cards.every((card) => card.cardBackground === 'rgb(255, 255, 255)' &&
-        card.cardBackgroundImage === 'none' && card.imageBackgroundImage.includes('radial-gradient') && card.imageOverlay.includes('linear-gradient'))) {
-      throw new Error(`${testCase.name}: B-style blue product background is missing`);
+        card.cardBackgroundImage === 'none' && card.imageBackgroundImage.includes('linear-gradient') && card.imageOverlay === 'none')) {
+      throw new Error(`${testCase.name}: main-only cutout product stage is missing`);
     }
     if (!result.cards.every((card) => card.hasActions && card.cartLabel === '담기' && card.detailLabel === '상세보기')) {
       throw new Error(`${testCase.name}: compact card actions are missing`);
     }
-    const expectedButtonHeight = testCase.name === 'mobile' ? 30 : 34;
-    const expectedButtonFontSize = testCase.name === 'mobile' ? 11 : 13;
+    const expectedButtonHeight = testCase.name === 'mobile' ? 36 : 34;
+    const expectedButtonFontSize = 13;
     if (!result.cards.every((card) => Math.abs(card.detailHeight - expectedButtonHeight) < 0.5 &&
         Math.abs(card.cartHeight - expectedButtonHeight) < 0.5 &&
         Math.abs(card.detailFontSize - expectedButtonFontSize) < 0.1 &&
@@ -434,7 +502,7 @@ const logoAssets = new Map(logoFiles.map((file) => [
     if (testCase.name === 'desktop' && result.cards.some((card) => card.verticalLayout)) {
       throw new Error('desktop: promo cards must use the compact side-by-side layout');
     }
-    const maxCardHeight = testCase.name === 'mobile' ? 295 : 300;
+    const maxCardHeight = testCase.name === 'mobile' ? 350 : 300;
     if (!result.cards.every((card) => card.cardHeight <= maxCardHeight)) {
       throw new Error(`${testCase.name}: promo card is too tall (${Math.max(...result.cards.map((card) => card.cardHeight))}px)`);
     }

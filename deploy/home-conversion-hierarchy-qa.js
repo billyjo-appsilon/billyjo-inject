@@ -142,7 +142,7 @@ async function inspect(browser, width, height) {
           autoplay: window.jQuery?.('.new-mv')?.slick('getSlick')?.options?.autoplay,
           videoPlayback: (() => {
             const video = document.querySelector('.new-mv .slick-current video.billyjo-video-hero__media, .new-mv .slick-current video');
-            return video ? { autoplay: video.autoplay, loop: video.loop, muted: video.muted, playsInline: video.playsInline, paused: video.paused } : null;
+            return video ? { autoplay: video.autoplay, loop: video.loop, muted: video.muted, playsInline: video.playsInline, paused: video.paused, currentTime: video.currentTime } : null;
           })(),
           slides: slides.map((slide) => ({
             video: Boolean(slide.querySelector('video.billyjo-video-hero__media, video')),
@@ -207,7 +207,7 @@ async function inspect(browser, width, height) {
     }
     assert(result.hero.count === 4 && result.hero.counter.endsWith('/ 4'), `${width}px: hero count mismatch (${JSON.stringify(result.hero)})`);
     assert(result.hero.currentIndex === 0 && result.hero.autoplay === false, `${width}px: hero carousel still advances automatically (${JSON.stringify(result.hero)})`);
-    assert(result.hero.videoPlayback?.autoplay && result.hero.videoPlayback?.loop && result.hero.videoPlayback?.muted && result.hero.videoPlayback?.playsInline && !result.hero.videoPlayback?.paused, `${width}px: hero video is not muted autoplay (${JSON.stringify(result.hero.videoPlayback)})`);
+    assert(result.hero.videoPlayback?.autoplay && result.hero.videoPlayback?.loop && result.hero.videoPlayback?.muted && result.hero.videoPlayback?.playsInline && !result.hero.videoPlayback?.paused && result.hero.videoPlayback?.currentTime > 0.5, `${width}px: hero video is not muted autoplay (${JSON.stringify(result.hero.videoPlayback)})`);
     assert(result.hero.slides[0]?.video && result.hero.slides[0]?.label === '빌리조 11월 프로모션 영상', `${width}px: video is not the first hero (${JSON.stringify(result.hero.slides)})`);
     assert(result.hero.slides.slice(1).every((slide) => slide.label && slide.href === '/html/dh/counsel' && slide.consult === '1'), `${width}px: retained image hero destination mismatch (${JSON.stringify(result.hero.slides)})`);
     assert(result.nativeRecommendation === 'none' && result.nativeCatalog === 'none', `${width}px: duplicated native product modules remain`);
@@ -266,7 +266,7 @@ async function inspect(browser, width, height) {
         };
       });
       assert(sticky.primary === '내 지원금 확인하기' && sticky.secondary === '문의하기' && sticky.inside && sticky.bottom >= 0 && sticky.ariaHidden === 'false' && !sticky.inert, `${width}px: sticky action contract mismatch (${JSON.stringify(sticky)})`);
-      assert(sticky.primaryBackground.includes('linear-gradient') && sticky.primaryShadow !== 'none' && sticky.primaryTransform !== 'none', `${width}px: sticky primary is missing pressable depth (${JSON.stringify(sticky)})`);
+      assert(sticky.primaryBackground.includes('linear-gradient') && sticky.primaryShadow.includes('0px 3px 0px') && sticky.primaryTransform === 'none', `${width}px: sticky primary must use one depth layer without a second lift (${JSON.stringify(sticky)})`);
       const screenshotPath = String(process.env.BILLYJO_STICKY_SCREENSHOT || '').trim();
       if (width === 390 && screenshotPath) {
         await page.evaluate(() => {
