@@ -1,8 +1,327 @@
 {
  "schema": "billyjo-detail-terms/v1",
- "generated_at": "2026-12-27T19:22:03Z",
+ "generated_at": "2026-12-29T19:45:28Z",
  "max_age_hours": 840,
  "products": {
+  "10993": {
+   "collected_at": "2026-12-29T19:39:49Z",
+   "terms": [
+    {
+     "months": 72,
+     "obligationMonths": 72,
+     "rentalCompany": "현대렌탈서비스(유버스)",
+     "monthlyFee": 20900,
+     "cardFee": null
+    },
+    {
+     "months": 60,
+     "obligationMonths": 60,
+     "rentalCompany": "현대렌탈서비스(유버스)",
+     "monthlyFee": 22900,
+     "cardFee": null
+    },
+    {
+     "months": 48,
+     "obligationMonths": 48,
+     "rentalCompany": "현대렌탈서비스(유버스)",
+     "monthlyFee": 25900,
+     "cardFee": 900
+    },
+    {
+     "months": 36,
+     "obligationMonths": 36,
+     "rentalCompany": "현대렌탈서비스(유버스)",
+     "monthlyFee": 29900,
+     "cardFee": 4900
+    }
+   ]
+  },
+  "10994": {
+   "collected_at": "2026-12-29T19:40:15Z",
+   "terms": [
+    {
+     "months": 72,
+     "obligationMonths": 72,
+     "rentalCompany": "현대렌탈서비스(유버스)",
+     "monthlyFee": 20900,
+     "cardFee": null
+    },
+    {
+     "months": 60,
+     "obligationMonths": 60,
+     "rentalCompany": "현대렌탈서비스(유버스)",
+     "monthlyFee": 22900,
+     "cardFee": null
+    },
+    {
+     "months": 48,
+     "obligationMonths": 48,
+     "rentalCompany": "현대렌탈서비스(유버스)",
+     "monthlyFee": 25900,
+     "cardFee": 900
+    },
+    {
+     "months": 36,
+     "obligationMonths": 36,
+     "rentalCompany": "현대렌탈서비스(유버스)",
+     "monthlyFee": 29900,
+     "cardFee": 4900
+    }
+   ]
+  },
+  "12116": {
+   "collected_at": "2026-12-29T19:40:41Z",
+   "terms": [
+    {
+     "months": 72,
+     "obligationMonths": 72,
+     "rentalCompany": "현대렌탈서비스(유버스)",
+     "monthlyFee": 19900,
+     "cardFee": null
+    },
+    {
+     "months": 60,
+     "obligationMonths": 60,
+     "rentalCompany": "현대렌탈서비스(유버스)",
+     "monthlyFee": 21900,
+     "cardFee": null
+    },
+    {
+     "months": 48,
+     "obligationMonths": 48,
+     "rentalCompany": "현대렌탈서비스(유버스)",
+     "monthlyFee": 24900,
+     "cardFee": null
+    },
+    {
+     "months": 36,
+     "obligationMonths": 36,
+     "rentalCompany": "현대렌탈서비스(유버스)",
+     "monthlyFee": 27900,
+     "cardFee": 2900
+    }
+   ]
+  },
+  "12466": {
+   "collected_at": "2026-12-29T19:41:08Z",
+   "terms": [
+    {
+     "months": 72,
+     "obligationMonths": 72,
+     "rentalCompany": "코웨이",
+     "monthlyFee": 47900,
+     "cardFee": 17900
+    },
+    {
+     "months": 60,
+     "obligationMonths": 60,
+     "rentalCompany": "코웨이",
+     "monthlyFee": 49400,
+     "cardFee": 19400
+    },
+    {
+     "months": 60,
+     "obligationMonths": 36,
+     "rentalCompany": "코웨이",
+     "monthlyFee": 51900,
+     "cardFee": 21900
+    }
+   ]
+  },
+  "14289": {
+   "collected_at": "2026-12-29T19:41:34Z",
+   "terms": [
+    {
+     "months": 60,
+     "obligationMonths": 60,
+     "rentalCompany": "청호나이스",
+     "monthlyFee": 44900,
+     "cardFee": 14900
+    },
+    {
+     "months": 60,
+     "obligationMonths": 36,
+     "rentalCompany": "청호나이스",
+     "monthlyFee": 48900,
+     "cardFee": 18900
+    }
+   ]
+  },
+  "14869": {
+   "collected_at": "2026-12-29T19:42:00Z",
+   "terms": [
+    {
+     "months": 72,
+     "obligationMonths": 72,
+     "rentalCompany": "코웨이",
+     "monthlyFee": 44900,
+     "cardFee": 14900
+    },
+    {
+     "months": 60,
+     "obligationMonths": 60,
+     "rentalCompany": "코웨이",
+     "monthlyFee": 46400,
+     "cardFee": 16400
+    },
+    {
+     "months": 60,
+     "obligationMonths": 36,
+     "rentalCompany": "코웨이",
+     "monthlyFee": 48900,
+     "cardFee": 18900
+    }
+   ]
+  },
+  "15090": {
+   "collected_at": "2026-12-29T19:42:26Z",
+   "terms": [
+    {
+     "months": 60,
+     "obligationMonths": 60,
+     "rentalCompany": "쿠쿠",
+     "monthlyFee": 23900,
+     "cardFee": null
+    },
+    {
+     "months": 60,
+     "obligationMonths": 36,
+     "rentalCompany": "쿠쿠",
+     "monthlyFee": 28900,
+     "cardFee": null
+    }
+   ]
+  },
+  "15643": {
+   "collected_at": "2026-12-29T19:42:51Z",
+   "terms": [
+    {
+     "months": 72,
+     "obligationMonths": 72,
+     "rentalCompany": "청호나이스",
+     "monthlyFee": 48900,
+     "cardFee": 18900
+    },
+    {
+     "months": 60,
+     "obligationMonths": 60,
+     "rentalCompany": "청호나이스",
+     "monthlyFee": 49900,
+     "cardFee": 19900
+    },
+    {
+     "months": 60,
+     "obligationMonths": 36,
+     "rentalCompany": "청호나이스",
+     "monthlyFee": 54900,
+     "cardFee": 24900
+    }
+   ]
+  },
+  "16136": {
+   "collected_at": "2026-12-29T19:43:18Z",
+   "terms": [
+    {
+     "months": 60,
+     "obligationMonths": 60,
+     "rentalCompany": "쿠쿠",
+     "monthlyFee": 13900,
+     "cardFee": null
+    },
+    {
+     "months": 60,
+     "obligationMonths": 36,
+     "rentalCompany": "쿠쿠",
+     "monthlyFee": 16900,
+     "cardFee": null
+    }
+   ]
+  },
+  "16572": {
+   "collected_at": "2026-12-29T19:43:44Z",
+   "terms": [
+    {
+     "months": 84,
+     "obligationMonths": 84,
+     "rentalCompany": "쿠쿠",
+     "monthlyFee": 29900,
+     "cardFee": null
+    },
+    {
+     "months": 72,
+     "obligationMonths": 72,
+     "rentalCompany": "쿠쿠",
+     "monthlyFee": 31900,
+     "cardFee": 1900
+    },
+    {
+     "months": 60,
+     "obligationMonths": 60,
+     "rentalCompany": "쿠쿠",
+     "monthlyFee": 33900,
+     "cardFee": 3900
+    },
+    {
+     "months": 60,
+     "obligationMonths": 36,
+     "rentalCompany": "쿠쿠",
+     "monthlyFee": 39900,
+     "cardFee": 9900
+    }
+   ]
+  },
+  "17262": {
+   "collected_at": "2026-12-29T19:44:10Z",
+   "terms": [
+    {
+     "months": 72,
+     "obligationMonths": 72,
+     "rentalCompany": "현대렌탈케어(큐밍)",
+     "monthlyFee": 32900,
+     "cardFee": 7900
+    },
+    {
+     "months": 60,
+     "obligationMonths": 60,
+     "rentalCompany": "현대렌탈케어(큐밍)",
+     "monthlyFee": 34900,
+     "cardFee": 9900
+    },
+    {
+     "months": 60,
+     "obligationMonths": 36,
+     "rentalCompany": "현대렌탈케어(큐밍)",
+     "monthlyFee": 37900,
+     "cardFee": 12900
+    }
+   ]
+  },
+  "17274": {
+   "collected_at": "2026-12-29T19:44:35Z",
+   "terms": [
+    {
+     "months": 72,
+     "obligationMonths": 72,
+     "rentalCompany": "현대렌탈케어(큐밍)",
+     "monthlyFee": 22900,
+     "cardFee": null
+    },
+    {
+     "months": 60,
+     "obligationMonths": 60,
+     "rentalCompany": "현대렌탈케어(큐밍)",
+     "monthlyFee": 24900,
+     "cardFee": null
+    },
+    {
+     "months": 60,
+     "obligationMonths": 36,
+     "rentalCompany": "현대렌탈케어(큐밍)",
+     "monthlyFee": 27900,
+     "cardFee": 2900
+    }
+   ]
+  },
   "1792": {
    "collected_at": "2026-12-18T12:55:19Z",
    "terms": [
@@ -52,6 +371,51 @@
      "rentalCompany": "쿠쿠",
      "monthlyFee": 24900,
      "cardFee": null
+    }
+   ]
+  },
+  "18932": {
+   "collected_at": "2026-12-29T19:45:01Z",
+   "terms": [
+    {
+     "months": 60,
+     "obligationMonths": 60,
+     "rentalCompany": "쿠쿠",
+     "monthlyFee": 21900,
+     "cardFee": null
+    },
+    {
+     "months": 60,
+     "obligationMonths": 48,
+     "rentalCompany": "쿠쿠",
+     "monthlyFee": 23900,
+     "cardFee": null
+    },
+    {
+     "months": 60,
+     "obligationMonths": 36,
+     "rentalCompany": "쿠쿠",
+     "monthlyFee": 25900,
+     "cardFee": null
+    }
+   ]
+  },
+  "19967": {
+   "collected_at": "2026-12-29T19:45:27Z",
+   "terms": [
+    {
+     "months": 60,
+     "obligationMonths": 60,
+     "rentalCompany": "쿠쿠",
+     "monthlyFee": 58900,
+     "cardFee": 28900
+    },
+    {
+     "months": 60,
+     "obligationMonths": 36,
+     "rentalCompany": "쿠쿠",
+     "monthlyFee": 63900,
+     "cardFee": 33900
     }
    ]
   },
@@ -352,6 +716,25 @@
     }
    ]
   },
+  "22720": {
+   "collected_at": "2026-12-29T19:29:49Z",
+   "terms": [
+    {
+     "months": 60,
+     "obligationMonths": 60,
+     "rentalCompany": "청호나이스",
+     "monthlyFee": 29900,
+     "cardFee": null
+    },
+    {
+     "months": 60,
+     "obligationMonths": 36,
+     "rentalCompany": "청호나이스",
+     "monthlyFee": 34900,
+     "cardFee": 4900
+    }
+   ]
+  },
   "22722": {
    "collected_at": "2026-12-25T17:47:49Z",
    "terms": [
@@ -607,6 +990,117 @@
     }
    ]
   },
+  "24581": {
+   "collected_at": "2026-12-29T19:30:15Z",
+   "terms": [
+    {
+     "months": 84,
+     "obligationMonths": 84,
+     "rentalCompany": "코웨이",
+     "monthlyFee": 44400,
+     "cardFee": 14400
+    },
+    {
+     "months": 72,
+     "obligationMonths": 72,
+     "rentalCompany": "코웨이",
+     "monthlyFee": 45900,
+     "cardFee": 15900
+    },
+    {
+     "months": 60,
+     "obligationMonths": 60,
+     "rentalCompany": "코웨이",
+     "monthlyFee": 47400,
+     "cardFee": 17400
+    },
+    {
+     "months": 60,
+     "obligationMonths": 36,
+     "rentalCompany": "코웨이",
+     "monthlyFee": 50900,
+     "cardFee": 20900
+    }
+   ]
+  },
+  "24584": {
+   "collected_at": "2026-12-29T19:30:42Z",
+   "terms": [
+    {
+     "months": 72,
+     "obligationMonths": 72,
+     "rentalCompany": "코웨이",
+     "monthlyFee": 48900,
+     "cardFee": 18900
+    },
+    {
+     "months": 60,
+     "obligationMonths": 60,
+     "rentalCompany": "코웨이",
+     "monthlyFee": 50400,
+     "cardFee": 20400
+    },
+    {
+     "months": 60,
+     "obligationMonths": 36,
+     "rentalCompany": "코웨이",
+     "monthlyFee": 52900,
+     "cardFee": 22900
+    }
+   ]
+  },
+  "24783": {
+   "collected_at": "2026-12-29T19:31:08Z",
+   "terms": [
+    {
+     "months": 72,
+     "obligationMonths": 72,
+     "rentalCompany": "현대렌탈케어(큐밍)",
+     "monthlyFee": 21900,
+     "cardFee": null
+    },
+    {
+     "months": 60,
+     "obligationMonths": 60,
+     "rentalCompany": "현대렌탈케어(큐밍)",
+     "monthlyFee": 23900,
+     "cardFee": null
+    },
+    {
+     "months": 60,
+     "obligationMonths": 36,
+     "rentalCompany": "현대렌탈케어(큐밍)",
+     "monthlyFee": 24900,
+     "cardFee": null
+    }
+   ]
+  },
+  "24784": {
+   "collected_at": "2026-12-29T19:31:34Z",
+   "terms": [
+    {
+     "months": 72,
+     "obligationMonths": 72,
+     "rentalCompany": "현대렌탈케어(큐밍)",
+     "monthlyFee": 20900,
+     "cardFee": null
+    },
+    {
+     "months": 60,
+     "obligationMonths": 60,
+     "rentalCompany": "현대렌탈케어(큐밍)",
+     "monthlyFee": 22900,
+     "cardFee": null
+    },
+    {
+     "months": 60,
+     "obligationMonths": 36,
+     "rentalCompany": "현대렌탈케어(큐밍)",
+     "monthlyFee": 23900,
+     "cardFee": null
+    }
+   ]
+  },
   "25258": {
    "collected_at": "2026-12-25T17:50:54Z",
    "terms": [
@@ -623,6 +1117,226 @@
      "rentalCompany": "쿠쿠",
      "monthlyFee": 33900,
      "cardFee": 3900
+    }
+   ]
+  },
+  "25406": {
+   "collected_at": "2026-12-29T19:32:00Z",
+   "terms": [
+    {
+     "months": 60,
+     "obligationMonths": 60,
+     "rentalCompany": "청호나이스",
+     "monthlyFee": 21900,
+     "cardFee": null
+    },
+    {
+     "months": 60,
+     "obligationMonths": 36,
+     "rentalCompany": "청호나이스",
+     "monthlyFee": 23900,
+     "cardFee": null
+    }
+   ]
+  },
+  "25417": {
+   "collected_at": "2026-12-29T19:32:27Z",
+   "terms": [
+    {
+     "months": 72,
+     "obligationMonths": 72,
+     "rentalCompany": "청호나이스",
+     "monthlyFee": 30900,
+     "cardFee": 900
+    },
+    {
+     "months": 60,
+     "obligationMonths": 60,
+     "rentalCompany": "청호나이스",
+     "monthlyFee": 33900,
+     "cardFee": 3900
+    },
+    {
+     "months": 60,
+     "obligationMonths": 36,
+     "rentalCompany": "청호나이스",
+     "monthlyFee": 36900,
+     "cardFee": 6900
+    }
+   ]
+  },
+  "25418": {
+   "collected_at": "2026-12-29T19:32:54Z",
+   "terms": [
+    {
+     "months": 72,
+     "obligationMonths": 72,
+     "rentalCompany": "청호나이스",
+     "monthlyFee": 28900,
+     "cardFee": null
+    },
+    {
+     "months": 60,
+     "obligationMonths": 60,
+     "rentalCompany": "청호나이스",
+     "monthlyFee": 31900,
+     "cardFee": 1900
+    },
+    {
+     "months": 60,
+     "obligationMonths": 36,
+     "rentalCompany": "청호나이스",
+     "monthlyFee": 34900,
+     "cardFee": 4900
+    }
+   ]
+  },
+  "2565": {
+   "collected_at": "2026-12-29T19:39:24Z",
+   "terms": [
+    {
+     "months": 60,
+     "obligationMonths": 60,
+     "rentalCompany": "쿠쿠",
+     "monthlyFee": 28900,
+     "cardFee": null
+    },
+    {
+     "months": 60,
+     "obligationMonths": 36,
+     "rentalCompany": "쿠쿠",
+     "monthlyFee": 32900,
+     "cardFee": 2900
+    }
+   ]
+  },
+  "25826": {
+   "collected_at": "2026-12-29T19:33:19Z",
+   "terms": [
+    {
+     "months": 72,
+     "obligationMonths": 72,
+     "rentalCompany": "현대렌탈케어(큐밍)",
+     "monthlyFee": 26900,
+     "cardFee": 1900
+    },
+    {
+     "months": 60,
+     "obligationMonths": 60,
+     "rentalCompany": "현대렌탈케어(큐밍)",
+     "monthlyFee": 28900,
+     "cardFee": 3900
+    },
+    {
+     "months": 60,
+     "obligationMonths": 36,
+     "rentalCompany": "현대렌탈케어(큐밍)",
+     "monthlyFee": 31900,
+     "cardFee": 6900
+    }
+   ]
+  },
+  "25828": {
+   "collected_at": "2026-12-29T19:33:45Z",
+   "terms": [
+    {
+     "months": 72,
+     "obligationMonths": 72,
+     "rentalCompany": "현대렌탈케어(큐밍)",
+     "monthlyFee": 15900,
+     "cardFee": null
+    },
+    {
+     "months": 60,
+     "obligationMonths": 60,
+     "rentalCompany": "현대렌탈케어(큐밍)",
+     "monthlyFee": 16900,
+     "cardFee": null
+    },
+    {
+     "months": 60,
+     "obligationMonths": 36,
+     "rentalCompany": "현대렌탈케어(큐밍)",
+     "monthlyFee": 19900,
+     "cardFee": null
+    }
+   ]
+  },
+  "25829": {
+   "collected_at": "2026-12-29T19:34:11Z",
+   "terms": [
+    {
+     "months": 72,
+     "obligationMonths": 72,
+     "rentalCompany": "현대렌탈케어(큐밍)",
+     "monthlyFee": 20900,
+     "cardFee": null
+    },
+    {
+     "months": 60,
+     "obligationMonths": 60,
+     "rentalCompany": "현대렌탈케어(큐밍)",
+     "monthlyFee": 21900,
+     "cardFee": null
+    },
+    {
+     "months": 60,
+     "obligationMonths": 36,
+     "rentalCompany": "현대렌탈케어(큐밍)",
+     "monthlyFee": 24900,
+     "cardFee": null
+    }
+   ]
+  },
+  "25831": {
+   "collected_at": "2026-12-29T19:34:37Z",
+   "terms": [
+    {
+     "months": 72,
+     "obligationMonths": 72,
+     "rentalCompany": "현대렌탈케어(큐밍)",
+     "monthlyFee": 20900,
+     "cardFee": null
+    },
+    {
+     "months": 60,
+     "obligationMonths": 60,
+     "rentalCompany": "현대렌탈케어(큐밍)",
+     "monthlyFee": 22900,
+     "cardFee": null
+    },
+    {
+     "months": 60,
+     "obligationMonths": 36,
+     "rentalCompany": "현대렌탈케어(큐밍)",
+     "monthlyFee": 25900,
+     "cardFee": 900
+    }
+   ]
+  },
+  "25832": {
+   "collected_at": "2026-12-29T19:35:03Z",
+   "terms": [
+    {
+     "months": 72,
+     "obligationMonths": 72,
+     "rentalCompany": "현대렌탈케어(큐밍)",
+     "monthlyFee": 21900,
+     "cardFee": null
+    },
+    {
+     "months": 60,
+     "obligationMonths": 60,
+     "rentalCompany": "현대렌탈케어(큐밍)",
+     "monthlyFee": 23900,
+     "cardFee": null
+    },
+    {
+     "months": 60,
+     "obligationMonths": 36,
+     "rentalCompany": "현대렌탈케어(큐밍)",
+     "monthlyFee": 26900,
+     "cardFee": 1900
     }
    ]
   },
@@ -656,6 +1370,32 @@
      "rentalCompany": "현대렌탈서비스(유버스)",
      "monthlyFee": 27900,
      "cardFee": 2900
+    }
+   ]
+  },
+  "26282": {
+   "collected_at": "2026-12-29T19:35:30Z",
+   "terms": [
+    {
+     "months": 72,
+     "obligationMonths": 72,
+     "rentalCompany": "쿠쿠",
+     "monthlyFee": 16900,
+     "cardFee": null
+    },
+    {
+     "months": 60,
+     "obligationMonths": 60,
+     "rentalCompany": "쿠쿠",
+     "monthlyFee": 18900,
+     "cardFee": null
+    },
+    {
+     "months": 60,
+     "obligationMonths": 36,
+     "rentalCompany": "쿠쿠",
+     "monthlyFee": 23900,
+     "cardFee": null
     }
    ]
   },
@@ -784,6 +1524,117 @@
     }
    ]
   },
+  "26828": {
+   "collected_at": "2026-12-29T19:35:55Z",
+   "terms": [
+    {
+     "months": 72,
+     "obligationMonths": 72,
+     "rentalCompany": "쿠쿠",
+     "monthlyFee": 14900,
+     "cardFee": null
+    },
+    {
+     "months": 60,
+     "obligationMonths": 60,
+     "rentalCompany": "쿠쿠",
+     "monthlyFee": 16900,
+     "cardFee": null
+    },
+    {
+     "months": 60,
+     "obligationMonths": 36,
+     "rentalCompany": "쿠쿠",
+     "monthlyFee": 21900,
+     "cardFee": null
+    }
+   ]
+  },
+  "26865": {
+   "collected_at": "2026-12-29T19:36:21Z",
+   "terms": [
+    {
+     "months": 72,
+     "obligationMonths": 72,
+     "rentalCompany": "쿠쿠",
+     "monthlyFee": 12900,
+     "cardFee": null
+    },
+    {
+     "months": 60,
+     "obligationMonths": 60,
+     "rentalCompany": "쿠쿠",
+     "monthlyFee": 14900,
+     "cardFee": null
+    },
+    {
+     "months": 60,
+     "obligationMonths": 36,
+     "rentalCompany": "쿠쿠",
+     "monthlyFee": 19900,
+     "cardFee": null
+    }
+   ]
+  },
+  "26866": {
+   "collected_at": "2026-12-29T19:36:47Z",
+   "terms": [
+    {
+     "months": 72,
+     "obligationMonths": 72,
+     "rentalCompany": "쿠쿠",
+     "monthlyFee": 14900,
+     "cardFee": null
+    },
+    {
+     "months": 60,
+     "obligationMonths": 60,
+     "rentalCompany": "쿠쿠",
+     "monthlyFee": 16900,
+     "cardFee": null
+    },
+    {
+     "months": 60,
+     "obligationMonths": 36,
+     "rentalCompany": "쿠쿠",
+     "monthlyFee": 21900,
+     "cardFee": null
+    }
+   ]
+  },
+  "27061": {
+   "collected_at": "2026-12-29T19:37:13Z",
+   "terms": [
+    {
+     "months": 84,
+     "obligationMonths": 84,
+     "rentalCompany": "코웨이",
+     "monthlyFee": 32900,
+     "cardFee": 2900
+    },
+    {
+     "months": 72,
+     "obligationMonths": 72,
+     "rentalCompany": "코웨이",
+     "monthlyFee": 34900,
+     "cardFee": 4900
+    },
+    {
+     "months": 60,
+     "obligationMonths": 60,
+     "rentalCompany": "코웨이",
+     "monthlyFee": 36900,
+     "cardFee": 6900
+    },
+    {
+     "months": 60,
+     "obligationMonths": 36,
+     "rentalCompany": "코웨이",
+     "monthlyFee": 39900,
+     "cardFee": 9900
+    }
+   ]
+  },
   "27062": {
    "collected_at": "2026-12-25T17:51:48Z",
    "terms": [
@@ -873,6 +1724,32 @@
      "rentalCompany": "청호나이스",
      "monthlyFee": 55900,
      "cardFee": 25900
+    }
+   ]
+  },
+  "27107": {
+   "collected_at": "2026-12-29T19:37:40Z",
+   "terms": [
+    {
+     "months": 72,
+     "obligationMonths": 72,
+     "rentalCompany": "청호나이스",
+     "monthlyFee": 40900,
+     "cardFee": 10900
+    },
+    {
+     "months": 60,
+     "obligationMonths": 60,
+     "rentalCompany": "청호나이스",
+     "monthlyFee": 44900,
+     "cardFee": 14900
+    },
+    {
+     "months": 60,
+     "obligationMonths": 36,
+     "rentalCompany": "청호나이스",
+     "monthlyFee": 59900,
+     "cardFee": 29900
     }
    ]
   },
@@ -3902,6 +4779,84 @@
      "rentalCompany": "코웨이",
      "monthlyFee": 23900,
      "cardFee": null
+    }
+   ]
+  },
+  "460": {
+   "collected_at": "2026-12-29T19:38:06Z",
+   "terms": [
+    {
+     "months": 72,
+     "obligationMonths": 72,
+     "rentalCompany": "코웨이",
+     "monthlyFee": 51900,
+     "cardFee": 21900
+    },
+    {
+     "months": 60,
+     "obligationMonths": 60,
+     "rentalCompany": "코웨이",
+     "monthlyFee": 53400,
+     "cardFee": 23400
+    },
+    {
+     "months": 60,
+     "obligationMonths": 36,
+     "rentalCompany": "코웨이",
+     "monthlyFee": 55900,
+     "cardFee": 25900
+    }
+   ]
+  },
+  "461": {
+   "collected_at": "2026-12-29T19:38:32Z",
+   "terms": [
+    {
+     "months": 72,
+     "obligationMonths": 72,
+     "rentalCompany": "코웨이",
+     "monthlyFee": 56900,
+     "cardFee": 26900
+    },
+    {
+     "months": 60,
+     "obligationMonths": 60,
+     "rentalCompany": "코웨이",
+     "monthlyFee": 58400,
+     "cardFee": 28400
+    },
+    {
+     "months": 60,
+     "obligationMonths": 36,
+     "rentalCompany": "코웨이",
+     "monthlyFee": 60900,
+     "cardFee": 30900
+    }
+   ]
+  },
+  "466": {
+   "collected_at": "2026-12-29T19:38:58Z",
+   "terms": [
+    {
+     "months": 72,
+     "obligationMonths": 72,
+     "rentalCompany": "코웨이",
+     "monthlyFee": 60100,
+     "cardFee": 30100
+    },
+    {
+     "months": 60,
+     "obligationMonths": 60,
+     "rentalCompany": "코웨이",
+     "monthlyFee": 61600,
+     "cardFee": 31600
+    },
+    {
+     "months": 60,
+     "obligationMonths": 36,
+     "rentalCompany": "코웨이",
+     "monthlyFee": 64100,
+     "cardFee": 34100
     }
    ]
   }
